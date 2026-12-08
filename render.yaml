@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: hotgraphic-disc
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: LAUNCH_MODE
+        value: paid
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_KEY
+        sync: false
+      - key: ACCESS_CODES
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_MODE
+        value: live
+      - key: PAYPAL_PRICE_USD
+        value: "2.50"
+      - key: FREE_SIGNUP_CREDITS
+        value: "2"
+      - key: FREE_MATCH_CREDITS
+        value: "1"
+      - key: SOLANA_PAY_TO
+        value: 5ckqxZb6Dtm7ioq2tU9xK6KyuU1ZPQBan1V2rg2mFP6w

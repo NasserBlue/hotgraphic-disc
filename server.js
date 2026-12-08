@@ -1,0 +1,502 @@
+import "dotenv/config";
+import path from "path";
+import express from "express";
+import { fileURLToPath } from "url";
+import { paymentMiddlewareFromConfig } from "@x402/express";
+import { HTTPFacilitatorClient } from "@x402/core/server";
+import { ExactSvmScheme } from "@x402/svm/exact/server";
+import { getPublicQuestions } from "./disc-questions.js";
+import { generateDiscReport } from "./disc-engine.js";
+import { generateDiscMatchReport } from "./disc-match-engine.js";
+import { askDiscCoach } from "./disc-agent.js";
+import {
+  adminSetUserBalances,
+  consumeMatchCredit,
+  consumeUserCredit,
+  deleteSeoArticle,
+  deleteUserReport,
+  getPublicSupabaseConfig,
+  getSeoAgentState,
+  getSeoArticleBySlug,
+  getUserBalances,
+  getUserFromRequest,
+  getUserReportById,
+  grantUserCredits,
+  isSupabaseConfigured,
+  listSeoArticles,
+  listSupportMessages,
+  listUserCreditsAdmin,
+  listUserReports,
+  recordPaymentOrder,
+  saveSeoAgentState,
+  saveSeoArticle,
+  saveSupportMessage,
+  saveUserReport,
+  updateSupportMessageStatus
+} from "./db.js";
+import { capturePayPalOrder, createPayPalOrder, getPublicPayPalConfig, isPayPalConfigured } from "./paypal.js";
+import { getAnalyticsSummary, trackChat, trackPayment, trackReport, trackVisit } from "./analytics.js";
+import {
+  generateDiscSeoArticleWithGemini,
+  renderArticlesHubPage,
+  renderLlmsTxt,
+  renderSingleArticlePage,
+  renderSitemapXml,
+  renderStyleGuidePage
+} from "./seo.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.join(__dirname, "public");
+const PORT = Number(process.env.PORT || 4022);
+const LAUNCH_MODE = (process.env.LAUNCH_MODE || "paid").toLowerCase() === "free" ? "free" : "paid";
+const ADMIN_KEY = (process.env.ADMIN_KEY || "996774").trim();
+
+// Solana Mainnet x402 (PayAI Free Facilitator -> Decaf Wallet)
+const SOLANA_NETWORK = (process.env.SOLANA_NETWORK || "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp").trim();
+const SOLANA_PAY_TO = (process.env.SOLANA_PAY_TO || "5ckqxZb6Dtm7ioq2tU9xK6KyuU1ZPQBan1V2rg2mFP6w").trim();
+const SOLANA_FACILITATOR_URL = (process.env.SOLANA_FACILITATOR_URL || "https://facilitator.payai.network").trim();
+const DISC_PRICE = process.env.DISC_X402_PRICE || "$0.50";
+const MATCH_PRICE = process.env.DISC_MATCH_X402_PRICE || "$0.50";
+const CHAT_PRICE = process.env.DISC_CHAT_X402_PRICE || "$0.10";
+
+let x402Middleware = (_req, res) => res.status(503).json({ error: "x402 middleware unavailable" });
+let x402Ready = false;
+if (SOLANA_PAY_TO) {
+  try {
+    const facilitator = new HTTPFacilitatorClient({ url: SOLANA_FACILITATOR_URL });
+    const accepts = (price) => [{ scheme: "exact", price, network: SOLANA_NETWORK, payTo: SOLANA_PAY_TO }];
+    x402Middleware = paymentMiddlewareFromConfig(
+      {
+        "POST /disc-profile": {
+          accepts: accepts(DISC_PRICE),
+          description: "HotGraphic Qualified 24-Question DISC Behavioral Profile (EN/AR, Male/Female, Work/Social/Family) — Dual Adapted & Natural Graphs, 8-Zone Wheel SVG, Word Sketch, 12 Behavioral Tendencies, Stress Guide & 4-Arena Adaptability Playbook"
+        },
+        "POST /disc-chat": {
+          accepts: accepts(CHAT_PRICE),
+          description: "Ask the Live AI DISC Career, Leadership & Communication Coach grounded in a DISC profile"
+        },
+        "POST /disc-match": {
+          accepts: accepts(MATCH_PRICE),
+          description: "Two-Person DISC Team, Manager-Employee, Partner & Relationship Compatibility Guide — Pace & Priority Tension Matrix, Dual-Plot Wheel SVG & Positive Adaptation Playbook"
+        },
+        "POST /disc-match-chat": {
+          accepts: accepts(CHAT_PRICE),
+          description: "Ask the Live AI Team Dynamics Coach grounded in a 2-Person DISC Match report"
+        }
+      },
+      [facilitator],
+      [{ network: SOLANA_NETWORK, server: new ExactSvmScheme() }],
+      { appName: "HotGraphic DISC Behavioral Profile", testnet: false }
+    );
+    x402Ready = true;
+  } catch (err) {
+    console.warn("x402 init warning:", err.message);
+  }
+}
+
+const app = express();
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "2mb" }));
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-PAYMENT, PAYMENT-SIGNATURE, Authorization, x-admin-key");
+  res.setHeader("Access-Control-Expose-Headers", "PAYMENT-REQUIRED, X-PAYMENT-REQUIRED, PAYMENT-RESPONSE");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+app.use(express.static(PUBLIC_DIR));
+
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1e293b"/><path d="M32 32 L12 32 A20 20 0 0 1 32 12 Z" fill="#2563EB"/><path d="M32 32 L32 12 A20 20 0 0 1 52 32 Z" fill="#DC2626"/><path d="M32 32 L52 32 A20 20 0 0 1 32 52 Z" fill="#EAB308"/><path d="M32 32 L32 52 A20 20 0 0 1 12 32 Z" fill="#16A34A"/><circle cx="32" cy="32" r="8" fill="#1e293b"/></svg>`;
+app.get(["/favicon.ico", "/favicon.svg"], (_req, res) => {
+  res.setHeader("Content-Type", "image/svg+xml");
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  res.send(FAVICON_SVG);
+});
+
+function getBaseUrl(req) {
+  const proto = req.headers["x-forwarded-proto"]?.toString().split(",")[0].trim() || req.protocol || "https";
+  return `${proto}://${req.get("host")}`;
+}
+
+function requireAdmin(req, res, next) {
+  const key = String(req.headers["x-admin-key"] || req.query.key || "").trim();
+  if (!key || key !== ADMIN_KEY) return res.status(401).json({ error: "Unauthorized — invalid ADMIN_KEY" });
+  next();
+}
+
+const chatSessions = new Map();
+
+// Public Config & 24 Questions API
+app.get("/health", (_req, res) => {
+  res.json({ ok: true, service: "hotgraphic-disc", launchMode: LAUNCH_MODE, x402Ready, cloudDb: isSupabaseConfigured, paypalEnabled: isPayPalConfigured() });
+});
+
+app.get("/api/config", (_req, res) => {
+  res.json({
+    launchMode: LAUNCH_MODE,
+    supabase: getPublicSupabaseConfig(),
+    paypal: getPublicPayPalConfig(),
+    x402Ready
+  });
+});
+
+app.get("/api/disc/questions", (req, res) => {
+  const lang = req.query.lang === "en" ? "en" : "ar";
+  res.json({ count: 24, language: lang, questions: getPublicQuestions(lang) });
+});
+
+app.post("/api/track", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  trackVisit(req, req.body?.referrer || "", user);
+  res.json({ ok: true });
+});
+
+// User Wallet & Saved Reports
+app.get("/api/credits", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Sign in with Google first." });
+  const bal = await getUserBalances(user);
+  res.json({ user: user.email, ...bal });
+});
+
+app.get("/api/reports", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Sign in required." });
+  const reports = await listUserReports(user.id);
+  res.json({ user: user.email, reports });
+});
+
+app.get("/api/reports/:id", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  const row = await getUserReportById(user.id, req.params.id);
+  if (!row) return res.status(404).json({ error: "Report not found." });
+  res.json({ id: row.id, createdAt: row.created_at, report: row.report_json });
+});
+
+app.delete("/api/reports/:id", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  res.json({ deleted: await deleteUserReport(user.id, req.params.id) });
+});
+
+// PayPal Universal Point Packs
+app.post("/api/paypal/create-order", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return res.status(401).json({ error: "Please sign in with Google before topping up points." });
+    if (!isPayPalConfigured()) return res.status(503).json({ error: "PayPal is not configured yet." });
+    const order = await createPayPalOrder({ packId: req.body?.packId || "pack_1", userId: user.id });
+    res.json({ id: order.id, pack: order.pack });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/paypal/capture-order", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return res.status(401).json({ error: "Sign in required." });
+    const cap = await capturePayPalOrder(req.body?.orderId);
+    const bal = await grantUserCredits(user, cap.creditsGranted);
+    await recordPaymentOrder({ orderId: cap.orderId, user, packId: cap.packId, amountUsd: cap.amountUsd, creditsGranted: cap.creditsGranted });
+    trackPayment({ provider: "paypal", revenueUsd: cap.amountUsd, credits: cap.creditsGranted, user });
+    res.json({ ok: true, ...cap, ...bal });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Generate Individual DISC Report (Zero-Charge Protection!)
+app.post("/api/disc/generate", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const isFreeLaunch = LAUNCH_MODE === "free";
+
+    if (!isFreeLaunch) {
+      if (!user) return res.status(401).json({ error: "Please sign in with Google to claim your 2 free DISC reports." });
+      const bal = await getUserBalances(user);
+      if (!bal.hasUnlimited && bal.credits <= 0) {
+        return res.status(402).json({ error: "No points remaining. Top up a Universal Point Pack to continue.", ...bal });
+      }
+    }
+
+    const report = await generateDiscReport(req.body || {});
+    if (!report.aiLive && process.env.GEMINI_API_KEY?.trim()) {
+      const ar = String(req.body?.language || "ar") !== "en";
+      return res.status(503).json({
+        retryable: true,
+        error: ar ? "خادم الذكاء الاصطناعي مزدحم للحظات — لم يُخصم من رصيدك أي شيء! اضغط إعادة المحاولة." : "AI Coach is momentarily busy — zero points charged! Please click Retry."
+      });
+    }
+
+    let bal = null;
+    if (!isFreeLaunch && user) {
+      const spent = await consumeUserCredit(user);
+      if (!spent.ok) return res.status(402).json({ error: "No points remaining.", ...spent });
+      bal = spent;
+    }
+
+    const saved = user ? await saveUserReport(user, report) : null;
+    trackReport({ mode: isFreeLaunch ? "free" : "credit", styleCode: report.scoring.combinedCode, language: report.person.language, user });
+
+    const chatToken = `DSC-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    chatSessions.set(chatToken, { remaining: 10 });
+    res.json({
+      ok: true,
+      savedId: saved?.id || null,
+      chatToken,
+      chatCredits: 10,
+      remainingCredits: bal?.credits ?? null,
+      remainingMatchCredits: bal?.matchCredits ?? null,
+      report
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Generate 2-Person Team/Partner DISC Match (Zero-Charge Protection!)
+app.post("/api/disc/match", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const isFreeLaunch = LAUNCH_MODE === "free";
+
+    if (!isFreeLaunch) {
+      if (!user) return res.status(401).json({ error: "Please sign in with Google to claim your free Team/Partner DISC Match." });
+      const bal = await getUserBalances(user);
+      if (!bal.hasUnlimited && bal.matchCredits <= 0 && bal.credits <= 0) {
+        return res.status(402).json({ error: "No points remaining. Top up a Universal Point Pack to unlock another Team Match.", ...bal });
+      }
+    }
+
+    const report = await generateDiscMatchReport(req.body || {});
+    if (!report.aiLive && process.env.GEMINI_API_KEY?.trim()) {
+      const ar = String(req.body?.language || "ar") !== "en";
+      return res.status(503).json({
+        retryable: true,
+        error: ar ? "خادم الذكاء الاصطناعي مزدحم للحظات — لم يُخصم من رصيدك أي شيء! اضغط إعادة المحاولة." : "AI Coach is momentarily busy — zero points charged! Please click Retry."
+      });
+    }
+
+    let bal = null;
+    if (!isFreeLaunch && user) {
+      const spent = await consumeMatchCredit(user);
+      if (!spent.ok) return res.status(402).json({ error: "No points remaining.", ...spent });
+      bal = spent;
+    }
+
+    const saved = user ? await saveUserReport(user, report) : null;
+    trackReport({ mode: "disc-match", styleCode: `${report.personA.pattern}+${report.personB.pattern}`, language: report.language, user });
+
+    const chatToken = `DMT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    chatSessions.set(chatToken, { remaining: 10 });
+    res.json({
+      ok: true,
+      savedId: saved?.id || null,
+      chatToken,
+      chatCredits: 10,
+      remainingCredits: bal?.credits ?? null,
+      remainingMatchCredits: bal?.matchCredits ?? null,
+      report
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Live AI Work & Team Coach Chat
+app.post("/api/disc/chat", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const { chatToken, report, question, history } = req.body || {};
+    const sess = chatSessions.get(String(chatToken || "").trim());
+    if (sess) {
+      if (sess.remaining <= 0) return res.status(402).json({ error: "All 10 included AI Coach questions have been used for this session." });
+      sess.remaining -= 1;
+      const reply = await askDiscCoach({ report, question, history });
+      trackChat({ mode: "web", language: report?.person?.language || report?.language || "ar", user });
+      return res.json({ ...reply, remainingCredits: sess.remaining });
+    }
+    if (!user && LAUNCH_MODE !== "free") return res.status(401).json({ error: "Sign in to chat with the AI Coach." });
+    const reply = await askDiscCoach({ report, question, history });
+    trackChat({ mode: "web", language: report?.person?.language || report?.language || "ar", user });
+    res.json({ ...reply, remainingCredits: 9 });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Support Inbox
+app.post("/api/support", async (req, res) => {
+  try {
+    const { category, name, email, message } = req.body || {};
+    if (!String(message || "").trim()) return res.status(400).json({ error: "Please write your message." });
+    const saved = await saveSupportMessage({ category, name, email, message });
+    res.json({ ok: true, id: saved.record?.id });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Paid AI-Agent Solana x402 Routes (/paid/*)
+app.use("/paid", x402Middleware);
+app.post("/paid/disc-profile", async (req, res) => {
+  try {
+    const report = await generateDiscReport(req.body || {});
+    trackReport({ mode: "x402", styleCode: report.scoring.combinedCode, language: report.person.language, revenueUsd: 0.5 });
+    res.json(report);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.post("/paid/disc-chat", async (req, res) => {
+  try {
+    const reply = await askDiscCoach(req.body || {});
+    trackChat({ mode: "x402", revenueUsd: 0.1 });
+    res.json(reply);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.post("/paid/disc-match", async (req, res) => {
+  try {
+    const report = await generateDiscMatchReport(req.body || {});
+    trackReport({ mode: "x402-match", styleCode: `${report.personA.pattern}+${report.personB.pattern}`, language: report.language, revenueUsd: 0.5 });
+    res.json(report);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.post("/paid/disc-match-chat", async (req, res) => {
+  try {
+    const reply = await askDiscCoach(req.body || {});
+    trackChat({ mode: "x402-match", revenueUsd: 0.1 });
+    res.json(reply);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin Dashboard & APIs (Analytics, VIP, 7-Day Trial, Points, Support, SEO + 1-Click Upgrade)
+app.get("/admin", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
+app.get("/api/admin/stats", requireAdmin, async (_req, res) => res.json({ launchMode: LAUNCH_MODE, ...(await getAnalyticsSummary()) }));
+app.get("/api/admin/users", requireAdmin, async (_req, res) => res.json({ users: await listUserCreditsAdmin(150) }));
+app.post("/api/admin/users/update", requireAdmin, async (req, res) => {
+  try {
+    const row = await adminSetUserBalances(req.body || {});
+    res.json({ ok: true, user: row });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.get("/api/admin/support", requireAdmin, async (_req, res) => res.json({ messages: await listSupportMessages(100) }));
+app.post("/api/admin/support/:id/status", requireAdmin, async (req, res) => {
+  res.json({ ok: await updateSupportMessageStatus(req.params.id, req.body?.status || "resolved") });
+});
+app.get("/api/admin/seo/articles", requireAdmin, async (_req, res) => res.json({ articles: await listSeoArticles(100) }));
+app.post("/api/admin/seo/generate", requireAdmin, async (req, res) => {
+  try {
+    const { topic, language = "ar", keywords = "" } = req.body || {};
+    if (!topic) return res.status(400).json({ error: "Enter a topic." });
+    const existing = await listSeoArticles(30);
+    const art = await generateDiscSeoArticleWithGemini({ topic, language, keywords, existingArticles: existing });
+    const saved = await saveSeoArticle(art);
+    res.json({ ok: true, url: `/articles/${encodeURIComponent(saved.article.slug)}`, article: saved.article });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.post("/api/admin/seo/upgrade/:slug", requireAdmin, async (req, res) => {
+  try {
+    const existing = await getSeoArticleBySlug(req.params.slug);
+    if (!existing) return res.status(404).json({ error: "Article not found." });
+    const list = await listSeoArticles(30);
+    const art = await generateDiscSeoArticleWithGemini({
+      topic: existing.title,
+      language: existing.language,
+      keywords: existing.keywords,
+      preserveSlug: existing.slug,
+      existingArticles: list
+    });
+    const saved = await saveSeoArticle(art);
+    res.json({ ok: true, url: `/articles/${encodeURIComponent(saved.article.slug)}`, article: saved.article });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.delete("/api/admin/seo/articles/:id", requireAdmin, async (req, res) => res.json({ deleted: await deleteSeoArticle(req.params.id) }));
+app.post("/api/admin/seo/autopilot-step", requireAdmin, async (_req, res) => {
+  try {
+    const DEFAULT_TOPICS = [
+      "اختبار DISC للشخصية المهنية: كيف تعرف نمطك الفطري والمتكيّف في العمل؟",
+      "الفرق بين أنماط DISC الأربعة (D, I, S, C) وكيف تتعامل مع كل نمط بذكاء",
+      "دليل المبيعات باستخدام تحليل DISC: كيف تقنع كل عميل حسب أسلوبه؟",
+      "كيف يتجنب المدراء صراع الأنماط في فريق العمل باستخدام DISC؟",
+      "النمط C والنمط S في العمل: سر الدقة والهدوء وكيفية تطوير المرونة"
+    ];
+    const { state } = await getSeoAgentState();
+    const existing = await listSeoArticles(50);
+    const existingTitles = new Set(existing.map((a) => a.title));
+    const nextTopic = (state.topicQueue || []).shift() || DEFAULT_TOPICS.find((t) => !existingTitles.has(t)) || `تطوير مهارات القيادة والتواصل عبر تحليل DISC (${new Date().toISOString().slice(0, 10)})`;
+    const art = await generateDiscSeoArticleWithGemini({ topic: nextTopic, language: "ar", existingArticles: existing });
+    const saved = await saveSeoArticle(art);
+    state.lastRunAt = new Date().toISOString();
+    state.runHistory = [{ at: state.lastRunAt, slug: saved.article.slug, title: saved.article.title }, ...(state.runHistory || []).slice(0, 30)];
+    await saveSeoAgentState(state);
+    res.json({ ok: true, url: `/articles/${encodeURIComponent(saved.article.slug)}`, article: saved.article });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Public SEO & AI-Agent Discovery Routes
+app.get("/style/:key", (req, res) => {
+  const html = renderStyleGuidePage(req.params.key, req.query.lang === "en" ? "en" : "ar", getBaseUrl(req));
+  if (!html) return res.status(404).send("DISC style not found (use d, i, s, or c).");
+  res.type("html").send(html);
+});
+app.get("/articles", async (req, res) => res.type("html").send(renderArticlesHubPage(await listSeoArticles(50), getBaseUrl(req))));
+app.get("/articles/:slug", async (req, res) => {
+  const art = await getSeoArticleBySlug(req.params.slug);
+  if (!art) return res.status(404).send("Article not found.");
+  res.type("html").send(renderSingleArticlePage(art, getBaseUrl(req), await listSeoArticles(12)));
+});
+app.get("/sitemap.xml", async (req, res) => res.type("application/xml").send(renderSitemapXml(await listSeoArticles(100), getBaseUrl(req))));
+app.get(["/llms.txt", "/llms-full.txt"], async (req, res) => res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req))));
+app.get("/.well-known/x402", (req, res) => {
+  const b = getBaseUrl(req);
+  res.json({
+    version: 1,
+    resources: [`POST ${b}/paid/disc-profile`, `POST ${b}/paid/disc-chat`, `POST ${b}/paid/disc-match`, `POST ${b}/paid/disc-match-chat`],
+    openapi: `${b}/openapi.json`
+  });
+});
+app.get("/.well-known/agent.json", (req, res) => {
+  const b = getBaseUrl(req);
+  res.json({
+    name: "HotGraphic Executive DISC Behavioral Agent",
+    description: "Generates dual-graph Adapted & Natural DISC reports, 12 behavioral tendencies, 2-person Team/Manager compatibility guides, and live AI Work Coaching (Arabic & English).",
+    url: b,
+    documentationUrl: `${b}/openapi.json`,
+    authentication: { schemes: ["x402"], network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO }
+  });
+});
+app.get("/openapi.json", (req, res) => {
+  const b = getBaseUrl(req);
+  res.json({
+    openapi: "3.1.0",
+    info: { title: "HotGraphic DISC Behavioral & Team Intelligence API", version: "1.0.0" },
+    servers: [{ url: b }],
+    paths: {
+      "/paid/disc-profile": { post: { summary: `Generate Dual-Graph DISC Behavioral Report (${DISC_PRICE} USDC)` } },
+      "/paid/disc-chat": { post: { summary: `Ask Live AI DISC Career & Leadership Coach (${CHAT_PRICE} USDC)` } },
+      "/paid/disc-match": { post: { summary: `Generate 2-Person Team/Manager DISC Match (${MATCH_PRICE} USDC)` } },
+      "/paid/disc-match-chat": { post: { summary: `Ask Live AI Team Dynamics Coach (${CHAT_PRICE} USDC)` } }
+    }
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`HotGraphic DISC listening on http://localhost:${PORT} (mode=${LAUNCH_MODE}, x402=${x402Ready})`);
+});

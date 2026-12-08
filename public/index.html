@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HotGraphic DISC — اختبار تحليل الشخصية المهني والقيادي | Executive DISC Behavioral Profile</title>
+  <meta name="description" content="اختبار DISC الاحترافي من 24 سؤالاً لقياس النمط الفطري والمتكيّف في العمل، 12 ميلاً سلوكياً، توافق فرق العمل والمدراء، ومستشار مهني بالذكاء الاصطناعي. Qualified 24-Question DISC Assessment & Team Match." />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #1e293b; --navy-dark: #0f172a; --orange: #F24F26; --orange-soft: #fff5f2;
+      --red: #DC2626; --yellow: #CA8A04; --green: #16A34A; --blue: #2563EB;
+      --bg: #f4f6fa; --border: #e2e8f0; --muted: #64748b; --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--navy); font-family: "Tajawal", "Segoe UI", sans-serif; line-height: 1.75; }
+    html[dir="ltr"] body { font-family: "Montserrat", "Segoe UI", sans-serif; }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-dark)); color: #fff;
+      border-bottom: 4px solid var(--orange); padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: #fff; text-decoration: none; }
+    .disc-dots { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 22px; height: 22px; }
+    .disc-dots span { border-radius: 3px; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 16px; font-family: inherit;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.15s;
+    }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-orange:hover { filter: brightness(1.06); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .wrap { max-width: 1040px; margin: 22px auto; padding: 0 14px 60px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; box-shadow: 0 4px 18px rgba(15,23,42,0.05); margin-bottom: 18px; }
+    @media (max-width: 640px) { .card { padding: 16px 14px; } }
+
+    .wallet-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;
+    }
+    .pill { display: inline-flex; align-items: center; gap: 5px; background: #f1f5f9; color: var(--navy); padding: 4px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .pill-vip { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1; min-width: 220px; padding: 13px 16px; border-radius: 12px; border: 2px solid var(--border);
+      background: #fff; color: var(--navy); font-family: inherit; font-size: 0.98rem; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { border-color: var(--orange); background: var(--orange-soft); color: var(--orange); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    label.field { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; color: var(--navy); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      font-family: inherit; font-size: 0.94rem; color: var(--navy); background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); }
+
+    /* 24-Question Wizard */
+    .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin: 12px 0 6px; }
+    .progress-fill { background: linear-gradient(90deg, var(--orange), #fb923c); height: 100%; width: 0%; transition: width 0.25s; }
+    .q-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 14px; }
+    .q-dot {
+      width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid #cbd5e1; background: #fff;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .q-dot.done { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .q-dot.current { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .q-card { border: 2px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #fafcff; }
+    .opt-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; margin: 9px 0; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    }
+    .opt-row.is-most { border-color: #16a34a; background: #f0fdf4; }
+    .opt-row.is-least { border-color: #dc2626; background: #fef2f2; }
+    .opt-text { flex: 1; font-size: 0.96rem; font-weight: 600; }
+    .opt-picks { display: flex; gap: 6px; flex-shrink: 0; }
+    .pick-btn {
+      padding: 6px 11px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff;
+      font-family: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .pick-btn.most.active { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .pick-btn.least.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+    @media (max-width: 600px) { .opt-row { flex-direction: column; align-items: stretch; } .opt-picks { justify-content: flex-end; } }
+
+    /* Report Styling */
+    .report-hero {
+      background: linear-gradient(135deg, var(--navy), var(--navy-dark)); color: #fff;
+      border-radius: 16px; padding: 22px 24px; border-bottom: 5px solid var(--orange); margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 1.15rem; font-weight: 800; color: var(--navy); border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 6px; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box-do { background: #f0fdf4; border-color: #bbf7d0; }
+    .box-dont { background: #fef2f2; border-color: #fecaca; }
+    .box-warn { background: #fffbeb; border-color: #fde68a; }
+    .tendency-row {
+      display: grid; grid-template-columns: 1.2fr 280px; gap: 14px; align-items: center;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: #fff;
+    }
+    @media (max-width: 720px) { .tendency-row { grid-template-columns: 1fr; } }
+    .ws-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 680px) { .ws-grid { grid-template-columns: repeat(2, 1fr); } }
+    .ws-col { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+    .ws-head { color: #fff; font-weight: 800; text-align: center; padding: 7px; font-size: 0.9rem; }
+    .ws-body { padding: 10px; font-size: 0.84rem; }
+
+    .chat-box { border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; background: #fafcff; }
+    .chat-log { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg-u { align-self: flex-end; background: var(--navy); color: #fff; padding: 9px 13px; border-radius: 12px; max-width: 82%; font-size: 0.9rem; }
+    .msg-a { align-self: flex-start; background: #fff; border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; max-width: 88%; font-size: 0.9rem; white-space: pre-wrap; }
+
+    .pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .pack-card { border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; background: #fff; }
+    .pack-card.selected { border-color: var(--orange); background: var(--orange-soft); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 16px; padding: 22px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto; }
+
+    /* Print-Ready A4 & US Letter CSS */
+    @page { size: auto; margin: 12mm; }
+    @media print {
+      body { background: #fff !important; font-size: 11pt; }
+      .no-print, .topbar, .wallet-bar, .tabs, #saved-bar, #wizard-card, #match-form-card, .chat-wrap { display: none !important; }
+      .wrap { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .section-title { break-after: avoid; page-break-after: avoid; }
+      .box, .tendency-row, .ws-col, .report-hero { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="brand" href="/">
+      <span class="disc-dots">
+        <span style="background:#2563EB;"></span><span style="background:#DC2626;"></span>
+        <span style="background:#16A34A;"></span><span style="background:#EAB308;"></span>
+      </span>
+      <span id="brand-title">HotGraphic DISC</span>
+    </a>
+    <div class="top-actions">
+      <a class="btn btn-ghost" href="/articles" style="text-decoration:none;" id="nav-guides">الأدلة والمقالات</a>
+      <button class="btn btn-ghost" onclick="toggleLang()" id="lang-btn">English</button>
+      <button class="btn btn-ghost" onclick="openSupport()">💬 <span id="nav-support">الدعم</span></button>
+      <button class="btn btn-orange" id="auth-btn" onclick="handleAuthClick()">تسجيل الدخول بـ Google</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Wallet & Top-Up Bar -->
+    <div class="wallet-bar no-print" id="wallet-bar">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="wallet-pills">
+        <span class="pill" id="wallet-guest-msg">🎁 سجّل بحساب Google لتحصل على تقريرين DISC + توافق فريق مجاناً!</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline" id="btn-topup" style="display:none;" onclick="openTopupModal()">⚡ شحن النقاط</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Saved Reports -->
+    <details id="saved-bar" class="card no-print" style="display:none;padding:12px 18px;">
+      <summary style="cursor:pointer;font-weight:800;" id="saved-summary">📁 تقاريري المحفوظة (0)</summary>
+      <div id="saved-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+    </details>
+
+    <!-- Main Feature Tabs -->
+    <div class="tabs no-print">
+      <button class="tab-btn active" id="tab-disc" onclick="switchTab('disc')">📊 اختبار DISC التنفيذي (24 سؤالاً)</button>
+      <button class="tab-btn" id="tab-match" onclick="switchTab('match')">🤝 توافق فريق العمل والقيادة (شخصان)</button>
+    </div>
+
+    <!-- TAB 1: 24-Question DISC Assessment -->
+    <section id="view-disc">
+      <div class="card" id="wizard-card">
+        <h2 style="margin:0 0 6px;" id="t-hero-h">تحليل الشخصية المهني والقيادي (DISC)</h2>
+        <p style="margin:0 0 16px;color:var(--muted);font-size:0.93rem;" id="t-hero-p">
+          اختبار سلوكي مؤهل من 24 سؤالاً (5 دقائق) يكشف نمطك المتكيّف في العمل ونمطك الفطري تحت الضغط، مع 12 ميلاً سلوكياً، عجلة الأنماط، ومستشار مهني ذكي.
+        </p>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div>
+            <label class="field" id="lbl-name">الاسم الكامل</label>
+            <input id="in-name" placeholder="مثال: ناصر الجبيلي" />
+          </div>
+          <div>
+            <label class="field" id="lbl-gender">الجنس</label>
+            <select id="in-gender">
+              <option value="male">ذكر / Male</option>
+              <option value="female">أنثى / Female</option>
+            </select>
+          </div>
+          <div>
+            <label class="field" id="lbl-focus">مجال التركيز</label>
+            <select id="in-focus">
+              <option value="work">العمل والقيادة / Work</option>
+              <option value="social">الحياة الاجتماعية / Social</option>
+              <option value="family">الأسرة / Family</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-navy" id="mode-q24" onclick="setInputMode('q24')">📝 اختبار الـ24 سؤالاً (موصى به)</button>
+          <button class="btn btn-outline" id="mode-direct" onclick="setInputMode('direct')">⚡ لديّ درجات DISC مسبقة</button>
+        </div>
+
+        <!-- 24-Question Guided Wizard -->
+        <div id="box-q24">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
+            <span id="q-progress-txt">0 / 24 مكتمل</span>
+            <span style="color:var(--muted);" id="q-rule-txt">اختر (الأكثر شبهاً ✔) و(الأقل شبهاً ✖) لكل بطاقة</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" id="q-progress-fill"></div></div>
+          <div class="q-dots" id="q-dots"></div>
+          <div class="q-card" id="q-stage"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:12px;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="stepQ(-1)" id="btn-prev-q">السابق</button>
+            <button class="btn btn-outline" onclick="stepQ(1)" id="btn-next-q">التالي</button>
+          </div>
+        </div>
+
+        <!-- Optional Direct Score Import -->
+        <div id="box-direct" style="display:none;" class="box">
+          <p style="margin-top:0;font-size:0.88rem;color:var(--muted);" id="t-direct-hint">أدخل درجاتك السابقة (من 1 إلى 99) للحصول على التقرير التنفيذي الكامل + الـ12 ميلاً سلوكياً والمستشار الذكي:</p>
+          <div class="grid-2">
+            <div>
+              <strong>Graph I — النمط المتكيّف (Adapted)</strong>
+              <div class="grid-2" style="margin-top:6px;">
+                <input type="number" id="adp-D" min="1" max="99" value="23" placeholder="D" />
+                <input type="number" id="adp-I" min="1" max="99" value="48" placeholder="I" />
+                <input type="number" id="adp-S" min="1" max="99" value="48" placeholder="S" />
+                <input type="number" id="adp-C" min="1" max="99" value="87" placeholder="C" />
+              </div>
+            </div>
+            <div>
+              <strong>Graph II — النمط الفطري (Natural)</strong>
+              <div class="grid-2" style="margin-top:6px;">
+                <input type="number" id="nat-D" min="1" max="99" value="27" placeholder="D" />
+                <input type="number" id="nat-I" min="1" max="99" value="41" placeholder="I" />
+                <input type="number" id="nat-S" min="1" max="99" value="82" placeholder="S" />
+                <input type="number" id="nat-C" min="1" max="99" value="59" placeholder="C" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="disc-status" style="margin-top:12px;font-weight:700;font-size:0.9rem;"></div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-orange" style="width:100%;padding:14px;font-size:1.04rem;" id="btn-gen-disc" onclick="submitDisc()">
+            ✨ استخراج تقرير DISC التنفيذي الكامل
+          </button>
+        </div>
+      </div>
+
+      <!-- Individual Report Output -->
+      <div id="disc-report-out" style="display:none;"></div>
+    </section>
+
+    <!-- TAB 2: 2-Person Team/Manager/Partner Match -->
+    <section id="view-match" style="display:none;">
+      <div class="card" id="match-form-card">
+        <h2 style="margin:0 0 6px;" id="tm-h">توافق أنماط DISC بين شخصين (مدير/موظف · فريق · شركاء · أسرة)</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:0.92rem;" id="tm-p">
+          اكتشف نقاط التكامل، فجوات الوتيرة والأولوية (Pace & Priority)، وكيف يتكيّف كل طرف مع الآخر بذكاء.
+        </p>
+
+        <div style="margin-bottom:14px;">
+          <label class="field" id="tm-rel-lbl">سياق العلاقة (مطلوب)</label>
+          <select id="m-rel">
+            <option value="">-- اختر سياق العلاقة / Select Context --</option>
+            <option value="manager_employee">مدير وموظف / Manager & Employee</option>
+            <option value="coworkers">زملاء عمل وفريق / Coworkers & Team</option>
+            <option value="partners">شركاء عمل ومشروع / Business Partners</option>
+            <option value="sales_client">مبيعات وعميل / Sales & Client</option>
+            <option value="couple_family">شريك حياة أو أسرة / Couple & Family</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <strong style="color:var(--navy);">● الطرف الأول (Person A)</strong>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+              <input id="ma-name" placeholder="اسم الطرف الأول" />
+              <select id="ma-gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select>
+              <select id="ma-style">
+                <option value="D">D — الحازم القيادي (Commander)</option>
+                <option value="Di">Di — الرائد المحفّز (Trailblazer)</option>
+                <option value="Dc">Dc — الاستراتيجي الصارم (Strategist)</option>
+                <option value="I">I — المُلهم الاجتماعي (Energizer)</option>
+                <option value="Id">Id — المبادر المؤثر (Catalyst)</option>
+                <option value="Is">Is — المقرّب الودود (Harmonizer)</option>
+                <option value="S">S — الركيزة الثابتة (Anchor)</option>
+                <option value="Si">Si — الداعم الودود (Supporter)</option>
+                <option value="Sc" selected>Sc — المخطط المتزن (Planner)</option>
+                <option value="C">C — المحلل الدقيق (Analyst)</option>
+                <option value="Cd">Cd — المهندس الحاسم (Architect)</option>
+                <option value="Cs">Cs — الخبير المنهجي (Specialist)</option>
+              </select>
+            </div>
+          </div>
+          <div class="box">
+            <strong style="color:var(--orange);">◆ الطرف الثاني (Person B)</strong>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+              <input id="mb-name" placeholder="اسم الطرف الثاني" />
+              <select id="mb-gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select>
+              <select id="mb-style">
+                <option value="D" selected>D — الحازم القيادي (Commander)</option>
+                <option value="Di">Di — الرائد المحفّز (Trailblazer)</option>
+                <option value="Dc">Dc — الاستراتيجي الصارم (Strategist)</option>
+                <option value="I">I — المُلهم الاجتماعي (Energizer)</option>
+                <option value="Id">Id — المبادر المؤثر (Catalyst)</option>
+                <option value="Is">Is — المقرّب الودود (Harmonizer)</option>
+                <option value="S">S — الركيزة الثابتة (Anchor)</option>
+                <option value="Si">Si — الداعم الودود (Supporter)</option>
+                <option value="Sc">Sc — المخطط المتزن (Planner)</option>
+                <option value="C">C — المحلل الدقيق (Analyst)</option>
+                <option value="Cd">Cd — المهندس الحاسم (Architect)</option>
+                <option value="Cs">Cs — الخبير المنهجي (Specialist)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="match-status" style="margin-top:12px;font-weight:700;font-size:0.9rem;"></div>
+        <button class="btn btn-orange" style="width:100%;padding:14px;font-size:1.02rem;margin-top:12px;" id="btn-gen-match" onclick="submitMatch()">
+          🤝 استخراج دليل التوافق والتكيّف المهني
+        </button>
+      </div>
+
+      <div id="match-report-out" style="display:none;"></div>
+    </section>
+  </main>
+
+  <!-- PayPal Top-Up Modal -->
+  <div class="modal-bg" id="topup-modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">⚡ شحن رصيد النقاط الشامل (Universal Points)</h3>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeTopupModal()">✕</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--muted);">استخدم النقاط لتقارير DISC التنفيذية أو تقارير توافق فرق العمل في أي وقت.</p>
+      <div class="pack-grid" id="pack-grid"></div>
+      <div id="paypal-btn-slot" style="margin-top:16px;"></div>
+      <div id="topup-msg" style="margin-top:10px;font-weight:700;font-size:0.88rem;"></div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div class="modal-bg" id="support-modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">💬 الدعم والتواصل (HotGraphic.KSA@gmail.com)</h3>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeSupport()">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+        <select id="sup-cat">
+          <option value="general">استفسار عام / General</option>
+          <option value="payment">مشكلة دفع أو نقاط / Payment Issue</option>
+          <option value="feedback">اقتراح تطوير / Feedback</option>
+        </select>
+        <input id="sup-name" placeholder="الاسم / Name" />
+        <input id="sup-email" placeholder="البريد الإلكتروني / Email" />
+        <textarea id="sup-msg" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
+        <div id="sup-status" style="font-size:0.86rem;font-weight:700;"></div>
+        <button class="btn btn-orange" onclick="sendSupport()">إرسال الرسالة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = 'ar';
+    let cfg = {};
+    let sb = null;
+    let sessionToken = '';
+    let currentUser = null;
+    let questions = [];
+    let answers = {}; // qid -> { most: code, least: code }
+    let currentQIdx = 0;
+    let inputMode = 'q24';
+    let activeDiscReport = null;
+    let activeDiscChatToken = '';
+    let discHistory = [];
+    let activeMatchReport = null;
+    let activeMatchChatToken = '';
+    let matchHistory = [];
+    let selectedPackId = 'pack_5';
+    let paypalLoaded = false;
+
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    async function init() {
+      const res = await fetch('/api/config');
+      cfg = await res.json();
+      await loadQuestions();
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ referrer: document.referrer }) }).catch(()=>{});
+
+      if (cfg.supabase?.enabled && window.supabase) {
+        sb = window.supabase.createClient(cfg.supabase.url, cfg.supabase.anonKey);
+        const { data } = await sb.auth.getSession();
+        if (data?.session) onSignedIn(data.session);
+        sb.auth.onAuthStateChange((_ev, s) => {
+          if (s) onSignedIn(s);
+          else onSignedOut();
+        });
+      }
+      const p = new URLSearchParams(location.search);
+      if (p.get('tab') === 'match') switchTab('match');
+    }
+
+    async function onSignedIn(session) {
+      sessionToken = session.access_token;
+      currentUser = session.user;
+      document.getElementById('auth-btn').textContent = (lang === 'ar' ? 'خروج (' : 'Sign Out (') + (currentUser.email || '').split('@')[0] + ')';
+      document.getElementById('btn-topup').style.display = cfg.paypal?.enabled ? 'inline-block' : 'none';
+      await refreshWalletAndSaved();
+    }
+
+    function onSignedOut() {
+      sessionToken = '';
+      currentUser = null;
+      document.getElementById('auth-btn').textContent = lang === 'ar' ? 'تسجيل الدخول بـ Google' : 'Sign in with Google';
+      document.getElementById('btn-topup').style.display = 'none';
+      document.getElementById('saved-bar').style.display = 'none';
+      document.getElementById('wallet-pills').innerHTML = `<span class="pill">${lang === 'ar' ? '🎁 سجّل بحساب Google لتحصل على تقريرين DISC + توافق فريق مجاناً!' : '🎁 Sign in with Google for 2 Free DISC Reports + 1 Free Team Match!'}</span>`;
+    }
+
+    window.handleAuthClick = async function() {
+      if (!sb) { alert('Google Auth not configured in .env yet.'); return; }
+      if (currentUser) { await sb.auth.signOut(); return; }
+      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+    };
+
+    async function refreshWalletAndSaved() {
+      if (!sessionToken) return;
+      const [cRes, rRes] = await Promise.all([
+        fetch('/api/credits', { headers: { Authorization: 'Bearer ' + sessionToken } }),
+        fetch('/api/reports', { headers: { Authorization: 'Bearer ' + sessionToken } })
+      ]);
+      if (cRes.ok) {
+        const b = await cRes.json();
+        let html = '';
+        if (b.isVip) html += `<span class="pill pill-vip">👑 VIP Unlimited</span>`;
+        else if (b.isTrialActive) html += `<span class="pill pill-vip">🎁 7-Day Free Trial</span>`;
+        html += `<span class="pill">⚡ ${lang === 'ar' ? 'نقاط شاملة:' : 'Universal Points:'} ${b.credits}</span>`;
+        html += `<span class="pill">🤝 ${lang === 'ar' ? 'توافق مجاني:' : 'Free Match:'} ${b.matchCredits}</span>`;
+        document.getElementById('wallet-pills').innerHTML = html;
+      }
+      if (rRes.ok) {
+        const d = await rRes.json();
+        const list = d.reports || [];
+        const bar = document.getElementById('saved-bar');
+        bar.style.display = 'block';
+        document.getElementById('saved-summary').textContent = `${lang === 'ar' ? '📁 تقاريري المحفوظة' : '📁 Saved Reports'} (${list.length})`;
+        document.getElementById('saved-list').innerHTML = list.length ? list.map(r => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--border);border-radius:9px;gap:8px;flex-wrap:wrap;">
+            <span><strong>${esc(r.person_name)}</strong> · <span style="color:var(--orange);font-weight:700;">${esc(r.style_code)}</span></span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="openSavedReport('${esc(r.id)}')">${lang === 'ar' ? 'فتح' : 'Open'}</button>
+              <button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;color:#dc2626;" onclick="deleteSavedReport('${esc(r.id)}')">✕</button>
+            </div>
+          </div>`).join('') : `<div style="color:var(--muted);font-size:0.86rem;">${lang === 'ar' ? 'لا توجد تقارير محفوظة بعد.' : 'No saved reports yet.'}</div>`;
+      }
+    }
+
+    window.openSavedReport = async function(id) {
+      const res = await fetch('/api/reports/' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + sessionToken } });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (d.report?.reportType === 'disc-match') {
+        switchTab('match');
+        activeMatchReport = d.report;
+        renderMatchReport(d.report);
+      } else {
+        switchTab('disc');
+        activeDiscReport = d.report;
+        renderDiscReport(d.report);
+      }
+    };
+    window.deleteSavedReport = async function(id) {
+      await fetch('/api/reports/' + encodeURIComponent(id), { method: 'DELETE', headers: { Authorization: 'Bearer ' + sessionToken } });
+      refreshWalletAndSaved();
+    };
+
+    window.switchTab = function(tab) {
+      document.getElementById('view-disc').style.display = tab === 'disc' ? 'block' : 'none';
+      document.getElementById('view-match').style.display = tab === 'match' ? 'block' : 'none';
+      document.getElementById('tab-disc').classList.toggle('active', tab === 'disc');
+      document.getElementById('tab-match').classList.toggle('active', tab === 'match');
+    };
+
+    window.toggleLang = async function() {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = lang === 'ar' ? 'English' : 'العربية';
+      document.getElementById('nav-guides').textContent = lang === 'ar' ? 'الأدلة والمقالات' : 'Guides';
+      document.getElementById('nav-support').textContent = lang === 'ar' ? 'الدعم' : 'Support';
+      document.getElementById('tab-disc').textContent = lang === 'ar' ? '📊 اختبار DISC التنفيذي (24 سؤالاً)' : '📊 24-Question Executive DISC Test';
+      document.getElementById('tab-match').textContent = lang === 'ar' ? '🤝 توافق فريق العمل والقيادة (شخصان)' : '🤝 2-Person Team & Partner Match';
+      document.getElementById('t-hero-h').textContent = lang === 'ar' ? 'تحليل الشخصية المهني والقيادي (DISC)' : 'Executive DISC Behavioral Assessment';
+      document.getElementById('btn-gen-disc').textContent = lang === 'ar' ? '✨ استخراج تقرير DISC التنفيذي الكامل' : '✨ Generate Full Executive DISC Report';
+      document.getElementById('btn-gen-match').textContent = lang === 'ar' ? '🤝 استخراج دليل التوافق والتكيّف المهني' : '🤝 Generate Team & Partner Compatibility Guide';
+      await loadQuestions();
+      if (currentUser) refreshWalletAndSaved(); else onSignedOut();
+    };
+
+    window.setInputMode = function(mode) {
+      inputMode = mode;
+      document.getElementById('box-q24').style.display = mode === 'q24' ? 'block' : 'none';
+      document.getElementById('box-direct').style.display = mode === 'direct' ? 'block' : 'none';
+      document.getElementById('mode-q24').className = 'btn ' + (mode === 'q24' ? 'btn-navy' : 'btn-outline');
+      document.getElementById('mode-direct').className = 'btn ' + (mode === 'direct' ? 'btn-navy' : 'btn-outline');
+    };
+
+    async function loadQuestions() {
+      const res = await fetch('/api/disc/questions?lang=' + lang);
+      const d = await res.json();
+      questions = d.questions || [];
+      renderQuestionStage();
+    }
+
+    function countCompleted() {
+      return questions.filter(q => answers[q.id]?.most && answers[q.id]?.least).length;
+    }
+
+    function renderQuestionStage() {
+      if (!questions.length) return;
+      const done = countCompleted();
+      document.getElementById('q-progress-txt').textContent = `${done} / 24 ${lang === 'ar' ? 'مكتمل' : 'Completed'}`;
+      document.getElementById('q-progress-fill').style.width = `${(done / 24) * 100}%`;
+
+      document.getElementById('q-dots').innerHTML = questions.map((q, idx) => {
+        const isDone = answers[q.id]?.most && answers[q.id]?.least;
+        const cls = idx === currentQIdx ? 'current' : (isDone ? 'done' : '');
+        return `<button class="q-dot ${cls}" onclick="jumpQ(${idx})">${q.id}</button>`;
+      }).join('');
+
+      const q = questions[currentQIdx];
+      const cur = answers[q.id] || {};
+      document.getElementById('q-stage').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:var(--orange);">${lang === 'ar' ? `السؤال ${q.id} من 24` : `Question ${q.id} of 24`}</strong>
+          <span class="pill">${esc(q.context)}</span>
+        </div>
+        ${q.options.map(opt => {
+          const isM = cur.most === opt.code;
+          const isL = cur.least === opt.code;
+          return `
+            <div class="opt-row ${isM ? 'is-most' : isL ? 'is-least' : ''}">
+              <div class="opt-text">${esc(opt.text)}</div>
+              <div class="opt-picks">
+                <button class="pick-btn most ${isM ? 'active' : ''}" onclick="pickAnswer(${q.id}, 'most', '${opt.code}')">✔ ${lang === 'ar' ? 'الأكثر' : 'Most'}</button>
+                <button class="pick-btn least ${isL ? 'active' : ''}" onclick="pickAnswer(${q.id}, 'least', '${opt.code}')">✖ ${lang === 'ar' ? 'الأقل' : 'Least'}</button>
+              </div>
+            </div>`;
+        }).join('')}
+      `;
+      document.getElementById('btn-prev-q').disabled = currentQIdx === 0;
+      document.getElementById('btn-next-q').disabled = currentQIdx === questions.length - 1;
+    }
+
+    window.jumpQ = function(i) { currentQIdx = i; renderQuestionStage(); };
+    window.stepQ = function(delta) {
+      currentQIdx = Math.max(0, Math.min(questions.length - 1, currentQIdx + delta));
+      renderQuestionStage();
+    };
+    window.pickAnswer = function(qid, kind, code) {
+      if (!answers[qid]) answers[qid] = {};
+      if (kind === 'most') {
+        answers[qid].most = code;
+        if (answers[qid].least === code) answers[qid].least = '';
+      } else {
+        answers[qid].least = code;
+        if (answers[qid].most === code) answers[qid].most = '';
+      }
+      renderQuestionStage();
+      // Auto-advance smoothly when both Most & Least are picked
+      if (answers[qid].most && answers[qid].least && currentQIdx < questions.length - 1) {
+        setTimeout(() => { currentQIdx += 1; renderQuestionStage(); }, 220);
+      }
+    };
+
+    window.submitDisc = async function() {
+      const full_name = document.getElementById('in-name').value.trim();
+      const gender = document.getElementById('in-gender').value;
+      const focus = document.getElementById('in-focus').value;
+      const st = document.getElementById('disc-status');
+      const btn = document.getElementById('btn-gen-disc');
+
+      if (!full_name) { st.style.color = '#dc2626'; st.textContent = lang === 'ar' ? 'يرجى إدخال الاسم الكامل.' : 'Please enter your full name.'; return; }
+
+      const payload = { full_name, gender, focus, language: lang };
+      if (inputMode === 'q24') {
+        if (countCompleted() < 24) {
+          st.style.color = '#dc2626';
+          st.textContent = lang === 'ar' ? `يرجى إكمال جميع الأسئلة الـ24 (أكملت ${countCompleted()}/24).` : `Please finish all 24 questions (${countCompleted()}/24 done).`;
+          return;
+        }
+        payload.answers = questions.map(q => ({ id: q.id, most: answers[q.id].most, least: answers[q.id].least }));
+      } else {
+        payload.directScores = {
+          adapted: { D: +document.getElementById('adp-D').value, I: +document.getElementById('adp-I').value, S: +document.getElementById('adp-S').value, C: +document.getElementById('adp-C').value },
+          natural: { D: +document.getElementById('nat-D').value, I: +document.getElementById('nat-I').value, S: +document.getElementById('nat-S').value, C: +document.getElementById('nat-C').value }
+        };
+      }
+
+      btn.disabled = true;
+      st.style.color = '#1e293b';
+      st.textContent = lang === 'ar' ? '⏳ جاري حساب الرسوم البيانية الـ12 وكتابة تقريرك التنفيذي (15–30 ثانية)...' : '⏳ Computing dual graphs, 12 tendencies & writing your executive report (15–30s)...';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
+        const res = await fetch('/api/disc/generate', { method: 'POST', headers, body: JSON.stringify(payload) });
+        const d = await res.json();
+        if (!res.ok) {
+          if (res.status === 401) { handleAuthClick(); }
+          if (res.status === 402) { openTopupModal(); }
+          throw new Error(d.error || 'Failed');
+        }
+        activeDiscReport = d.report;
+        activeDiscChatToken = d.chatToken || '';
+        discHistory = [];
+        st.textContent = '';
+        renderDiscReport(d.report);
+        refreshWalletAndSaved();
+      } catch (err) {
+        st.style.color = '#dc2626';
+        st.textContent = '⚠ ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function renderWordSketch(title, ws, ar) {
+      const cols = [
+        { k: 'D', color: '#DC2626', label: ar ? 'D الحازم' : 'D Dominance' },
+        { k: 'I', color: '#CA8A04', label: ar ? 'I المؤثر' : 'I Influence' },
+        { k: 'S', color: '#16A34A', label: ar ? 'S الثابت' : 'S Steadiness' },
+        { k: 'C', color: '#2563EB', label: ar ? 'C الدقيق' : 'C Conscientious' }
+      ];
+      return `
+        <h3 style="margin:14px 0 8px;">${esc(title)}</h3>
+        <div class="ws-grid">
+          ${cols.map(c => `
+            <div class="ws-col">
+              <div class="ws-head" style="background:${c.color};">${c.label} · L${ws[c.k].segment}</div>
+              <div class="ws-body">${(ar ? ws[c.k].ar : ws[c.k].en).map(w => `• ${esc(w)}`).join('<br>')}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function renderDiscReport(r) {
+      const ar = (r.person?.language || lang) !== 'en';
+      const n = r.narrative || {};
+      const sc = r.scoring;
+      const out = document.getElementById('disc-report-out');
+      out.style.display = 'block';
+      out.innerHTML = `
+        <div class="card">
+          <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn btn-navy" onclick="window.print()">🖨️ ${ar ? 'حفظ / طباعة PDF' : 'Print / Save PDF'}</button>
+            <button class="btn btn-outline" onclick="downloadAgentMd('disc')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
+            <button class="btn btn-outline" onclick="document.getElementById('disc-report-out').style.display='none';window.scrollTo(0,0);">${ar ? '🔄 اختبار جديد' : '🔄 New Assessment'}</button>
+          </div>
+
+          <div class="report-hero">
+            <div style="font-size:0.84rem;color:#ffb199;font-weight:700;">HotGraphic Executive DISC Behavioral Profile</div>
+            <h1 style="margin:6px 0;font-size:1.65rem;">${esc(r.person.full_name)} — ${esc(sc.combinedCode)} (${esc(ar ? sc.archetype.ar : sc.archetype.en)})</h1>
+            <p style="margin:8px 0 0;color:#e2e8f0;font-size:0.96rem;">${esc(n.executiveSummary || '')}</p>
+          </div>
+
+          <div class="section-title">📊 ${ar ? '1. الرسوم البيانية المزدوجة (المتكيّف مقابل الفطري)' : '1. Dual DISC eGraphs (Adapted vs. Natural)'}</div>
+          ${r.visuals.dualBarSvg}
+          <div class="box box-warn" style="margin-top:12px;">
+            <strong>⚡ ${ar ? 'تحليل فجوة التكيّف والطاقة:' : 'Energy Stretch Analysis:'}</strong> ${esc(n.energyStretchNote || '')}
+          </div>
+
+          <div class="section-title">🧭 ${ar ? '2. عجلة الأنماط السلوكية (8 مناطق)' : '2. Behavioral Pattern Wheel'}</div>
+          ${r.visuals.wheelSvg}
+
+          <div class="section-title">🧩 ${ar ? '3. خريطة الكلمات السلوكية (Word Sketch — المستويات 1–6)' : '3. Word Sketch Intensity Map (Levels 1–6)'}</div>
+          ${renderWordSketch(ar ? `النمط المتكيّف — ${sc.adaptedPattern} (${sc.adaptedCode4})` : `Adapted Style — ${sc.adaptedPattern} (${sc.adaptedCode4})`, sc.wordSketchAdapted, ar)}
+          ${renderWordSketch(ar ? `النمط الفطري — ${sc.naturalPattern} (${sc.naturalCode4})` : `Natural Style — ${sc.naturalPattern} (${sc.naturalCode4})`, sc.wordSketchNatural, ar)}
+
+          <div class="section-title">📌 ${ar ? '4. الخصائص السلوكية العامة' : '4. General Characteristics'}</div>
+          <div class="box">${(n.generalCharacteristics || []).map(p => `<p style="margin:0 0 10px;">${esc(p)}</p>`).join('')}</div>
+
+          <div class="section-title">💬 ${ar ? `5. دليل التواصل مع ${r.person.full_name} (افعل ولا تفعل)` : `5. Communication Tips for Others (DO & DON'T)`}</div>
+          <div class="grid-2">
+            <div class="box box-do"><strong>✅ ${ar ? 'افعل عند التواصل معه:' : 'DO:'}</strong><ul>${(n.communicationDo || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-dont"><strong>⛔ ${ar ? 'تجنب عند التواصل معه:' : "DON'T:"}</strong><ul>${(n.communicationDont || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>
+
+          <div class="section-title">🎯 ${ar ? '6. المحفزات (الرغبات) والاحتياجات الأساسية' : '6. Motivations (Wants) & Core Needs'}</div>
+          <div class="grid-2">
+            <div class="box"><strong>🔥 ${ar ? 'المحفزات والرغبات:' : 'Motivated By:'}</strong><ul>${(n.motivationsWants || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>🛡️ ${ar ? 'الاحتياجات الأساسية:' : 'Core Needs:'}</strong><ul>${(n.coreNeeds || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>
+
+          <div class="section-title">🏢 ${ar ? '7. القيمة المضافة للمؤسسة وبيئة العمل المثالية' : '7. What You Bring to the Organization'}</div>
+          <div class="grid-3">
+            <div class="box"><strong>💪 ${ar ? 'نقاط القوة:' : 'Strengths:'}</strong><ul>${(n.organizationStrengths || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>⚙️ ${ar ? 'أسلوب العمل:' : 'Work Style:'}</strong><ul>${(n.workStyleTendencies || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>🌟 ${ar ? 'البيئة المثالية:' : 'Ideal Environment:'}</strong><ul>${(n.idealEnvironment || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>
+
+          <div class="section-title">🔥 ${ar ? '8. السلوك تحت الضغط وإدارة الخلافات' : '8. Behavior & Needs Under Stress'}</div>
+          <div class="grid-2">
+            <div class="box"><strong>${ar ? 'نظرتك لنفسك:' : 'Self Perception:'}</strong><ul>${(n.underStressSelfView || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-warn"><strong>${ar ? 'كيف قد يراك الآخرون تحت الضغط:' : 'Under Stress May Appear:'}</strong><ul>${(n.underStressOthersView || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="box"><strong>${ar ? 'ما تحتاجه تحت الضغط:' : 'Under Stress You Need:'}</strong><ul>${(n.underStressNeeds || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-do"><strong>${ar ? 'استراتيجيات تقليل الصراع:' : 'Harmony Strategies:'}</strong><ul>${(n.conflictStrategies || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>
+
+          <div class="section-title">🚀 ${ar ? '9. مجالات التطوير والنمو العملي' : '9. Potential Areas for Improvement'}</div>
+          <div class="box"><ul>${(n.growthAreas || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+
+          <div class="section-title">📈 ${ar ? '10. الميول السلوكية الـ12 (الفطري مقابل المتكيّف)' : '10. The 12 Behavioral Tendencies (Natural vs. Adapted)'}</div>
+          ${(sc.tendencies || []).map(t => `
+            <div class="tendency-row">
+              <div>
+                <strong>${esc(ar ? t.arName : t.enName)}</strong>
+                <div style="font-size:0.83rem;color:var(--muted);margin:3px 0 6px;">${esc(ar ? t.descAr : t.descEn)}</div>
+                <div style="font-size:0.82rem;">
+                  <span style="color:#F24F26;font-weight:700;">${ar ? 'فطري' : 'Natural'} (${t.natural.band}):</span> ${esc(ar ? t.natural.labelAr : t.natural.labelEn)} &nbsp;|&nbsp;
+                  <span style="color:#6D28D9;font-weight:700;">${ar ? 'متكيّف' : 'Adapted'} (${t.adapted.band}):</span> ${esc(ar ? t.adapted.labelAr : t.adapted.labelEn)}
+                </div>
+              </div>
+              <div>${t.barSvg}</div>
+            </div>`).join('')}
+
+          <div class="section-title">🌍 ${ar ? '11. دليل التكيّف مع الأنماط الأربعة (العمل · المبيعات · الاجتماعي · التعلم)' : '11. Adaptability Playbook Across 4 Arenas'}</div>
+          <div class="grid-2">
+            ${(r.adaptabilityPlaybook || []).map(st => `
+              <div class="box" style="border-top:4px solid ${st.color};">
+                <strong style="color:${st.color};">${st.style} — ${esc(st.name)} (${esc(st.pace)} · ${esc(st.priority)})</strong>
+                <div style="font-size:0.84rem;margin-top:6px;">
+                  <div><strong>💼 ${ar ? 'العمل:' : 'Work:'}</strong> ${esc((st.atWork || []).slice(0,2).join(' · '))}</div>
+                  <div><strong>🤝 ${ar ? 'المبيعات:' : 'Sales:'}</strong> ${esc((st.inSales || []).slice(0,2).join(' · '))}</div>
+                  <div><strong>📚 ${ar ? 'التعلم:' : 'Learning:'}</strong> ${esc((st.inLearning || []).slice(0,2).join(' · '))}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+
+          <div class="chat-wrap no-print">
+            <div class="section-title">🤖 ${ar ? '12. المستشار المهني والقيادي المباشر (AI DISC Coach)' : '12. Live AI Work, Career & Leadership Coach'}</div>
+            <div class="chat-box">
+              <div class="chat-log" id="disc-chat-log"></div>
+              <div style="display:flex;gap:8px;">
+                <input id="disc-chat-in" placeholder="${ar ? 'اسأل مثلاً: كيف أفاوض مديراً نمطه D؟ أو ما أفضل دور قيادي يناسبني؟' : 'Ask e.g.: How should I negotiate with a High-D boss?'}" onkeydown="if(event.key==='Enter')sendCoach('disc')" />
+                <button class="btn btn-orange" onclick="sendCoach('disc')">${ar ? 'إرسال' : 'Ask'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      out.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.submitMatch = async function() {
+      const rel = document.getElementById('m-rel').value;
+      const nameA = document.getElementById('ma-name').value.trim();
+      const nameB = document.getElementById('mb-name').value.trim();
+      const st = document.getElementById('match-status');
+      const btn = document.getElementById('btn-gen-match');
+
+      if (!rel) { st.style.color = '#dc2626'; st.textContent = lang === 'ar' ? 'يرجى اختيار سياق العلاقة أولاً.' : 'Please select a relationship context first.'; return; }
+      if (!nameA || !nameB) { st.style.color = '#dc2626'; st.textContent = lang === 'ar' ? 'يرجى إدخال اسم الطرفين.' : 'Please enter both names.'; return; }
+
+      btn.disabled = true;
+      st.style.color = '#1e293b';
+      st.textContent = lang === 'ar' ? '⏳ جاري تحليل الوتيرة والأولوية وبناء دليل التوافق (15–30 ثانية)...' : '⏳ Building Pace & Priority Matrix & Team Compatibility Guide (15–30s)...';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
+        const res = await fetch('/api/disc/match', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            language: lang,
+            relationship_type: rel,
+            person_a: { full_name: nameA, gender: document.getElementById('ma-gender').value, style: document.getElementById('ma-style').value },
+            person_b: { full_name: nameB, gender: document.getElementById('mb-gender').value, style: document.getElementById('mb-style').value }
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          if (res.status === 401) handleAuthClick();
+          if (res.status === 402) openTopupModal();
+          throw new Error(d.error || 'Failed');
+        }
+        activeMatchReport = d.report;
+        activeMatchChatToken = d.chatToken || '';
+        matchHistory = [];
+        st.textContent = '';
+        renderMatchReport(d.report);
+        refreshWalletAndSaved();
+      } catch (err) {
+        st.style.color = '#dc2626';
+        st.textContent = '⚠ ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function renderMatchReport(r) {
+      const ar = (r.language || lang) !== 'en';
+      const g = r.guide || {};
+      const out = document.getElementById('match-report-out');
+      out.style.display = 'block';
+      out.innerHTML = `
+        <div class="card">
+          <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn btn-navy" onclick="window.print()">🖨️ ${ar ? 'حفظ / طباعة PDF' : 'Print / Save PDF'}</button>
+            <button class="btn btn-outline" onclick="downloadAgentMd('match')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
+          </div>
+          <div class="report-hero">
+            <div style="font-size:0.84rem;color:#ffb199;font-weight:700;">HotGraphic DISC Compatibility · ${esc(r.relationship_label)}</div>
+            <h1 style="margin:6px 0;font-size:1.55rem;">${esc(g.headline || '')}</h1>
+            <p style="margin:6px 0 0;color:#e2e8f0;">${esc(g.synergyOverview || '')}</p>
+          </div>
+          <div class="box box-warn" style="margin-bottom:14px;"><strong>⚡ ${esc(r.tension.label)}:</strong> ${esc(r.tension.summary)}</div>
+          ${r.visuals.wheelSvg}
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="box box-do"><strong>● ${ar ? `كيف يتعامل ${r.personA.full_name} مع ${r.personB.full_name}:` : `How ${r.personA.full_name} Adapts to ${r.personB.full_name}:`}</strong><ul>${(g.howATreatsB || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-do"><strong>◆ ${ar ? `كيف يتعامل ${r.personB.full_name} مع ${r.personA.full_name}:` : `How ${r.personB.full_name} Adapts to ${r.personA.full_name}:`}</strong><ul>${(g.howBTreatsA || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>
+          <div class="section-title">⚖️ ${ar ? 'مواقف الاختلاف الواقعية والحل الذكي' : 'Realistic Friction Moments & Smart Fixes'}</div>
+          ${(g.frictionPoints || []).map(f => `<div class="box" style="margin-bottom:8px;"><strong>${esc(f.trigger)}</strong><div style="font-size:0.88rem;color:var(--muted);">${esc(f.whyItHappens)}</div><div style="color:#15803d;font-weight:700;margin-top:4px;">✔ ${esc(f.smartFix)}</div></div>`).join('')}
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="box"><strong>🌟 ${ar ? 'مكاسب الفريق القوي معاً:' : 'Power Team Gains:'}</strong><ul>${(g.powerTeamGains || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-warn"><strong>🔍 ${ar ? 'نقاط عمياء مشتركة:' : 'Shared Blind Spots:'}</strong><ul>${(g.sharedBlindSpots || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>
+          <div class="box" style="margin-top:14px;background:#fff7ed;border-color:#fdba74;"><strong>🏆 ${ar ? 'الاتفاق الذهبي:' : 'Golden Working Agreement:'}</strong> ${esc(g.goldenAgreement || '')}</div>
+          <div class="chat-wrap no-print">
+            <div class="section-title">🤖 ${ar ? 'مستشار التوافق المباشر (AI Team Coach)' : 'Live AI Team Dynamics Coach'}</div>
+            <div class="chat-box">
+              <div class="chat-log" id="match-chat-log"></div>
+              <div style="display:flex;gap:8px;">
+                <input id="match-chat-in" placeholder="${ar ? 'اسأل عن موقف محدد في العمل أو التواصل بينكما...' : 'Ask about a real workplace or communication situation...'}" onkeydown="if(event.key==='Enter')sendCoach('match')" />
+                <button class="btn btn-orange" onclick="sendCoach('match')">${ar ? 'إرسال' : 'Ask'}</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      out.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.sendCoach = async function(kind) {
+      const inp = document.getElementById(kind === 'match' ? 'match-chat-in' : 'disc-chat-in');
+      const log = document.getElementById(kind === 'match' ? 'match-chat-log' : 'disc-chat-log');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      log.innerHTML += `<div class="msg-u">${esc(q)}</div>`;
+      const hist = kind === 'match' ? matchHistory : discHistory;
+      const report = kind === 'match' ? activeMatchReport : activeDiscReport;
+      const chatToken = kind === 'match' ? activeMatchChatToken : activeDiscChatToken;
+      const headers = { 'Content-Type': 'application/json' };
+      if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
+      const res = await fetch('/api/disc/chat', { method: 'POST', headers, body: JSON.stringify({ chatToken, report, question: q, history: hist }) });
+      const d = await res.json();
+      const ans = d.answer || d.error || 'Error';
+      hist.push({ role: 'user', text: q }, { role: 'assistant', text: ans });
+      log.innerHTML += `<div class="msg-a">${esc(ans)}</div>`;
+      log.scrollTop = log.scrollHeight;
+    };
+
+    window.downloadAgentMd = function(kind) {
+      let md = '', fname = 'hotgraphic-disc-agent.md';
+      if (kind === 'disc' && activeDiscReport) {
+        const r = activeDiscReport, sc = r.scoring, n = r.narrative;
+        fname = `DISC-${r.person.full_name.replace(/\s+/g,'-')}-${sc.combinedCode.replace('/','-')}.md`;
+        md = `# AI Agent Behavioral Knowledge File — ${r.person.full_name} (DISC ${sc.combinedCode})\n\n` +
+          `> Upload this file to ChatGPT, Claude, or Gemini so your AI assistant adapts to ${r.person.full_name}'s exact communication, decision-making, and work style.\n\n` +
+          `- **Combined DISC Style:** ${sc.combinedCode} (${sc.archetype.en} / ${sc.archetype.ar})\n` +
+          `- **Adapted (Work/Public):** D:${sc.adapted.D}, I:${sc.adapted.I}, S:${sc.adapted.S}, C:${sc.adapted.C} (${sc.adaptedCode4})\n` +
+          `- **Natural (Core/Under Stress):** D:${sc.natural.D}, I:${sc.natural.I}, S:${sc.natural.S}, C:${sc.natural.C} (${sc.naturalCode4})\n\n` +
+          `## Executive Summary\n${n.executiveSummary}\n\n` +
+          `## Communication DOs\n${(n.communicationDo||[]).map(x=>`- ${x}`).join('\n')}\n\n` +
+          `## Communication DON'Ts\n${(n.communicationDont||[]).map(x=>`- ${x}`).join('\n')}\n\n` +
+          `## Motivations & Core Needs\n${(n.motivationsWants||[]).map(x=>`- ${x}`).join('\n')}\n${(n.coreNeeds||[]).map(x=>`- ${x}`).join('\n')}\n\n` +
+          `## Strengths & Growth Areas\n${(n.organizationStrengths||[]).map(x=>`- ${x}`).join('\n')}\n${(n.growthAreas||[]).map(x=>`- ${x}`).join('\n')}\n\n` +
+          `## 12 Behavioral Tendencies\n${(sc.tendencies||[]).map(t=>`- **${t.enName}:** Natural=${t.natural.band} (${t.natural.labelEn}) | Adapted=${t.adapted.band} (${t.adapted.labelEn})`).join('\n')}\n`;
+      } else if (kind === 'match' && activeMatchReport) {
+        const r = activeMatchReport, g = r.guide;
+        fname = `DISC-Match-${r.personA.full_name}-${r.personB.full_name}.md`.replace(/\s+/g,'-');
+        md = `# AI Agent Team/Relationship DISC Playbook — ${r.personA.full_name} (${r.personA.pattern}) & ${r.personB.full_name} (${r.personB.pattern})\n\n` +
+          `- **Context:** ${r.relationship_label}\n- **Pace & Priority:** ${r.tension.label} — ${r.tension.summary}\n\n` +
+          `## Synergy\n${g.synergyOverview}\n\n## How ${r.personA.full_name} Adapts to ${r.personB.full_name}\n${(g.howATreatsB||[]).map(x=>`- ${x}`).join('\n')}\n\n` +
+          `## How ${r.personB.full_name} Adapts to ${r.personA.full_name}\n${(g.howBTreatsA||[]).map(x=>`- ${x}`).join('\n')}\n\n` +
+          `## Golden Working Agreement\n${g.goldenAgreement}\n`;
+      }
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+    };
+
+    // PayPal Top-Up Modal
+    window.openTopupModal = function() {
+      const packs = cfg.paypal?.packs || [];
+      document.getElementById('pack-grid').innerHTML = packs.map(p => `
+        <div class="pack-card ${p.id === selectedPackId ? 'selected' : ''}" onclick="selectPack('${p.id}')">
+          ${p.badgeAr ? `<div class="pill" style="background:#F24F26;color:#fff;margin-bottom:4px;">${lang==='ar'?p.badgeAr:p.badgeEn}</div>` : ''}
+          <div style="font-weight:800;font-size:1rem;">${lang==='ar'?p.labelAr:p.labelEn}</div>
+          <div style="font-size:1.25rem;font-weight:900;color:var(--orange);">$${p.priceUsd}</div>
+        </div>`).join('');
+      document.getElementById('topup-modal').classList.add('open');
+      mountPayPalButtons();
+    };
+    window.selectPack = function(id) { selectedPackId = id; openTopupModal(); };
+    window.closeTopupModal = function() { document.getElementById('topup-modal').classList.remove('open'); };
+
+    function mountPayPalButtons() {
+      if (!cfg.paypal?.enabled || !cfg.paypal.clientId) return;
+      const slot = document.getElementById('paypal-btn-slot');
+      const render = () => {
+        slot.innerHTML = '';
+        window.paypal.Buttons({
+          createOrder: async () => {
+            const res = await fetch('/api/paypal/create-order', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionToken },
+              body: JSON.stringify({ packId: selectedPackId })
+            });
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.error);
+            return d.id;
+          },
+          onApprove: async (data) => {
+            const res = await fetch('/api/paypal/capture-order', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionToken },
+              body: JSON.stringify({ orderId: data.orderID })
+            });
+            const d = await res.json();
+            if (res.ok) {
+              document.getElementById('topup-msg').style.color = '#16a34a';
+              document.getElementById('topup-msg').textContent = `✔ Added ${d.creditsGranted} points!`;
+              refreshWalletAndSaved();
+              setTimeout(closeTopupModal, 1200);
+            }
+          }
+        }).render('#paypal-btn-slot');
+      };
+      if (paypalLoaded && window.paypal) { render(); return; }
+      const s = document.createElement('script');
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.paypal.clientId)}&currency=USD`;
+      s.onload = () => { paypalLoaded = true; render(); };
+      document.head.appendChild(s);
+    }
+
+    // Support Modal
+    window.openSupport = function() {
+      if (currentUser?.email) document.getElementById('sup-email').value = currentUser.email;
+      document.getElementById('support-modal').classList.add('open');
+    };
+    window.closeSupport = function() { document.getElementById('support-modal').classList.remove('open'); };
+    window.sendSupport = async function() {
+      const st = document.getElementById('sup-status');
+      const res = await fetch('/api/support', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: document.getElementById('sup-cat').value,
+          name: document.getElementById('sup-name').value,
+          email: document.getElementById('sup-email').value,
+          message: document.getElementById('sup-msg').value
+        })
+      });
+      const d = await res.json();
+      st.style.color = res.ok ? '#16a34a' : '#dc2626';
+      st.textContent = res.ok ? '✔ تم استلام رسالتك بنجاح!' : (d.error || 'Error');
+      if (res.ok) { document.getElementById('sup-msg').value = ''; setTimeout(closeSupport, 1200); }
+    };
+
+    init();
+  </script>
+</body>
+</html>

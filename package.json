@@ -1,0 +1,17 @@
+{
+  "name": "hotgraphic-disc",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "HotGraphic Asset #2 — Qualified 24-Question DISC Behavioral Profile, 12 Tendencies, Team Compatibility & Live AI Work Coach (Humans + Solana x402)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "@x402/core": "latest",
+    "@x402/express": "latest",
+    "@x402/svm": "^2.33.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

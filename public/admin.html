@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HotGraphic DISC — Owner Control Panel</title>
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    :root { --navy:#1e293b; --orange:#F24F26; --bg:#f4f6fa; --border:#e2e8f0; --muted:#64748b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--navy); }
+    .top { background:var(--navy); color:#fff; border-bottom:4px solid var(--orange); padding:14px 22px; display:flex; justify-content:space-between; align-items:center; }
+    .wrap { max-width:1100px; margin:24px auto; padding:0 16px 50px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:18px; box-shadow:0 3px 12px rgba(15,23,42,0.05); }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi strong { display:block; font-size:1.6rem; color:var(--orange); }
+    .btn { border:none; border-radius:8px; padding:7px 13px; font-weight:700; cursor:pointer; font-size:0.84rem; }
+    .btn-orange { background:var(--orange); color:#fff; }
+    .btn-navy { background:var(--navy); color:#fff; }
+    .btn-outline { background:#fff; color:var(--navy); border:1px solid #cbd5e1; }
+    input, select { padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <strong>HotGraphic DISC — Owner Dashboard</strong>
+    <a href="/" style="color:#fff;text-decoration:none;font-weight:700;">← Back to App</a>
+  </header>
+  <main class="wrap">
+    <div class="card" id="login-box">
+      <h3 style="margin-top:0;">Enter Admin Key</h3>
+      <div style="display:flex;gap:8px;max-width:420px;">
+        <input id="admin-key" type="password" placeholder="ADMIN_KEY" style="flex:1;" onkeydown="if(event.key==='Enter')unlock()" />
+        <button class="btn btn-orange" onclick="unlock()">Unlock</button>
+      </div>
+      <div id="login-err" style="color:#dc2626;margin-top:8px;font-weight:700;"></div>
+    </div>
+
+    <div id="dash" style="display:none;">
+      <div class="kpis" id="kpis"></div>
+
+      <!-- VIP Unlimited, 7-Day Trial & Points Manager -->
+      <div class="card">
+        <h3 style="margin-top:0;">👑 VIP Unlimited, 1-Week Trial & User Points Manager</h3>
+        <div id="user-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Email</th><th>Status</th><th>Points</th><th>Match</th><th>Actions</th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Support Inbox -->
+      <div class="card">
+        <h3 style="margin-top:0;">💬 Client Support Inbox (HotGraphic.KSA@gmail.com)</h3>
+        <div id="support-list"></div>
+      </div>
+
+      <!-- SEO Article Generator + 1-Click Upgrade -->
+      <div class="card">
+        <h3 style="margin-top:0;">🤖 DISC SEO Article Studio & Autopilot</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="seo-topic" placeholder="Topic (e.g., كيف يقود نمط C فريق العمل بنجاح؟)" style="flex:2;min-width:240px;" />
+          <select id="seo-lang"><option value="ar">Arabic</option><option value="en">English</option></select>
+          <button class="btn btn-orange" onclick="genArticle()">Generate & Publish</button>
+          <button class="btn btn-navy" onclick="runAutopilot()">Run 1 Autopilot Article</button>
+        </div>
+        <div id="seo-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:10px;"></div>
+        <div id="seo-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let key = localStorage.getItem('disc_admin_key') || '';
+    const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    if (key) { document.getElementById('admin-key').value = key; unlock(); }
+
+    async function unlock() {
+      key = document.getElementById('admin-key').value.trim();
+      const res = await fetch('/api/admin/stats', { headers: { 'x-admin-key': key } });
+      if (!res.ok) { document.getElementById('login-err').textContent = 'Invalid ADMIN_KEY'; return; }
+      localStorage.setItem('disc_admin_key', key);
+      document.getElementById('login-box').style.display = 'none';
+      document.getElementById('dash').style.display = 'block';
+      const stats = await res.json();
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><span>Visits</span><strong>${stats.totals.visits}</strong></div>
+        <div class="kpi"><span>DISC Reports</span><strong>${stats.totals.reports}</strong></div>
+        <div class="kpi"><span>AI Coach Qs</span><strong>${stats.totals.chats}</strong></div>
+        <div class="kpi"><span>Revenue</span><strong>$${stats.totals.revenueUsd}</strong></div>`;
+      loadUsers(); loadSupport(); loadArticles();
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/admin/users', { headers: { 'x-admin-key': key } });
+      const d = await res.json();
+      const users = d.users || [];
+      document.getElementById('users-body').innerHTML = users.map(u => {
+        const trialActive = u.trial_until && new Date(u.trial_until).getTime() > Date.now();
+        const badge = u.is_vip ? '👑 VIP' : trialActive ? `🎁 Trial (${String(u.trial_until).slice(0,10)})` : 'Standard';
+        return `<tr>
+          <td>${esc(u.user_email || u.user_id)}</td>
+          <td><strong>${badge}</strong></td>
+          <td>${u.credits}</td>
+          <td>${u.match_credits}</td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-navy" onclick="updUser('${esc(u.user_id)}',{isVip:${!u.is_vip}})">${u.is_vip ? 'Remove VIP' : '👑 Make VIP'}</button>
+            <button class="btn btn-outline" onclick="grantTrial('${esc(u.user_id)}')">🎁 +7d Trial</button>
+            <button class="btn btn-outline" onclick="updUser('${esc(u.user_id)}',{credits:${(u.credits||0)+5}})">+5 Pts</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5">No signed-in users yet.</td></tr>';
+    }
+
+    window.grantTrial = (userId) => updUser(userId, { trialUntil: new Date(Date.now() + 7*86400000).toISOString() });
+    window.updUser = async function(userId, body) {
+      const res = await fetch('/api/admin/users/update', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+        body: JSON.stringify({ userId, ...body })
+      });
+      const d = await res.json();
+      document.getElementById('user-msg').textContent = res.ok ? '✔ Updated!' : ('Error: ' + d.error);
+      loadUsers();
+    };
+
+    async function loadSupport() {
+      const res = await fetch('/api/admin/support', { headers: { 'x-admin-key': key } });
+      const d = await res.json();
+      document.getElementById('support-list').innerHTML = (d.messages || []).map(m => `
+        <div class="row">
+          <div><strong>[${esc(m.category)}] ${esc(m.name)} (${esc(m.email)})</strong><div>${esc(m.message)}</div></div>
+          <button class="btn btn-outline" onclick="resolveMsg('${esc(m.id)}')">${m.status === 'resolved' ? '✔ Resolved' : 'Mark Resolved'}</button>
+        </div>`).join('') || '<div style="color:var(--muted);">No support messages yet.</div>';
+    }
+    window.resolveMsg = async (id) => {
+      await fetch('/api/admin/support/' + encodeURIComponent(id) + '/status', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ status: 'resolved' }) });
+      loadSupport();
+    };
+
+    async function loadArticles() {
+      const res = await fetch('/api/admin/seo/articles', { headers: { 'x-admin-key': key } });
+      const d = await res.json();
+      document.getElementById('seo-list').innerHTML = (d.articles || []).map(a => `
+        <div class="row">
+          <a href="/articles/${encodeURIComponent(a.slug)}" target="_blank" style="font-weight:700;color:var(--navy);">${esc(a.title)} ↗</a>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline" onclick="upgradeArt('${esc(a.slug)}')">↻ Upgrade</button>
+            <button class="btn btn-outline" style="color:#dc2626;" onclick="delArt('${esc(a.id || a.slug)}')">Delete</button>
+          </div>
+        </div>`).join('') || '<div style="color:var(--muted);">No articles published yet.</div>';
+    }
+    window.genArticle = async function() {
+      const msg = document.getElementById('seo-msg');
+      msg.textContent = 'Writing article with Gemini (15–25s)...';
+      const res = await fetch('/api/admin/seo/generate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+        body: JSON.stringify({ topic: document.getElementById('seo-topic').value, language: document.getElementById('seo-lang').value })
+      });
+      const d = await res.json();
+      msg.innerHTML = res.ok ? `Published! <a href="${esc(d.url)}" target="_blank">Open ↗</a>` : ('Error: ' + esc(d.error));
+      loadArticles();
+    };
+    window.runAutopilot = async function() {
+      const msg = document.getElementById('seo-msg');
+      msg.textContent = 'Running 1 autonomous SEO article...';
+      const res = await fetch('/api/admin/seo/autopilot-step', { method: 'POST', headers: { 'x-admin-key': key } });
+      const d = await res.json();
+      msg.innerHTML = res.ok ? `Published! <a href="${esc(d.url)}" target="_blank">Open ↗</a>` : ('Error: ' + esc(d.error));
+      loadArticles();
+    };
+    window.upgradeArt = async function(slug) {
+      const msg = document.getElementById('seo-msg');
+      msg.textContent = `Upgrading ${slug}...`;
+      const res = await fetch('/api/admin/seo/upgrade/' + encodeURIComponent(slug), { method: 'POST', headers: { 'x-admin-key': key } });
+      const d = await res.json();
+      msg.innerHTML = res.ok ? `Upgraded! <a href="${esc(d.url)}" target="_blank">Open ↗</a>` : ('Error: ' + esc(d.error));
+      loadArticles();
+    };
+    window.delArt = async (id) => {
+      await fetch('/api/admin/seo/articles/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-key': key } });
+      loadArticles();
+    };
+  </script>
+</body>
+</html>
