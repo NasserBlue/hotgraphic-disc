@@ -507,15 +507,203 @@ app.get("/.well-known/agent.json", (req, res) => {
 });
 app.get("/openapi.json", (req, res) => {
   const b = getBaseUrl(req);
+  const payment402 = {
+    description: "Payment Required — x402 Solana Mainnet USDC payment header required"
+  };
   res.json({
     openapi: "3.1.0",
-    info: { title: "HotGraphic DISC Behavioral & Team Intelligence API", version: "1.0.0" },
+    info: {
+      title: "HotGraphic Executive DISC Behavioral & Team Intelligence API",
+      version: "1.0.0",
+      description:
+        "Qualified 24-question DISC behavioral profile (Adapted & Natural graphs, 8-zone Wheel SVG, Word Sketch Levels 1-6, 12 behavioral tendencies, 6-step actionable productivity plan, 4-arena adaptability playbook), 2-person Team/Manager/Partner compatibility match, and Live AI Work Coach in Arabic & English.",
+      contact: {
+        name: "HotGraphic DISC Support",
+        email: "HotGraphic.KSA@gmail.com",
+        url: b
+      }
+    },
     servers: [{ url: b }],
     paths: {
-      "/paid/disc-profile": { post: { summary: `Generate Dual-Graph DISC Behavioral Report (${DISC_PRICE} USDC)` } },
-      "/paid/disc-chat": { post: { summary: `Ask Live AI DISC Career & Leadership Coach (${CHAT_PRICE} USDC)` } },
-      "/paid/disc-match": { post: { summary: `Generate 2-Person Team/Manager DISC Match (${MATCH_PRICE} USDC)` } },
-      "/paid/disc-match-chat": { post: { summary: `Ask Live AI Team Dynamics Coach (${CHAT_PRICE} USDC)` } }
+      "/paid/disc-profile": {
+        post: {
+          operationId: "generateDiscProfile",
+          tags: ["Utility", "AI"],
+          summary: `Generate Executive Dual-Graph DISC Behavioral Profile (${DISC_PRICE} USDC)`,
+          description:
+            "Generate a full executive DISC behavioral profile from either 24 forced-choice answers or direct Adapted/Natural scores (1-99). Returns dual eGraphs SVG, 8-zone Pattern Wheel SVG, 6-level Word Sketch matrix, 12 behavioral tendencies, stress guide, 6 actionable productivity tasks, and 4-arena adaptability playbook.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["full_name"],
+                  properties: {
+                    full_name: { type: "string", description: "Full name of the person being profiled", example: "Nasser Al-Jubaili" },
+                    gender: { type: "string", enum: ["male", "female"], default: "male" },
+                    focus: { type: "string", enum: ["work", "social", "family"], default: "work" },
+                    language: { type: "string", enum: ["ar", "en"], default: "en" },
+                    directScores: {
+                      type: "object",
+                      description: "Optional pre-calculated Adapted & Natural DISC scores (1-99)",
+                      properties: {
+                        adapted: {
+                          type: "object",
+                          required: ["D", "I", "S", "C"],
+                          properties: { D: { type: "integer" }, I: { type: "integer" }, S: { type: "integer" }, C: { type: "integer" } }
+                        },
+                        natural: {
+                          type: "object",
+                          required: ["D", "I", "S", "C"],
+                          properties: { D: { type: "integer" }, I: { type: "integer" }, S: { type: "integer" }, C: { type: "integer" } }
+                        }
+                      }
+                    },
+                    answers: {
+                      type: "array",
+                      description: "Optional 24 forced-choice question answers ({ id: 1..24, most: 'D'|'I'|'S'|'C', least: 'D'|'I'|'S'|'C' })",
+                      items: {
+                        type: "object",
+                        required: ["id", "most", "least"],
+                        properties: {
+                          id: { type: "integer" },
+                          most: { type: "string", enum: ["D", "I", "S", "C"] },
+                          least: { type: "string", enum: ["D", "I", "S", "C"] }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Complete Executive DISC Behavioral Profile JSON with inline SVGs" },
+            "402": payment402
+          }
+        }
+      },
+      "/paid/disc-chat": {
+        post: {
+          operationId: "askDiscWorkCoach",
+          tags: ["AI"],
+          summary: `Ask Live AI DISC Career & Leadership Coach (${CHAT_PRICE} USDC)`,
+          description: "Ask a targeted leadership, workplace communication, negotiation, or productivity question grounded in an individual's DISC profile.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["report", "question"],
+                  properties: {
+                    report: { type: "object", description: "The DISC profile object returned by /paid/disc-profile" },
+                    question: { type: "string", description: "User's workplace, career, or communication question", example: "How should I negotiate deadlines with a High-D manager?" },
+                    history: {
+                      type: "array",
+                      description: "Optional prior chat turns",
+                      items: {
+                        type: "object",
+                        properties: { role: { type: "string", enum: ["user", "assistant"] }, text: { type: "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Personalized AI DISC Coach answer" },
+            "402": payment402
+          }
+        }
+      },
+      "/paid/disc-match": {
+        post: {
+          operationId: "generateDiscMatch",
+          tags: ["Utility", "AI"],
+          summary: `Generate 2-Person Team/Manager/Partner DISC Match (${MATCH_PRICE} USDC)`,
+          description:
+            "Compare two DISC profiles across Work, Manager/Employee, Business Partner, Sales/Client, or Couple/Family contexts. Returns Pace & Priority tension analysis, dual-plot Wheel SVG, mutual adaptation guides, friction fixes, and a Golden Working Agreement.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["relationship_type", "person_a", "person_b"],
+                  properties: {
+                    language: { type: "string", enum: ["ar", "en"], default: "en" },
+                    relationship_type: {
+                      type: "string",
+                      enum: ["manager_employee", "coworkers", "partners", "sales_client", "couple_family"],
+                      example: "manager_employee"
+                    },
+                    person_a: {
+                      type: "object",
+                      required: ["full_name", "style"],
+                      properties: {
+                        full_name: { type: "string", example: "Nasser" },
+                        gender: { type: "string", enum: ["male", "female"], default: "male" },
+                        style: { type: "string", enum: ["D", "Di", "Dc", "I", "Id", "Is", "S", "Si", "Sc", "C", "Cd", "Cs"], example: "Cs" }
+                      }
+                    },
+                    person_b: {
+                      type: "object",
+                      required: ["full_name", "style"],
+                      properties: {
+                        full_name: { type: "string", example: "Khalid" },
+                        gender: { type: "string", enum: ["male", "female"], default: "male" },
+                        style: { type: "string", enum: ["D", "Di", "Dc", "I", "Id", "Is", "S", "Si", "Sc", "C", "Cd", "Cs"], example: "D" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Two-Person DISC Compatibility Guide JSON with Dual-Plot Wheel SVG" },
+            "402": payment402
+          }
+        }
+      },
+      "/paid/disc-match-chat": {
+        post: {
+          operationId: "askDiscMatchCoach",
+          tags: ["AI"],
+          summary: `Ask Live AI Team Dynamics Coach (${CHAT_PRICE} USDC)`,
+          description: "Ask practical follow-up questions about collaboration, conflict resolution, or delegation grounded in a 2-Person DISC Match report.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["report", "question"],
+                  properties: {
+                    report: { type: "object", description: "The 2-person match object returned by /paid/disc-match" },
+                    question: { type: "string", description: "Specific team or communication scenario question", example: "How should we structure weekly status meetings together?" },
+                    history: {
+                      type: "array",
+                      description: "Optional prior chat turns",
+                      items: {
+                        type: "object",
+                        properties: { role: { type: "string", enum: ["user", "assistant"] }, text: { type: "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Personalized AI Team Dynamics Coach answer" },
+            "402": payment402
+          }
+        }
+      }
     }
   });
 });
