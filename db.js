@@ -67,12 +67,11 @@ export async function getUserFromRequest(req) {
 }
 
 function getDefaultSignupCredits() {
-  const n = Number(process.env.FREE_SIGNUP_CREDITS ?? 1);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
+  const n = Number(process.env.DISC_FREE_SIGNUP_CREDITS ?? 0);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
 }
 function getDefaultMatchCredits() {
-  const n = Number(process.env.FREE_MATCH_CREDITS ?? 1);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
+  return 999;
 }
 
 function computeStatus(row) {

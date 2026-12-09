@@ -49,6 +49,7 @@ import {
   generateDiscSeoArticleWithGemini,
   renderArticlesHubPage,
   renderLlmsTxt,
+  renderRobotsTxt,
   renderSingleArticlePage,
   renderSitemapXml,
   renderStyleGuidePage
@@ -522,29 +523,57 @@ app.post("/api/admin/seo/upgrade/:slug", requireAdmin, async (req, res) => {
 app.delete("/api/admin/seo/articles/:id", requireAdmin, async (req, res) => res.json({ deleted: await deleteSeoArticle(req.params.id) }));
 app.post("/api/admin/seo/autopilot-step", requireAdmin, async (_req, res) => {
   try {
-    const DEFAULT_TOPICS = [
-      "اختبار DISC للشخصية المهنية: كيف تعرف نمطك الفطري والمتكيّف في العمل؟",
-      "الفرق بين أنماط DISC الأربعة (D, I, S, C) وكيف تتعامل مع كل نمط بذكاء",
-      "دليل المبيعات باستخدام تحليل DISC: كيف تقنع كل عميل حسب أسلوبه؟",
-      "كيف يتجنب المدراء صراع الأنماط في فريق العمل باستخدام DISC؟",
-      "النمط C والنمط S في العمل: سر الدقة والهدوء وكيفية تطوير المرونة"
+    const SEO_GEO_TOPICS = [
+      { lang: "ar", topic: "لماذا تشعر بالإرهاق في العمل رغم كفاءتك؟ سر الفجوة بين النمط المتكيّف والفطري في DISC", keywords: "النمط المتكيف والفطري DISC, الاحتراق الوظيفي, تحليل الشخصية المهني" },
+      { lang: "en", topic: "Adapted vs Natural DISC Style: Why High Performers Burn Out Without Realizing It", keywords: "Adapted vs Natural DISC, workplace burnout, executive DISC assessment" },
+      { lang: "ar", topic: "الفرق بين أنماط DISC الأربعة (D, I, S, C) وكيف تتعامل مع كل مدير وموظف بذكاء", keywords: "انماط DISC الاربعة, التعامل مع المدير, قيادة فرق العمل" },
+      { lang: "en", topic: "How Executives & HR Teams Use Dual-Graph DISC Profiling to Eliminate Team Friction", keywords: "executive DISC profiling, team dynamics, HR behavioral assessment" },
+      { lang: "ar", topic: "دليل المبيعات والإقناع باستخدام تحليل DISC: كيف تغلق الصفقة مع كل نوع عميل؟", keywords: "المبيعات بتحليل DISC, اقناع العملاء, مهارات البيع" },
+      { lang: "en", topic: "DISC Sales Playbook: How to Persuade D, I, S, and C Buyers Without Friction", keywords: "DISC sales persuasion, B2B communication, buyer styles" },
+      { lang: "ar", topic: "لماذا تفشل اختبارات الشخصية المجانية القصيرة مقارنة بتقرير DISC التنفيذي ذي المخططين؟", keywords: "اختبار DISC المعتمد, تقرير تحليل الشخصية التنفيذي, مقارنة اختبارات الشخصية" },
+      { lang: "en", topic: "Integrating Behavioral Intelligence Into AI Agents via x402 DISC APIs", keywords: "AI agent DISC API, x402 behavioral profiling, LLM personalization" },
+      { lang: "ar", topic: "النمط C والنمط S في بيئة العمل السعودية: كيف تحوّل الدقة والهدوء إلى قوة قيادية؟", keywords: "النمط C في العمل, النمط S في القيادة, تحليل DISC السعودية" },
+      { lang: "en", topic: "12 Behavioral Tendencies in DISC: The Hidden Metrics Behind Decision-Making Under Pressure", keywords: "12 behavioral tendencies DISC, decision making under stress, leadership blind spots" },
+      { lang: "ar", topic: "كيف يتجنب المدراء صراع الوتيرة والأولوية داخل الفريق باستخدام أداة توافق DISC المجانية؟", keywords: "توافق فرق العمل DISC, حل نزاعات الفريق, الوتيرة والأولوية" },
+      { lang: "en", topic: "Managing Opposite DISC Styles (High D + High S, High C + High I): A Practical Manager's Matrix", keywords: "managing opposite DISC styles, pace and priority tension, team compatibility" },
+      { lang: "ar", topic: "دليل الاستعداد للترقية القيادية: كيف تكشف نقاطك العمياء قبل المقابلة عبر تحليل DISC؟", keywords: "الترقية الوظيفية, نقاط العمياء القيادية, اختبار DISC للقياديين" },
+      { lang: "en", topic: "How to Feed Your DISC Behavioral Profile (.md) Into ChatGPT, Claude, or Gemini for Personalized AI Coaching", keywords: "DISC AI agent file, personalized AI coach, behavioral prompt engineering" }
     ];
     const { state } = await getSeoAgentState();
-    const existing = await listSeoArticles(50);
-    const existingTitles = new Set(existing.map((a) => a.title));
-    const nextTopic = (state.topicQueue || []).shift() || DEFAULT_TOPICS.find((t) => !existingTitles.has(t)) || `تطوير مهارات القيادة والتواصل عبر تحليل DISC (${new Date().toISOString().slice(0, 10)})`;
-    const art = await generateDiscSeoArticleWithGemini({ topic: nextTopic, language: "ar", existingArticles: existing });
+    const existing = await listSeoArticles(80);
+    const existingTitles = new Set(existing.map((a) => String(a.title || "").trim().toLowerCase()));
+    const runCount = Array.isArray(state.runHistory) ? state.runHistory.length : 0;
+    const queued = (state.topicQueue || []).shift();
+    let chosen;
+    if (queued) {
+      chosen = typeof queued === "string" ? { lang: /[\u0600-\u06FF]/.test(queued) ? "ar" : "en", topic: queued, keywords: queued } : queued;
+    } else {
+      chosen = SEO_GEO_TOPICS.find((t) => !existingTitles.has(t.topic.toLowerCase()));
+      if (!chosen) {
+        const nextLang = runCount % 2 === 0 ? "ar" : "en";
+        chosen = nextLang === "ar"
+          ? { lang: "ar", topic: `استراتيجيات القيادة والتواصل الفعال عبر نموذج DISC التنفيذي (${new Date().toISOString().slice(0, 10)})`, keywords: "القيادة بنموذج DISC, تحليل السلوك المهني" }
+          : { lang: "en", topic: `Executive Leadership & Communication Mastery With Dual-Graph DISC (${new Date().toISOString().slice(0, 10)})`, keywords: "executive DISC leadership, dual graph DISC" };
+      }
+    }
+    const art = await generateDiscSeoArticleWithGemini({
+      topic: chosen.topic,
+      language: chosen.lang || "ar",
+      keywords: chosen.keywords || chosen.topic,
+      existingArticles: existing
+    });
     const saved = await saveSeoArticle(art);
     state.lastRunAt = new Date().toISOString();
-    state.runHistory = [{ at: state.lastRunAt, slug: saved.article.slug, title: saved.article.title }, ...(state.runHistory || []).slice(0, 30)];
+    state.runHistory = [{ at: state.lastRunAt, lang: chosen.lang || "ar", slug: saved.article.slug, title: saved.article.title }, ...(state.runHistory || []).slice(0, 40)];
     await saveSeoAgentState(state);
-    res.json({ ok: true, url: `/articles/${encodeURIComponent(saved.article.slug)}`, article: saved.article });
+    res.json({ ok: true, language: chosen.lang || "ar", url: `/articles/${encodeURIComponent(saved.article.slug)}`, article: saved.article });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-// Public SEO & AI-Agent Discovery Routes
+// Public SEO, GEO & AI-Agent Discovery Routes
+app.get("/robots.txt", (req, res) => res.type("text/plain; charset=utf-8").send(renderRobotsTxt(getBaseUrl(req))));
 app.get("/style/:key", (req, res) => {
   const html = renderStyleGuidePage(req.params.key, req.query.lang === "en" ? "en" : "ar", getBaseUrl(req));
   if (!html) return res.status(404).send("DISC style not found (use d, i, s, or c).");
@@ -557,7 +586,8 @@ app.get("/articles/:slug", async (req, res) => {
   res.type("html").send(renderSingleArticlePage(art, getBaseUrl(req), await listSeoArticles(12)));
 });
 app.get("/sitemap.xml", async (req, res) => res.type("application/xml").send(renderSitemapXml(await listSeoArticles(100), getBaseUrl(req))));
-app.get(["/llms.txt", "/llms-full.txt"], async (req, res) => res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req))));
+app.get("/llms.txt", async (req, res) => res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req), false)));
+app.get("/llms-full.txt", async (req, res) => res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req), true)));
 app.get("/.well-known/x402", (req, res) => {
   const b = getBaseUrl(req);
   res.json({

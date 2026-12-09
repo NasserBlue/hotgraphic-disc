@@ -31,10 +31,12 @@ services:
         value: "40.00"
       - key: DISC_REPORT_PRICE_USD
         value: "40.00"
+      - key: DISC_FREE_SIGNUP_CREDITS
+        value: "0"
       - key: FREE_SIGNUP_CREDITS
-        value: "1"
+        value: "0"
       - key: FREE_MATCH_CREDITS
-        value: "1"
+        value: "999"
       - key: SMTP_USER
         value: HotGraphic.KSA@gmail.com
       - key: SMTP_PASS
