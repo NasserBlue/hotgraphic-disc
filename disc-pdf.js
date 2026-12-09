@@ -1389,7 +1389,12 @@ export function buildDiscPdfHtml(r) {
         ? "نؤكد لك أن محتوى هذا التقرير ليس ترفيهاً ولا تسليةً عابرة ولا تكهّنات عشوائية؛ بل هو <strong>تقييم سلوكي مهني منضبط</strong> يعتمد على منهجية <strong>DISC</strong> العالمية المعتمدة في كبرى المؤسسات والشركات لتطوير القادة وفرق العمل، ويقيس استجاباتك السلوكية القابلة للملاحظة عبر بُعدَي المباشرة والانفتاح في بيئة العمل والراحة."
         : "Please treat the insights in this report with professional seriousness. This evaluation is <strong>not entertainment, guesswork, or a casual personality quiz</strong> — it is a structured behavioral assessment grounded in the globally practiced <strong>DISC framework</strong> used by executives, coaches, and organizations to measure observable communication, pace, priority, and stress dynamics."}
     </p>
-    <p style="margin:0;color:#475569;font-size:9.2pt;">
+    <p style="margin:0 0 7px;color:#334155;font-size:9.3pt;">
+      ${ar
+        ? "<strong>المرونة والتطوّر على المدى الطويل:</strong> أنماط DISC ليست قوالب جامدة؛ إذ يمكن أن تتغيّر نتائجك تدريجياً على <strong>المدى الطويل</strong> مع تغيّر المراحل والمسؤوليات، أو عندما تتخذ <strong>قراراً واعياً بتطوير وتعديل جوانب محددة</strong> في أسلوبك. وبالمقابل، يمكنك ببساطة <strong>التأقلم الذكي مع وضعك ونمطك الحالي</strong> واستثمار نقاط قوتك الفطرية كما هي لتحقيق إنجازات أكبر بأقل استنزاف للطاقة."
+        : "<strong>Long-Term Evolution & Conscious Choice:</strong> DISC profiles are never rigid boxes. Your results can naturally evolve over the <strong>long term</strong> as your roles and life stages shift, or whenever you make a <strong>conscious decision to develop specific aspects</strong> of your behavior. Equally, you can choose to <strong>work harmoniously with your current profile</strong>—adapting your environment around your strengths to achieve far more with less stress."}
+    </p>
+    <p style="margin:0;color:#475569;font-size:9.1pt;">
       ${ar
         ? "تذكّر دائماً: لا يوجد نمط «أفضل» أو «أسوأ» بين الأنماط الأربعة — فلكل نمط نقاط قوة استثنائية ومجالات للتطوير. احتفظ بهذا التقرير كمرجع عملي دائم، وارجع لتمارين الجزء الرابع كل ربع سنة لملاحظة تطورك الحقيقي."
         : "Remember: there is no 'best' or 'worst' DISC style. Every profile carries unique executive strengths and growth edges. Keep this document as an active reference and revisit the Part IV workbook quarterly to track your real progress."}
