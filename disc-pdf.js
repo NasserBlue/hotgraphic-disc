@@ -10,6 +10,7 @@
 
 import fs from "fs";
 import puppeteer from "puppeteer-core";
+import QRCode from "qrcode";
 
 function esc(s) {
   return String(s || "")
@@ -33,36 +34,25 @@ function buildCircularLogoSvg(size = 30) {
 }
 
 /**
- * Clean Branded Dummy QR Code Slot SVG (ready to swap for real live QR later)
+ * Generate a 100% real, scannable crisp vector SVG QR Code offline (works on print & screen)
  */
-function buildPlaceholderQrSvg(accent = "#0f172a", seed = 1) {
-  const cells = [];
-  for (let r = 0; r < 11; r++) {
-    for (let c = 0; c < 11; c++) {
-      const inTL = r < 4 && c < 4;
-      const inTR = r < 4 && c > 6;
-      const inBL = r > 6 && c < 4;
-      const inMid = r >= 4 && r <= 6 && c >= 4 && c <= 6;
-      if (inTL || inTR || inBL || inMid) continue;
-      if (((r * 7 + c * 13 + seed * 5) % 3) === 0 || ((r + c + seed) % 4 === 0)) {
-        cells.push(`<rect x="${14 + c * 8}" y="${14 + r * 8}" width="6.2" height="6.2" rx="1.2" fill="#1e293b"/>`);
+function buildRealQrSvg(url, darkColor = "#0f172a") {
+  const qr = QRCode.create(String(url), { errorCorrectionLevel: "M" });
+  const size = qr.modules.size;
+  const data = qr.modules.data;
+  const margin = 3;
+  const total = size + margin * 2;
+  let paths = "";
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (data[r * size + c]) {
+        paths += `M${c + margin},${r + margin}h1v1h-1z`;
       }
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 116" width="108" height="108" style="display:block;margin:0 auto;" aria-label="QR Code Placeholder">
-    <rect x="2" y="2" width="112" height="112" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-    <!-- 3 Finder Squares -->
-    <rect x="12" y="12" width="26" height="26" rx="4" fill="none" stroke="${accent}" stroke-width="4"/>
-    <rect x="19" y="19" width="12" height="12" rx="2" fill="${accent}"/>
-    <rect x="78" y="12" width="26" height="26" rx="4" fill="none" stroke="${accent}" stroke-width="4"/>
-    <rect x="85" y="19" width="12" height="12" rx="2" fill="${accent}"/>
-    <rect x="12" y="78" width="26" height="26" rx="4" fill="none" stroke="${accent}" stroke-width="4"/>
-    <rect x="19" y="85" width="12" height="12" rx="2" fill="${accent}"/>
-    <!-- Data Modules -->
-    ${cells.join("")}
-    <!-- Center Emblem Badge -->
-    <circle cx="58" cy="58" r="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-    <circle cx="58" cy="58" r="5" fill="#F24F26"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="114" height="114" shape-rendering="crispEdges" style="display:block;margin:0 auto;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff;" role="img" aria-label="QR Code for ${esc(url)}">
+    <rect width="${total}" height="${total}" fill="#ffffff"/>
+    <path d="${paths}" fill="${darkColor}"/>
   </svg>`;
 }
 
@@ -931,7 +921,7 @@ export function buildDiscPdfHtml(r) {
         ${buildCircularLogoSvg(32)}
         <span>HotGraphic DISC</span>
       </div>
-      <div class="cover-domain">disc.hotgraphicksa.com</div>
+      <div class="cover-domain"><a href="https://disc.hotgraphicksa.com" style="color:inherit;text-decoration:none;">disc.hotgraphicksa.com</a></div>
     </div>
 
     <div class="cover-layer cover-center">
@@ -1402,25 +1392,27 @@ export function buildDiscPdfHtml(r) {
     </p>
   </div>
 
-  <div class="sec-h" style="margin-top:6px;">📱 ${ar ? "الخطوة التالية — امسح الرمز للانتقال السريع (مساحة رموز QR)" : "Next Steps — Quick-Scan Access (QR Code Slots)"}</div>
+  <div class="sec-h" style="margin-top:6px;">📱 ${ar ? "الخطوة التالية — امسح الرمز أو اضغط على الرابط للانتقال المباشر" : "Next Steps — Scan QR Code or Click Link to Open Directly"}</div>
   <div class="qr-grid">
     <div class="qr-card" style="border-top-color:#0f172a;">
-      ${buildPlaceholderQrSvg("#0f172a", 1)}
-      <h3 style="margin:10px 0 4px;text-align:center;">🌐 ${ar ? "زيارة المنصة وتحديث تقريرك" : "Visit Platform & Retake Anytime"}</h3>
-      <p style="font-size:8.6pt;color:#475569;margin:0 0 6px;">
-        ${ar ? "استعرض تقاريرك المحفوظة، تحدّث مع المستشار الذكي، أو أعد التقييم بعد 6 أشهر لقياس تطورك." : "Access saved reports, chat with the live AI Work Coach, or re-evaluate in 6 months to track growth."}
+      <a href="https://disc.hotgraphicksa.com" style="display:inline-block;text-decoration:none;">
+        ${buildRealQrSvg("https://disc.hotgraphicksa.com", "#0f172a")}
+      </a>
+      <h3 style="margin:10px 0 4px;text-align:center;">🔄 ${ar ? "إعادة الاختبار أو بدء تقييم جديد" : "Take the Test Again / Start Over"}</h3>
+      <p style="font-size:8.6pt;color:#475569;margin:0 0 8px;">
+        ${ar ? "امسح الرمز لبدء اختبار DISC جديد، أو مراجعة تقاريرك المحفوظة والتحدث مع المستشار الذكي، أو مقارنة التوافق مجاناً." : "Scan to start a fresh DISC evaluation, view your saved reports, chat with the AI Coach, or run a free 2-person match."}
       </p>
-      <div style="font-size:8.2pt;font-weight:800;color:#F24F26;direction:ltr;">disc.hotgraphicksa.com</div>
-      <div style="font-size:7.4pt;color:#94a3b8;margin-top:3px;">${ar ? "[رمز QR تجريبي — جاهز لربط الرابط المباشر]" : "[QR Placeholder — Ready for Live URL]"}</div>
+      <a href="https://disc.hotgraphicksa.com" style="font-size:8.6pt;font-weight:800;color:#F24F26;text-decoration:underline;direction:ltr;display:inline-block;">https://disc.hotgraphicksa.com</a>
     </div>
     <div class="qr-card" style="border-top-color:#F24F26;">
-      ${buildPlaceholderQrSvg("#F24F26", 2)}
-      <h3 style="margin:10px 0 4px;text-align:center;">🤝 ${ar ? "اختبار التوافق مع فريقك أو شريكك" : "2-Person Team & Partner Compatibility"}</h3>
-      <p style="font-size:8.6pt;color:#475569;margin:0 0 6px;">
-        ${ar ? "قارن نمطك مع مديرك أو زملائك أو شريك حياتك لاكتشاف نقاط التكامل وحلول فجوة الوتيرة والأولوية." : "Compare your style with a manager, coworker, or partner to unlock synergy and resolve friction."}
+      <a href="https://disc.hotgraphicksa.com/start" style="display:inline-block;text-decoration:none;">
+        ${buildRealQrSvg("https://disc.hotgraphicksa.com/start", "#0f172a")}
+      </a>
+      <h3 style="margin:10px 0 4px;text-align:center;">🌟 ${ar ? "صفحة تعريف التقرير — شاركها مع من تحب" : "Executive Report Overview — Share With Others"}</h3>
+      <p style="font-size:8.6pt;color:#475569;margin:0 0 8px;">
+        ${ar ? "استفدت من تقريرك؟ شارك هذا الرمز مع زملائك أو فريق عملك أو عائلتك ليتعرفوا على مميزات التقرير التنفيذي ويبدؤوا تجربتهم." : "Found your report valuable? Share this QR code with colleagues, leaders, or family so they can explore the Executive DISC Report."}
       </p>
-      <div style="font-size:8.2pt;font-weight:800;color:#F24F26;direction:ltr;">disc.hotgraphicksa.com/?tab=match</div>
-      <div style="font-size:7.4pt;color:#94a3b8;margin-top:3px;">${ar ? "[رمز QR تجريبي — جاهز لربط صفحة التوافق]" : "[QR Placeholder — Ready for Compatibility URL]"}</div>
+      <a href="https://disc.hotgraphicksa.com/start" style="font-size:8.6pt;font-weight:800;color:#F24F26;text-decoration:underline;direction:ltr;display:inline-block;">https://disc.hotgraphicksa.com/start</a>
     </div>
   </div>
 
@@ -1429,7 +1421,11 @@ export function buildDiscPdfHtml(r) {
       ${buildCircularLogoSvg(24)}
       <strong style="color:#0f172a;">HotGraphic DISC</strong>
     </div>
-    <div style="direction:ltr;">HotGraphic.KSA@gmail.com · disc.hotgraphicksa.com</div>
+    <div style="direction:ltr;">
+      <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#475569;text-decoration:none;">HotGraphic.KSA@gmail.com</a>
+      &nbsp;·&nbsp;
+      <a href="https://disc.hotgraphicksa.com" style="color:#F24F26;font-weight:700;text-decoration:none;">disc.hotgraphicksa.com</a>
+    </div>
   </div>
 </body>
 </html>`;
@@ -1465,7 +1461,7 @@ export function buildMatchPdfHtml(r) {
         ${buildCircularLogoSvg(32)}
         <span>HotGraphic DISC</span>
       </div>
-      <div class="cover-domain">disc.hotgraphicksa.com</div>
+      <div class="cover-domain"><a href="https://disc.hotgraphicksa.com" style="color:inherit;text-decoration:none;">disc.hotgraphicksa.com</a></div>
     </div>
     <div class="cover-layer cover-center">
       <div class="cover-accent-rule"></div>
@@ -1508,6 +1504,20 @@ export function buildMatchPdfHtml(r) {
     <div class="box box-warn"><strong>🔍 ${ar ? "نقاط عمياء مشتركة:" : "Shared Blind Spots:"}</strong><ul>${(g.sharedBlindSpots || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
   <div class="box" style="background:#fff7ed;border-color:#fdba74;"><strong>🏆 ${ar ? "الاتفاق الذهبي للعمل معاً:" : "Golden Working Agreement:"}</strong> ${esc(g.goldenAgreement || "")}</div>
+
+  <div style="margin-top:16px;padding-top:12px;border-top:1.5px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:8.8pt;color:#475569;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      ${buildCircularLogoSvg(22)}
+      <strong style="color:#0f172a;">HotGraphic DISC</strong>
+    </div>
+    <div style="direction:ltr;">
+      <a href="https://disc.hotgraphicksa.com" style="color:#F24F26;font-weight:700;text-decoration:none;">disc.hotgraphicksa.com</a>
+      &nbsp;·&nbsp;
+      <a href="https://disc.hotgraphicksa.com/start" style="color:#0f172a;font-weight:700;text-decoration:none;">/start</a>
+      &nbsp;·&nbsp;
+      <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#475569;text-decoration:none;">HotGraphic.KSA@gmail.com</a>
+    </div>
+  </div>
 </body>
 </html>`;
 }
