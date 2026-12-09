@@ -1,0 +1,1434 @@
+/**
+ * HotGraphic DISC — Executive Server-Side PDF Generator
+ * Uses headless Chromium (local Chrome/Edge on Windows/Mac, @sparticuz/chromium on Render Linux)
+ * to output a ready-to-download, vector-sharp A4 PDF with:
+ *  - Full-bleed geometric abstract Cover Page (Page 1, zero margins/borders)
+ *  - Real Executive Table of Contents with clickable PDF links & 100% EXACT dynamic page numbers
+ *  - Unified typography across every section & table (zero random font shrink / empty voids)
+ *  - Zero browser URL/date artifacts; clean branded running header & page numbers
+ */
+
+import fs from "fs";
+import puppeteer from "puppeteer-core";
+
+function esc(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Locate Chromium binary cleanly across Windows, macOS, and Linux (Render Free Tier)
+ */
+async function resolveBrowserLaunchOptions() {
+  const envPath = process.env.CHROME_EXECUTABLE_PATH || process.env.PUPPETEER_EXECUTABLE_PATH;
+  if (envPath && fs.existsSync(envPath)) {
+    return {
+      executablePath: envPath,
+      headless: true,
+      args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"]
+    };
+  }
+
+  const localCandidates = [
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  ];
+  for (const p of localCandidates) {
+    if (fs.existsSync(p)) {
+      return {
+        executablePath: p,
+        headless: true,
+        args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"]
+      };
+    }
+  }
+
+  // Linux / Render Free Tier fallback via @sparticuz/chromium
+  const chromiumMod = await import("@sparticuz/chromium");
+  const chromium = chromiumMod.default || chromiumMod;
+  const executablePath = await chromium.executablePath();
+  return {
+    executablePath,
+    headless: chromium.headless ?? true,
+    args: [...(chromium.args || []), "--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"]
+  };
+}
+
+/**
+ * Extract 1-based page numbers for every HTML id anchor directly from Chromium's generated PDF bytes.
+ * Chromium writes uncompressed PDF object dictionaries for /Pages (/Kids [...]) and /Names (/Dests).
+ */
+export function extractNamedDestPages(pdfBuffer) {
+  const raw = Buffer.isBuffer(pdfBuffer) ? pdfBuffer.toString("latin1") : String(pdfBuffer);
+
+  // 1. Parse all indirect objects (num 0 obj ... endobj) — headers only (ignore binary streams)
+  const objHeaders = new Map();
+  const objRe = /(\d+)\s+0\s+obj\b([\s\S]*?)endobj/g;
+  let m;
+  while ((m = objRe.exec(raw)) !== null) {
+    const id = Number(m[1]);
+    let body = m[2];
+    const streamIdx = body.indexOf("stream");
+    if (streamIdx !== -1) body = body.slice(0, streamIdx);
+    objHeaders.set(id, body);
+  }
+
+  // 2. Build ordered list of Page object IDs by traversing /Type /Pages tree
+  const pageOrder = [];
+  let rootPagesId = null;
+  for (const [id, body] of objHeaders.entries()) {
+    if (/\/Type\s*\/Pages\b/.test(body) && !/\/Parent\s+\d+\s+0\s+R/.test(body)) {
+      rootPagesId = id;
+      break;
+    }
+  }
+  function walkPages(nodeId) {
+    const body = objHeaders.get(nodeId);
+    if (!body) return;
+    if (/\/Type\s*\/Page\b(?!s)/.test(body)) {
+      pageOrder.push(nodeId);
+      return;
+    }
+    const kidsMatch = body.match(/\/Kids\s*\[([^\]]+)\]/);
+    if (!kidsMatch) return;
+    const refs = [...kidsMatch[1].matchAll(/(\d+)\s+0\s+R/g)].map((r) => Number(r[1]));
+    for (const ref of refs) walkPages(ref);
+  }
+  if (rootPagesId !== null) walkPages(rootPagesId);
+
+  const pageNumByObj = new Map();
+  pageOrder.forEach((objId, idx) => pageNumByObj.set(objId, idx + 1));
+
+  // 3. Extract named destinations from /Dests dictionaries (/anchor [ <pageObj> 0 R ... ]) or /Names arrays
+  const destPages = {};
+  for (const body of objHeaders.values()) {
+    // Pattern A (Chromium Skia /Dests dict): /anchorName [ <pageObj> 0 R /XYZ ... ]
+    const nameDictRe = /\/([A-Za-z0-9_.:-]+)\s*\[\s*(\d+)\s+0\s+R\b/g;
+    let dm;
+    while ((dm = nameDictRe.exec(body)) !== null) {
+      const name = dm[1];
+      if (name === "Kids" || name === "Annots") continue;
+      const pg = pageNumByObj.get(Number(dm[2]));
+      if (pg) destPages[name] = pg;
+    }
+    // Pattern B (/Names string tree): (anchorName) [ <pageObj> 0 R /XYZ ... ]
+    const directRe = /\(([^()]+)\)\s*\[\s*(\d+)\s+0\s+R\b/g;
+    while ((dm = directRe.exec(body)) !== null) {
+      const name = dm[1];
+      const pg = pageNumByObj.get(Number(dm[2]));
+      if (pg) destPages[name] = pg;
+    }
+    // Pattern C: (anchorName) <destObj> 0 R
+    const indirectRe = /\(([^()]+)\)\s+(\d+)\s+0\s+R\b/g;
+    while ((dm = indirectRe.exec(body)) !== null) {
+      const name = dm[1];
+      if (destPages[name]) continue;
+      const targetBody = objHeaders.get(Number(dm[2])) || "";
+      const pRef = targetBody.match(/\[\s*(\d+)\s+0\s+R\b/);
+      if (pRef) {
+        const pg = pageNumByObj.get(Number(pRef[1]));
+        if (pg) destPages[name] = pg;
+      }
+    }
+  }
+
+  return { totalPages: pageOrder.length, destPages };
+}
+
+/**
+ * Full-bleed Geometric Abstract Executive Cover SVG Backdrop (Page 1 — A4 210x297 ratio = 794x1123)
+ */
+function buildGeometricCoverBackdropSvg() {
+  return `
+  <svg class="cover-bg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="covNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#091124"/>
+        <stop offset="52%" stop-color="#132242"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+      <linearGradient id="covWaveBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.12"/>
+      </linearGradient>
+      <linearGradient id="covWaveOrange" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#F24F26" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#fb923c" stop-opacity="0.55"/>
+      </linearGradient>
+      <linearGradient id="covFacet" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.01"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Base Rich Navy Canvas -->
+    <rect width="794" height="1123" fill="url(#covNavy)"/>
+
+    <!-- Subtle Geometric Faceted Polygons (Upper Right & Mid Canvas) -->
+    <polygon points="360,0 794,0 794,390 520,240" fill="url(#covWaveBlue)"/>
+    <polygon points="520,240 794,390 794,610 420,440" fill="url(#covFacet)"/>
+    <polygon points="0,0 360,0 190,260 0,180" fill="url(#covFacet)"/>
+
+    <!-- Architectural Sweeping Wave Curves -->
+    <path d="M-20,310 C180,210 380,420 820,260 L820,0 L-20,0 Z" fill="#1e3a8a" opacity="0.24"/>
+    <path d="M-20,760 C230,660 510,870 820,700 L820,1123 L-20,1123 Z" fill="#0b1530" opacity="0.72"/>
+    <path d="M-20,805 C260,715 530,900 820,750" fill="none" stroke="url(#covWaveOrange)" stroke-width="5"/>
+    <path d="M-20,822 C270,735 540,915 820,772" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.5"/>
+
+    <!-- Subtle Concentric DISC Compass Geometry (Top-Left Decorative Emblem) -->
+    <g opacity="0.16" transform="translate(115, 225)">
+      <circle cx="0" cy="0" r="170" fill="none" stroke="#94a3b8" stroke-width="1"/>
+      <circle cx="0" cy="0" r="122" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,5"/>
+      <circle cx="0" cy="0" r="74" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+      <line x1="-185" y1="0" x2="185" y2="0" stroke="#94a3b8" stroke-width="0.9"/>
+      <line x1="0" y1="-185" x2="0" y2="185" stroke="#94a3b8" stroke-width="0.9"/>
+    </g>
+
+    <!-- Diagonal 4-Color DISC Precision Accent Stripes (Top Edge) -->
+    <rect x="0" y="0" width="198.5" height="9" fill="#2563EB"/>
+    <rect x="198.5" y="0" width="198.5" height="9" fill="#DC2626"/>
+    <rect x="397" y="0" width="198.5" height="9" fill="#EAB308"/>
+    <rect x="595.5" y="0" width="198.5" height="9" fill="#16A34A"/>
+
+    <!-- Subtle Geometric Accent Nodes (Positioned cleanly in open dark canvas away from text) -->
+    <circle cx="148" cy="520" r="4.5" fill="#F24F26" opacity="0.75"/>
+    <circle cx="205" cy="575" r="3.2" fill="#38bdf8" opacity="0.65"/>
+    <circle cx="105" cy="595" r="2.8" fill="#eab308" opacity="0.6"/>
+    <line x1="148" y1="520" x2="205" y2="575" stroke="#94a3b8" stroke-width="0.8" opacity="0.3"/>
+    <line x1="148" y1="520" x2="105" y2="595" stroke="#94a3b8" stroke-width="0.8" opacity="0.3"/>
+
+    <!-- Bottom 4-Color Precision Hairline -->
+    <rect x="0" y="1115" width="794" height="8" fill="#F24F26"/>
+  </svg>`;
+}
+
+function renderCommBlock(k, g, ar) {
+  if (!g) return "";
+  return `
+    <div class="comm-block">
+      <h3>${esc(ar ? g.arTitle : g.enTitle)}</h3>
+      <table class="disc-tbl">
+        <thead>
+          <tr>
+            <th class="th-${k}" style="width:42%;">${ar ? "خصائص هذا النمط" : `${k} Characteristics`}</th>
+            <th class="th-${k}" style="width:58%;">${ar ? "لذلك عليك أن تفعل..." : "So You Should..."}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${(g.rows || []).map((row) => `<tr><td>${esc(ar ? row.cAr : row.cEn)}</td><td>${esc(ar ? row.aAr : row.aEn)}</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderFullWordSketchTable(title, segments, matrix, ar, sectionHeadingHtml = "") {
+  if (!matrix || !matrix.levels) return "";
+  const h = matrix.headerRows;
+  const colors = { D: "#DC2626", I: "#CA8A04", S: "#16A34A", C: "#2563EB" };
+  const colHeads = [
+    { k: "D", lbl: ar ? "D · الحازم (المشكلات)" : "D · Dominance (Problems)" },
+    { k: "I", lbl: ar ? "I · المؤثر (الأشخاص)" : "I · Influence (People)" },
+    { k: "S", lbl: ar ? "S · الثابت (الوتيرة)" : "S · Steadiness (Pace)" },
+    { k: "C", lbl: ar ? "C · الدقيق (الإجراءات)" : "C · Conscientious (Procedures)" }
+  ];
+  return `
+    <div class="ws-page">
+      ${sectionHeadingHtml}
+      <h3 style="margin:4px 0 6px;">${esc(title)}</h3>
+      <table class="disc-tbl">
+        <thead>
+          <tr>
+            <th class="th-navy" style="width:12%;">${ar ? "المستوى" : "Level"}</th>
+            ${colHeads.map((c) => `<th class="th-${c.k}" style="width:22%;">${esc(c.lbl)}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${["focus", "needs", "emotions", "fears"]
+            .map(
+              (rowKey) => `
+            <tr style="background:#f1f5f9;">
+              <td><strong>${esc(h[rowKey].label)}</strong></td>
+              <td>${esc(h[rowKey].D)}</td>
+              <td>${esc(h[rowKey].I)}</td>
+              <td>${esc(h[rowKey].S)}</td>
+              <td>${esc(h[rowKey].C)}</td>
+            </tr>`
+            )
+            .join("")}
+          ${matrix.levels
+            .map(
+              (row) => `
+            <tr>
+              <td style="text-align:center;font-weight:900;background:#f8fafc;">${row.level}</td>
+              ${["D", "I", "S", "C"]
+                .map((k) => {
+                  const isHit = Number(segments[k]) === Number(row.level);
+                  return `<td class="ws-cell ${isHit ? "hit-" + k : ""}">
+                    ${isHit ? `<span class="ws-badge" style="background:${colors[k]};">★ ${ar ? "مستواك" : "Your Level"} (${row.level})</span><br>` : ""}
+                    ${(row[k] || []).map((w) => esc(w)).join("<br>")}
+                  </td>`;
+                })
+                .join("")}
+            </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderModifyBlock(guide, ar) {
+  if (!guide?.cols) return "";
+  return `
+    <div class="modify-block">
+      <h3>${esc(ar ? guide.arTitle : guide.enTitle)}</h3>
+      <table class="disc-tbl">
+        <thead>
+          <tr>
+            ${["D", "I", "S", "C"].map((k) => `<th class="th-${k}" style="width:25%;">${esc(ar ? guide.cols[k].arHead : guide.cols[k].enHead)}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            ${["D", "I", "S", "C"]
+              .map(
+                (k) =>
+                  `<td><ul style="margin:0;padding-inline-start:15px;">${(ar ? guide.cols[k].ar : guide.cols[k].en)
+                    .map((x) => `<li>${esc(x)}</li>`)
+                    .join("")}</ul></td>`
+              )
+              .join("")}
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function sharedPdfCss(ar, headerLabel = "") {
+  const safeHdr = String(headerLabel || "HotGraphic DISC").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const hdrRight = ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Executive Behavioral Styles Profile";
+  const pgPrefix = ar ? "صفحة " : "Page ";
+  return `
+    @page {
+      size: A4 portrait;
+      margin: 16mm 13mm 16mm 13mm;
+      @top-left {
+        content: "${ar ? hdrRight : safeHdr}";
+        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-size: 7.5pt;
+        font-weight: ${ar ? "500" : "700"};
+        color: ${ar ? "#64748b" : "#0f172a"};
+        border-bottom: 0.5pt solid #e2e8f0;
+        margin-bottom: 4mm;
+        padding-bottom: 2mm;
+        vertical-align: bottom;
+      }
+      @top-right {
+        content: "${ar ? safeHdr : hdrRight}";
+        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-size: 7.5pt;
+        font-weight: ${ar ? "700" : "500"};
+        color: ${ar ? "#0f172a" : "#64748b"};
+        border-bottom: 0.5pt solid #e2e8f0;
+        margin-bottom: 4mm;
+        padding-bottom: 2mm;
+        vertical-align: bottom;
+      }
+      @bottom-left {
+        content: ${ar ? `"${pgPrefix}" counter(page) " / " counter(pages)` : '"disc.hotgraphicksa.com · HotGraphic"'};
+        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-size: 7.5pt;
+        font-weight: ${ar ? "700" : "500"};
+        color: ${ar ? "#0f172a" : "#64748b"};
+        border-top: 0.5pt solid #e2e8f0;
+        margin-top: 4mm;
+        padding-top: 2mm;
+        vertical-align: top;
+      }
+      @bottom-right {
+        content: ${ar ? '"disc.hotgraphicksa.com · HotGraphic"' : `"${pgPrefix}" counter(page) " / " counter(pages)`};
+        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-size: 7.5pt;
+        font-weight: ${ar ? "500" : "700"};
+        color: ${ar ? "#64748b" : "#0f172a"};
+        border-top: 0.5pt solid #e2e8f0;
+        margin-top: 4mm;
+        padding-top: 2mm;
+        vertical-align: top;
+      }
+    }
+    @page :first {
+      margin: 0;
+      @top-left { content: none; border: none; }
+      @top-right { content: none; border: none; }
+      @bottom-left { content: none; border: none; }
+      @bottom-right { content: none; border: none; }
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: ${ar ? '"Tajawal", "Segoe UI", Tahoma, sans-serif' : '"Montserrat", "Segoe UI", Arial, sans-serif'};
+      font-size: 9.8pt;
+      line-height: 1.58;
+    }
+    p { margin: 0 0 7px; }
+    ul, ol { margin: 4px 0 6px; padding-inline-start: 18px; }
+    li { margin-bottom: 3px; }
+    h3 { font-size: 10.6pt; font-weight: 800; color: #0f172a; margin: 10px 0 5px; break-after: avoid; page-break-after: avoid; }
+
+    /* ===== FULL-BLEED EXECUTIVE COVER PAGE (PAGE 1) ===== */
+    .cover-page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20mm 18mm 18mm 18mm;
+      break-after: page;
+      page-break-after: always;
+    }
+    .cover-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    .cover-layer {
+      position: relative;
+      z-index: 2;
+    }
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      padding-bottom: 14px;
+    }
+    .cover-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 15pt;
+      letter-spacing: 0.3px;
+    }
+    .disc-dots {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      width: 28px;
+      height: 28px;
+    }
+    .disc-dots span { border-radius: 4px; }
+    .cover-domain {
+      font-size: 9.5pt;
+      color: #cbd5e1;
+      font-weight: 600;
+      direction: ltr;
+    }
+    .cover-center {
+      margin-top: 28mm;
+    }
+    .cover-accent-rule {
+      width: 64px;
+      height: 5px;
+      background: #F24F26;
+      border-radius: 3px;
+      margin-bottom: 16px;
+    }
+    .cover-kicker {
+      color: #ffb199;
+      font-size: 11pt;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .cover-title {
+      font-size: 38pt;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 0 0 12px;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+    .cover-subtitle {
+      font-size: 12.5pt;
+      color: #dbeafe;
+      max-width: 158mm;
+      line-height: 1.65;
+      margin: 0;
+    }
+    .cover-bottom {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1.5px solid rgba(242,79,38,0.65);
+    }
+    .cover-prepared {
+      font-size: 9.2pt;
+      color: #ffb199;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .cover-recipient {
+      font-size: 28pt;
+      font-weight: 900;
+      margin: 4px 0 14px;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .cover-meta-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.85fr;
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      font-size: 9.8pt;
+    }
+    .cover-meta-lbl {
+      display: block;
+      font-size: 8.2pt;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+    .cover-scores-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 8.8pt;
+      color: #cbd5e1;
+      direction: ltr;
+    }
+    .score-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: #fff;
+      font-size: 8.2pt;
+      margin-inline-end: 4px;
+    }
+
+    /* ===== EXECUTIVE TABLE OF CONTENTS (PAGE 2) ===== */
+    .toc-page {
+      break-after: page;
+      page-break-after: always;
+    }
+    .exec-summary-strip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-inline-start: 5px solid #F24F26;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+    .exec-summary-strip h1 {
+      margin: 2px 0 5px;
+      font-size: 13.5pt;
+      color: #0f172a;
+    }
+    .toc-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2.5px solid #0f172a;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .toc-title-bar h2 {
+      margin: 0;
+      font-size: 14pt;
+      color: #0f172a;
+    }
+    .toc-part-row {
+      display: flex;
+      align-items: baseline;
+      text-decoration: none;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 10.2pt;
+      background: #f1f5f9;
+      border-inline-start: 4px solid #F24F26;
+      padding: 5px 10px;
+      margin: 9px 0 4px;
+      border-radius: 5px;
+    }
+    .toc-row {
+      display: flex;
+      align-items: baseline;
+      text-decoration: none;
+      color: #1e293b;
+      font-size: 9.4pt;
+      font-weight: 600;
+      padding: 3px 10px 3px 6px;
+    }
+    .toc-dots {
+      flex: 1;
+      border-bottom: 1.5px dotted #cbd5e1;
+      margin: 0 9px;
+      transform: translateY(-3px);
+    }
+    .toc-pg {
+      font-weight: 800;
+      color: #0f172a;
+      min-width: 24px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+    .toc-part-row .toc-pg { color: #F24F26; }
+
+    /* ===== PART BANNERS & SECTION HEADINGS ===== */
+    .part-banner {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-inline-start: 6px solid #F24F26;
+      border-radius: 10px;
+      padding: 11px 16px;
+      margin: 0 0 12px;
+      break-before: page;
+      page-break-before: always;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .part-banner small {
+      display: block;
+      color: #ffb199;
+      font-weight: 800;
+      font-size: 8.2pt;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .part-banner h2 {
+      margin: 2px 0 0;
+      font-size: 14pt;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .sec-h {
+      font-size: 12pt;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin: 14px 0 8px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .sec-h-first { margin-top: 2px; }
+
+    /* ===== UNIFIED TABLES (8.8pt EVERYWHERE — ZERO FONT SHRINK JUMPS!) ===== */
+    table.disc-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8pt;
+      line-height: 1.42;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      margin: 4px 0 10px;
+    }
+    table.disc-tbl th, table.disc-tbl td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+    table.disc-tbl thead th {
+      color: #ffffff;
+      font-weight: 800;
+      text-align: center;
+      font-size: 8.8pt;
+    }
+    table.disc-tbl tbody tr:nth-child(even) { background: #f8fafc; }
+    table.disc-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+    .th-D { background: #DC2626 !important; color: #fff !important; }
+    .th-I { background: #CA8A04 !important; color: #fff !important; }
+    .th-S { background: #16A34A !important; color: #fff !important; }
+    .th-C { background: #2563EB !important; color: #fff !important; }
+    .th-navy { background: #1e293b !important; color: #fff !important; }
+
+    .ws-cell { font-size: 8.6pt; line-height: 1.4; color: #334155; }
+    .ws-cell.hit-D { background: #fef2f2 !important; border: 2px solid #DC2626 !important; color: #0f172a !important; font-weight: 800; }
+    .ws-cell.hit-I { background: #fefce8 !important; border: 2px solid #CA8A04 !important; color: #0f172a !important; font-weight: 800; }
+    .ws-cell.hit-S { background: #f0fdf4 !important; border: 2px solid #16A34A !important; color: #0f172a !important; font-weight: 800; }
+    .ws-cell.hit-C { background: #eff6ff !important; border: 2px solid #2563EB !important; color: #0f172a !important; font-weight: 800; }
+    .ws-badge { display: inline-block; font-size: 7.4pt; padding: 1px 6px; border-radius: 999px; color: #fff; margin-bottom: 2px; }
+    .ws-page { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
+
+    /* ===== BOXES, GRIDS & VISUAL DASHBOARD ===== */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin-bottom: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .box-do { background: #f0fdf4; border-color: #bbf7d0; }
+    .box-dont { background: #fef2f2; border-color: #fecaca; }
+    .box-warn { background: #fffbeb; border-color: #fde68a; }
+    .action-card {
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      border-inline-start: 5px solid #F24F26;
+      border-radius: 10px;
+      padding: 9px 13px;
+      margin-bottom: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .comm-block, .modify-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 10px;
+    }
+    .dual-bar-wrap { break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
+    .dual-bar-wrap svg { max-height: 78mm !important; width: auto !important; max-width: 100% !important; }
+    .visual-dash-bottom {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 12px;
+      align-items: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .visual-dash-bottom svg { max-height: 82mm !important; width: auto !important; max-width: 100% !important; }
+    .tendency-row {
+      display: grid;
+      grid-template-columns: 1.25fr 250px;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 11px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .pair-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      font-weight: 800;
+      font-size: 8.6pt;
+      margin: 2px 0;
+      direction: ltr;
+    }
+    .ws-line { border-bottom: 1px dashed #94a3b8; height: 22px; margin: 4px 0; }
+    .page-break { break-before: page; page-break-before: always; }
+  `;
+}
+
+/**
+ * Build full Executive HTML for Individual 4-Part DISC Report PDF
+ */
+export function buildDiscPdfHtml(r) {
+  const ar = (r.person?.language || "ar") !== "en";
+  const n = r.narrative || {};
+  const sc = r.scoring;
+  const so = n.styleOverview || {};
+  const p1 = r.part1Reference || {};
+  const p3 = r.part3Reference || {};
+  const dateStr = new Date(r.generatedAt || Date.now()).toLocaleDateString(ar ? "ar-SA" : "en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+  const focusLbl =
+    r.person.focus === "work"
+      ? ar ? "العمل والقيادة" : "Work & Leadership"
+      : r.person.focus === "social"
+      ? ar ? "الحياة الاجتماعية" : "Social"
+      : ar ? "الأسرة" : "Family";
+
+  const tocGroups = [
+    {
+      id: "part-1",
+      title: ar ? "الجزء الأول: فهم أنماط DISC الأربعة" : "PART I: Understanding All Four DISC Styles",
+      items: [
+        { id: "sec-1-1", title: ar ? "1.1 الصفات السلوكية والوتيرة والأولوية للأنماط الأربعة" : "1.1 Behavioral Descriptors, Directness & Pace" },
+        { id: "sec-1-2", title: ar ? "1.2 جدول المقارنة الشامل (16 بُعداً — تشمل التصرف عند النزاع)" : "1.2 A Deeper Look: 16-Row Style Comparison Matrix" },
+        { id: "sec-1-3", title: ar ? "1.3 دليل التواصل الفعّال مع كل نمط (D, I, S, C)" : "1.3 Communicating Effectively With Each Style (D, I, S, C)" }
+      ]
+    },
+    {
+      id: "part-2",
+      title: ar ? `الجزء الثاني: فهم نفسك ونمطك بالتفصيل (${sc.combinedCode})` : `PART II: Understanding Yourself (${sc.combinedCode})`,
+      items: [
+        { id: "sec-2-1", title: ar ? "2.1 اللوحة البصرية: الرسوم المزدوجة وعجلة الأنماط وتحليل الطاقة" : "2.1 Visual Dashboard: Dual eGraphs, Wheel & Energy Stretch" },
+        { id: "sec-2-2", title: ar ? "2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك" : "2.2 General Characteristics & Behavioral Style Overview" },
+        { id: "sec-2-3-adp", title: ar ? "2.3 خريطة الكلمات السلوكية الكاملة — النمط المتكيّف (المستويات 1–6)" : "2.3 Full 6-Level Word Sketch Grid — Adapted Style" },
+        { id: "sec-2-3-nat", title: ar ? "2.3 خريطة الكلمات السلوكية الكاملة — النمط الفطري (المستويات 1–6)" : "2.3 Full 6-Level Word Sketch Grid — Natural Style" },
+        { id: "sec-2-4", title: ar ? "2.4 دليل التواصل معك (افعل ولا تفعل)" : "2.4 Communication Tips for Others (DO & DON'T)" },
+        { id: "sec-2-5", title: ar ? "2.5 المحفزات (الرغبات) والاحتياجات الأساسية" : "2.5 Your Motivations (Wants) & Core Needs" },
+        { id: "sec-2-6", title: ar ? "2.6 القيمة المضافة للمؤسسة وأسلوب العمل والبيئة المثالية" : "2.6 What You Bring to the Organization" },
+        { id: "sec-2-7", title: ar ? "2.7 السلوك والاحتياجات تحت الضغط وإدارة الخلافات" : "2.7 Your Behavior & Needs Under Stress" },
+        { id: "sec-2-8", title: ar ? "2.8 مجالات التطوير والنمو العملي" : "2.8 Potential Areas for Improvement" },
+        { id: "sec-2-9", title: ar ? "2.9 خطة العمل والإنتاجية التطبيقية (6 مهام عملية)" : "2.9 Actionable Productivity & Life-Work Playbook" },
+        { id: "sec-2-10", title: ar ? "2.10 الميول السلوكية الـ12 — الجدول الملخص والتفاصيل البيانية" : "2.10 All 12 Behavioral Tendencies — Summary & Details" }
+      ]
+    },
+    {
+      id: "part-3",
+      title: ar ? "الجزء الثالث: فهم الآخرين والتكيّف الذكي" : "PART III: Understanding Others & Adaptability",
+      items: [
+        { id: "sec-3-1", title: ar ? "3.1 القاعدة البلاتينية وسؤالا القوة للتعرف على أي نمط" : "3.1 The Platinum Rule & 2 Power Questions" },
+        { id: "sec-3-2", title: ar ? "3.2 مصادر التوتر بين الأنماط (الوتيرة مقابل الأولوية)" : "3.2 Tension Among the Styles (Pace vs. Priority)" },
+        { id: "sec-3-3", title: ar ? "3.3 جداول تعديل المباشرة والانفتاح والوتيرة والأولوية" : "3.3 Modifying Directness, Openness, Pace & Priority" },
+        { id: "sec-3-4", title: ar ? "3.4 الدليل الكامل للتكيّف في 4 بيئات (العمل · المبيعات · الاجتماعي · التعلم)" : "3.4 Full Adaptability Across 4 Arenas" }
+      ]
+    },
+    {
+      id: "part-4",
+      title: ar ? "الجزء الرابع: دفتر التطبيق والتمارين العملية" : "PART IV: Printable Actionable Workbook",
+      items: [
+        { id: "sec-4-1", title: ar ? "4.1 ورقة ملخص نمطك الشاملة (8 محاور للمشاركة)" : "4.1 Complete 8-Section Style Summary Worksheet" },
+        { id: "sec-4-2", title: ar ? "4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين" : "4.2 Tension Among Styles Relationship Exercise" },
+        { id: "sec-4-3", title: ar ? "4.3 خطة تدريب التكيّف الأسبوعية (4 خطوات)" : "4.3 4-Step Weekly Adaptability Practice" },
+        { id: "sec-4-4", title: ar ? "4.4 تمرين بناء فريق القوة المتكامل (DISC Power Team)" : "4.4 Create Your DISC Power Team" }
+      ]
+    }
+  ];
+
+  return `<!DOCTYPE html>
+<html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}">
+<head>
+  <meta charset="UTF-8" />
+  <title>HotGraphic DISC — ${esc(r.person.full_name)} (${esc(sc.combinedCode)})</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>${sharedPdfCss(ar, `HotGraphic DISC · ${r.person.full_name} (${sc.combinedCode})`)}</style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: FULL-BLEED GEOMETRIC EXECUTIVE COVER ==================== -->
+  <section class="cover-page">
+    ${buildGeometricCoverBackdropSvg()}
+
+    <div class="cover-layer cover-top">
+      <div class="cover-brand">
+        <span class="disc-dots">
+          <span style="background:#2563EB;"></span><span style="background:#DC2626;"></span>
+          <span style="background:#16A34A;"></span><span style="background:#EAB308;"></span>
+        </span>
+        <span>HotGraphic DISC</span>
+      </div>
+      <div class="cover-domain">disc.hotgraphicksa.com</div>
+    </div>
+
+    <div class="cover-layer cover-center">
+      <div class="cover-accent-rule"></div>
+      <div class="cover-kicker">${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "CERTIFIED EXECUTIVE BEHAVIORAL STYLES PROFILE"}</div>
+      <h1 class="cover-title">DISC Self</h1>
+      <p class="cover-subtitle">
+        ${ar
+          ? "تحليل معمّق للنمط المتكيّف والفطري، الميول السلوكية الـ12، خرائط الكلمات الكاملة، دليل التكيّف الذكي مع الآخرين، ودفتر التطبيق العملي."
+          : "In-depth Adapted & Natural Graphs, 12 Behavioral Tendencies, Full 6-Level Word Sketches, 4-Arena Adaptability Playbook & Actionable Workbook."}
+      </p>
+    </div>
+
+    <div class="cover-layer cover-bottom">
+      <div class="cover-prepared">${ar ? "أُعدّ هذا التقرير التنفيذي خصيصاً لـ" : "EXCLUSIVELY PREPARED FOR"}</div>
+      <div class="cover-recipient">${esc(r.person.full_name)}</div>
+
+      <div class="cover-meta-row">
+        <div>
+          <span class="cover-meta-lbl">${ar ? "النمط السلوكي المعتمد" : "Behavioral Style"}</span>
+          <strong>${esc(sc.combinedCode)} — ${esc(ar ? sc.archetype.ar : sc.archetype.en)}</strong>
+        </div>
+        <div>
+          <span class="cover-meta-lbl">${ar ? "مجال التركيز" : "Assessment Focus"}</span>
+          <strong>${esc(focusLbl)}</strong>
+        </div>
+        <div>
+          <span class="cover-meta-lbl">${ar ? "تاريخ الإصدار" : "Issue Date"}</span>
+          <strong>${esc(dateStr)}</strong>
+        </div>
+      </div>
+
+      <div class="cover-scores-strip">
+        <div>
+          <strong style="color:#ffb199;margin-inline-end:6px;">Adapted:</strong>
+          <span class="score-pill" style="background:#DC2626;">D ${sc.adapted.D}</span>
+          <span class="score-pill" style="background:#CA8A04;">I ${sc.adapted.I}</span>
+          <span class="score-pill" style="background:#16A34A;">S ${sc.adapted.S}</span>
+          <span class="score-pill" style="background:#2563EB;">C ${sc.adapted.C}</span>
+        </div>
+        <div>
+          <strong style="color:#93c5fd;margin-inline-end:6px;">Natural:</strong>
+          <span class="score-pill" style="background:#DC2626;">D ${sc.natural.D}</span>
+          <span class="score-pill" style="background:#CA8A04;">I ${sc.natural.I}</span>
+          <span class="score-pill" style="background:#16A34A;">S ${sc.natural.S}</span>
+          <span class="score-pill" style="background:#2563EB;">C ${sc.natural.C}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: EXECUTIVE SUMMARY & CLICKABLE TABLE OF CONTENTS ==================== -->
+  <section class="toc-page" id="sec-toc">
+    <div class="exec-summary-strip">
+      <div style="font-size:8.4pt;color:#F24F26;font-weight:800;">${ar ? "الملخص التنفيذي السريع" : "EXECUTIVE SNAPSHOT"}</div>
+      <h1>${esc(r.person.full_name)} — ${esc(sc.combinedCode)} (${esc(ar ? sc.archetype.ar : sc.archetype.en)})</h1>
+      <p style="margin:0;color:#334155;">${esc(n.executiveSummary || "")}</p>
+    </div>
+
+    <div class="toc-title-bar">
+      <h2>${ar ? "فهرس المحتويات" : "Table of Contents"}</h2>
+      <span style="font-size:8.4pt;color:#64748b;font-weight:700;">${ar ? "انقر على أي عنوان للانتقال المباشر للصفحة" : "Click any section title to jump directly"}</span>
+    </div>
+
+    ${tocGroups
+      .map(
+        (grp) => `
+      <a class="toc-part-row" href="#${grp.id}">
+        <span>${esc(grp.title)}</span>
+        <span class="toc-dots"></span>
+        <span class="toc-pg" data-target="${grp.id}">—</span>
+      </a>
+      ${grp.items
+        .map(
+          (item) => `
+        <a class="toc-row" href="#${item.id}">
+          <span>${esc(item.title)}</span>
+          <span class="toc-dots"></span>
+          <span class="toc-pg" data-target="${item.id}">—</span>
+        </a>`
+        )
+        .join("")}`
+      )
+      .join("")}
+  </section>
+
+  <!-- ==================== PART I: UNDERSTANDING ALL 4 DISC STYLES ==================== -->
+  <div class="part-banner" id="part-1">
+    <small>${ar ? "الجزء الأول — PART I" : "PART I"}</small>
+    <h2>${ar ? "فهم أنماط DISC الأربعة بالكامل (لكي تفهم نفسك والآخرين من حولك)" : "Understanding All Four DISC Behavioral Styles"}</h2>
+  </div>
+
+  <div class="sec-h sec-h-first" id="sec-1-1">${ar ? "1.1 الصفات السلوكية والوتيرة والأولوية للأنماط الأربعة" : "1.1 Behavioral Descriptors, Directness & Pace of Each Style"}</div>
+  <table class="disc-tbl">
+    <thead>
+      <tr>
+        ${(p1.coreStyles || []).map((st) => `<th class="th-${st.style}" style="width:25%;">${st.style} — ${esc(st.name)}</th>`).join("")}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        ${(p1.coreStyles || []).map((st) => `<td>${(st.descriptors || []).map((d) => `• ${esc(d)}`).join("<br>")}</td>`).join("")}
+      </tr>
+      <tr style="background:#f1f5f9;">
+        ${(p1.coreStyles || []).map((st) => `<td><strong>${esc(st.directness)} · ${esc(st.openness)}</strong><br>${esc(st.pace)} · ${esc(st.priority)}</td>`).join("")}
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sec-h" id="sec-1-2">${ar ? "1.2 نظرة عميقة مقارنة بين الأنماط الأربعة (16 بُعداً — تشمل التصرف عند النزاع والضغط)" : "1.2 A Deeper Look at the Four DISC Styles (16-Row Comparison Matrix)"}</div>
+  <table class="disc-tbl">
+    <thead>
+      <tr>
+        <th class="th-navy" style="width:18%;">${ar ? "البُعد / الموقف" : "Dimension / Situation"}</th>
+        <th class="th-D" style="width:20.5%;">D · ${ar ? "الحازم القيادي" : "High Dominant"}</th>
+        <th class="th-I" style="width:20.5%;">I · ${ar ? "المؤثر الاجتماعي" : "High Influencing"}</th>
+        <th class="th-S" style="width:20.5%;">S · ${ar ? "الثابت الداعم" : "High Steady"}</th>
+        <th class="th-C" style="width:20.5%;">C · ${ar ? "الدقيق التحليلي" : "High Conscientious"}</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${(p1.deeperLookMatrix || [])
+        .map(
+          (row) => `
+        <tr>
+          <td><strong>${esc(ar ? row.arLabel : row.enLabel)}</strong></td>
+          <td>${esc(ar ? row.D.ar : row.D.en)}</td>
+          <td>${esc(ar ? row.I.ar : row.I.en)}</td>
+          <td>${esc(ar ? row.S.ar : row.S.en)}</td>
+          <td>${esc(ar ? row.C.ar : row.C.en)}</td>
+        </tr>`
+        )
+        .join("")}
+    </tbody>
+  </table>
+
+  <div class="sec-h" id="sec-1-3">${ar ? "1.3 دليل التواصل الفعّال مع كل نمط (D, I, S, C)" : "1.3 Communicating Effectively With Each Style (D, I, S, C)"}</div>
+  ${renderCommBlock("D", p1.communicatingWithStyles?.D, ar)}
+  ${renderCommBlock("I", p1.communicatingWithStyles?.I, ar)}
+  ${renderCommBlock("S", p1.communicatingWithStyles?.S, ar)}
+  ${renderCommBlock("C", p1.communicatingWithStyles?.C, ar)}
+
+  <!-- ==================== PART II: UNDERSTANDING YOURSELF ==================== -->
+  <div class="part-banner" id="part-2">
+    <small>${ar ? "الجزء الثاني — PART II" : "PART II"}</small>
+    <h2>${ar ? `فهم نفسك ونمطك الشخصي بالتفصيل — ${r.person.full_name} (${sc.combinedCode})` : `Understanding Yourself — ${r.person.full_name} (${sc.combinedCode})`}</h2>
+  </div>
+
+  <div class="sec-h sec-h-first" id="sec-2-1">${ar ? "2.1 اللوحة البصرية لدرجاتك: الرسوم المزدوجة وعجلة الأنماط وتحليل الطاقة" : "2.1 Your Visual Dashboard: Dual eGraphs, Pattern Wheel & Energy Stretch"}</div>
+  <div class="dual-bar-wrap">${r.visuals.dualBarSvg}</div>
+  <div class="visual-dash-bottom">
+    <div>${r.visuals.wheelSvg}</div>
+    <div class="box box-warn" style="margin:0;">
+      <strong style="font-size:10.2pt;color:#0f172a;">⚡ ${ar ? "تحليل فجوة التكيّف والطاقة:" : "Energy Stretch Analysis:"}</strong>
+      <p style="margin:6px 0 8px;">${esc(n.energyStretchNote || "")}</p>
+      <div style="border-top:1px solid #fde68a;padding-top:7px;font-size:9pt;">
+        <div><strong>★ ${ar ? "المتكيّف (العمل):" : "Adapted (Public):"}</strong> ${esc(sc.adaptedPattern)} (${esc(sc.adaptedCode4)})</div>
+        <div><strong>● ${ar ? "الفطري (الطبيعي):" : "Natural (Core):"}</strong> ${esc(sc.naturalPattern)} (${esc(sc.naturalCode4)})</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-h page-break" id="sec-2-2">${ar ? "2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك" : "2.2 General Characteristics & Style Overview"}</div>
+  <div class="box">${(n.generalCharacteristics || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+  ${
+    so.goals
+      ? `<div class="box" style="background:#f8fafc;">
+          <strong style="color:#F24F26;font-size:10.4pt;">⭐ ${ar ? `ملخص شخصيتك السلوكية: ${sc.archetype.ar}` : `Your Behavioral Archetype: ${sc.archetype.en}`}</strong>
+          <ul>
+            <li><strong>${ar ? "السمة العاطفية:" : "Emotional Characteristic:"}</strong> ${esc(so.emotionalCharacteristic)}</li>
+            <li><strong>${ar ? "الأهداف الرئيسية:" : "Goals:"}</strong> ${esc(so.goals)}</li>
+            <li><strong>${ar ? "كيف يقيّم الآخرين:" : "How Others Are Valued:"}</strong> ${esc(so.howOthersValued)}</li>
+            <li><strong>${ar ? "كيف يؤثر في المجموعة:" : "Influences Group:"}</strong> ${esc(so.influencesGroup)}</li>
+            <li><strong>${ar ? "القيمة للمؤسسة:" : "Value to the Organization:"}</strong> ${esc(so.valueToOrganization)}</li>
+            <li><strong>${ar ? "نقاط الحذر:" : "Cautions:"}</strong> ${esc(so.cautions)}</li>
+            <li><strong>${ar ? "تحت الضغط:" : "Under Pressure:"}</strong> ${esc(so.underPressure)}</li>
+            <li><strong>${ar ? "المخاوف:" : "Fears:"}</strong> ${esc(so.fears)}</li>
+          </ul>
+        </div>`
+      : ""
+  }
+
+  ${renderFullWordSketchTable(
+    ar ? `خريطة النمط المتكيّف (Graph I) — ${sc.adaptedPattern} (${sc.adaptedCode4})` : `Word Sketch: Adapted Style (Graph I) — ${sc.adaptedPattern} (${sc.adaptedCode4})`,
+    sc.adaptedSegments,
+    r.wordSketchFullMatrix,
+    ar,
+    `<div class="sec-h sec-h-first" id="sec-2-3-adp">${ar ? "2.3 خريطة الكلمات السلوكية الكاملة — المستويات 1 إلى 6 (المتكيّف)" : "2.3 Full 6-Level Word Sketch — Adapted Style"}</div>`
+  )}
+
+  ${renderFullWordSketchTable(
+    ar ? `خريطة النمط الفطري (Graph II) — ${sc.naturalPattern} (${sc.naturalCode4})` : `Word Sketch: Natural Style (Graph II) — ${sc.naturalPattern} (${sc.naturalCode4})`,
+    sc.naturalSegments,
+    r.wordSketchFullMatrix,
+    ar,
+    `<div class="sec-h sec-h-first" id="sec-2-3-nat">${ar ? "2.3 تابع: خريطة الكلمات السلوكية الكاملة — المستويات 1 إلى 6 (الفطري)" : "2.3 Continued: Full 6-Level Word Sketch — Natural Style"}</div>`
+  )}
+
+  <div class="sec-h page-break" id="sec-2-4">${ar ? `2.4 دليل التواصل مع ${r.person.full_name} (افعل ولا تفعل)` : "2.4 Communication Tips for Others (DO & DON'T)"}</div>
+  <div class="grid-2">
+    <div class="box box-do"><strong>✅ ${ar ? "افعل عند التواصل معه:" : "DO:"}</strong><ul>${(n.communicationDo || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box box-dont"><strong>⛔ ${ar ? "تجنب عند التواصل معه:" : "DON'T:"}</strong><ul>${(n.communicationDont || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+
+  <div class="sec-h" id="sec-2-5">${ar ? "2.5 المحفزات (الرغبات) والاحتياجات الأساسية" : "2.5 Your Motivations (Wants) & Core Needs"}</div>
+  <div class="grid-2">
+    <div class="box"><strong>🔥 ${ar ? "المحفزات والرغبات:" : "Motivated By:"}</strong><ul>${(n.motivationsWants || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>🛡️ ${ar ? "الاحتياجات الأساسية:" : "Core Needs:"}</strong><ul>${(n.coreNeeds || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+
+  <div class="sec-h" id="sec-2-6">${ar ? "2.6 القيمة المضافة للمؤسسة وأسلوب العمل والبيئة المثالية" : "2.6 What You Bring to the Organization"}</div>
+  <div class="grid-3">
+    <div class="box"><strong>💪 ${ar ? "نقاط القوة:" : "Your Strengths:"}</strong><ul>${(n.organizationStrengths || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>⚙️ ${ar ? "أسلوب العمل:" : "Work Style Tendencies:"}</strong><ul>${(n.workStyleTendencies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>🌟 ${ar ? "البيئة المثالية:" : "Ideal Environment:"}</strong><ul>${(n.idealEnvironment || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+
+  <div class="sec-h" id="sec-2-7">${ar ? "2.7 السلوك والاحتياجات تحت الضغط وإدارة الخلافات" : "2.7 Your Behavior & Needs Under Stress"}</div>
+  <div class="grid-2">
+    <div class="box"><strong>${ar ? "نظرتك لنفسك:" : "Potential Self Perception:"}</strong><ul>${(n.underStressSelfView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box box-warn"><strong>${ar ? "كيف قد يراك الآخرون تحت الضغط:" : "Under Stress May Be Perceived As:"}</strong><ul>${(n.underStressOthersView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+  <div class="grid-2">
+    <div class="box"><strong>${ar ? "ما تحتاجه تحت الضغط:" : "Under Stress You Need:"}</strong><ul>${(n.underStressNeeds || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box box-do"><strong>${ar ? "استراتيجيات تقليل الصراع وزيادة الانسجام:" : "Strategies to Reduce Conflict:"}</strong><ul>${(n.conflictStrategies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+  ${(n.conflictPatterns || []).length ? `<div class="box"><strong>${ar ? "سلوكك المعتاد عند الخلاف:" : "Typical Behaviors in Conflict:"}</strong><ul>${n.conflictPatterns.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+
+  <div class="sec-h" id="sec-2-8">${ar ? "2.8 مجالات التطوير والنمو العملي" : "2.8 Potential Areas for Improvement"}</div>
+  <div class="box"><ul>${(n.growthAreas || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+
+  <div class="sec-h" id="sec-2-9">${ar ? `2.9 خطة العمل والإنتاجية التطبيقية لـ ${r.person.full_name} (خطوات عملية للعمل والمنزل)` : `2.9 Actionable Productivity & Life-Work Playbook for ${r.person.full_name}`}</div>
+  ${(n.actionableProductivityPlan || [])
+    .map(
+      (task, idx) => `
+    <div class="action-card">
+      <strong style="color:#0f172a;font-size:10.2pt;">${idx + 1}. ${esc(task.title)}</strong>
+      <div style="font-size:9.2pt;color:#F24F26;font-weight:700;margin:2px 0;">${ar ? "لماذا تناسب نمطك:" : "Why this fits your profile:"} ${esc(task.why)}</div>
+      <div style="color:#334155;">✔ ${esc(task.steps)}</div>
+    </div>`
+    )
+    .join("")}
+
+  <div class="sec-h page-break" id="sec-2-10">${ar ? "2.10 الميول السلوكية الـ12 — الجدول الملخص والتفاصيل البيانية الكاملة" : "2.10 The 12 Behavioral Tendencies — Summary Table & Full Details"}</div>
+  <table class="disc-tbl">
+    <thead>
+      <tr>
+        <th class="th-navy" style="width:46%;">${ar ? "الميل السلوكي" : "Behavioral Tendency"}</th>
+        <th class="th-navy" style="width:27%;">${ar ? "الفطري (Natural)" : "Natural"}</th>
+        <th class="th-navy" style="width:27%;">${ar ? "المتكيّف (Adapted)" : "Adapted"}</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${(sc.tendencies || [])
+        .map(
+          (t) => `
+        <tr>
+          <td><strong>${esc(ar ? t.arName : t.enName)}</strong><div style="color:#64748b;font-size:8.4pt;">${esc(ar ? t.descAr : t.descEn)}</div></td>
+          <td style="color:#c2410c;font-weight:700;">${esc(ar ? t.natural.labelAr : t.natural.labelEn)} (${t.natural.band})</td>
+          <td style="color:#6D28D9;font-weight:700;">${esc(ar ? t.adapted.labelAr : t.adapted.labelEn)} (${t.adapted.band})</td>
+        </tr>`
+        )
+        .join("")}
+    </tbody>
+  </table>
+  ${(sc.tendencies || [])
+    .map(
+      (t) => `
+    <div class="tendency-row">
+      <div>
+        <strong style="font-size:10pt;">${esc(ar ? t.arName : t.enName)}</strong>
+        <div style="margin-top:3px;"><span style="color:#F24F26;font-weight:800;">${ar ? "الفطري" : "Natural"} (${t.natural.band}):</span> ${esc(t.naturalText || (ar ? t.natural.labelAr : t.natural.labelEn))}</div>
+        <div style="margin-top:3px;"><span style="color:#6D28D9;font-weight:800;">${ar ? "المتكيّف" : "Adapted"} (${t.adapted.band}):</span> ${esc(t.adaptedText || (ar ? t.adapted.labelAr : t.adapted.labelEn))}</div>
+      </div>
+      <div>${t.barSvg}</div>
+    </div>`
+    )
+    .join("")}
+
+  <!-- ==================== PART III: UNDERSTANDING OTHERS & ADAPTABILITY ==================== -->
+  <div class="part-banner" id="part-3">
+    <small>${ar ? "الجزء الثالث — PART III" : "PART III"}</small>
+    <h2>${ar ? "فهم الآخرين والتكيّف الذكي (القاعدة البلاتينية في 4 بيئات)" : "Understanding Others & Adaptability"}</h2>
+  </div>
+
+  <div class="sec-h sec-h-first" id="sec-3-1">${ar ? "3.1 القاعدة البلاتينية وسؤالا القوة للتعرف على نمط أي شخص في 30 ثانية" : "3.1 The Platinum Rule & 2 Power Questions to Recognize Any Style"}</div>
+  <div class="box">
+    <p><strong>${ar ? "القاعدة البلاتينية:" : "The Platinum Rule:"}</strong> ${ar ? "عامل الآخرين بالطريقة التي يفضّلون هم أن يُعاملوا بها وفق نمطهم، لا وفق نمطك فقط." : "Treat others the way THEY want to be treated based on their behavioral style, not just yours."}</p>
+    <ol>
+      <li><strong>${ar ? "هل أسلوبهم مباشر وسريع (Direct) أم غير مباشر وهادئ (Indirect)؟" : "Are they DIRECT (faster) or INDIRECT (slower) in communication?"}</strong></li>
+      <li><strong>${ar ? "هل هم متحفظون وموجّهون للمهام (Guarded / Task) أم منفتحون وموجّهون للناس (Open / People)؟" : "Are they GUARDED (task-focused) or OPEN (people-focused)?"}</strong></li>
+    </ol>
+    <div class="grid-2" style="margin-top:6px;">
+      <div>🔴 <strong>D:</strong> ${ar ? "مباشر + متحفظ (سريع ومهام)" : "Direct + Guarded (Fast & Task)"}</div>
+      <div>🟡 <strong>I:</strong> ${ar ? "مباشر + منفتح (سريع وناس)" : "Direct + Open (Fast & People)"}</div>
+      <div>🟢 <strong>S:</strong> ${ar ? "غير مباشر + منفتح (هادئ وناس)" : "Indirect + Open (Slower & People)"}</div>
+      <div>🔵 <strong>C:</strong> ${ar ? "غير مباشر + متحفظ (هادئ ومهام)" : "Indirect + Guarded (Slower & Task)"}</div>
+    </div>
+  </div>
+
+  <div class="sec-h" id="sec-3-2">${ar ? "3.2 مصادر التوتر بين الأنماط (الوتيرة مقابل الأولوية)" : "3.2 Tension Among the Styles (Pace vs. Priority)"}</div>
+  <div class="grid-3">
+    <div class="box">
+      <strong>${ar ? "1. اختلاف الوتيرة فقط (Pace)" : "1. PACE Difference"}</strong>
+      <div style="margin:6px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+        <span class="pair-chip">🟢 High S &nbsp;⇄&nbsp; 🟡 High I</span>
+        <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🔴 High D</span>
+      </div>
+      <p style="color:#475569;margin:4px 0 0;">${ar ? "نفس الأولوية الأساسية لكن سرعة التنفيذ والحديث مختلفة." : "Same core priority, different execution speed."}</p>
+    </div>
+    <div class="box">
+      <strong>${ar ? "2. اختلاف الأولوية فقط (Priority)" : "2. PRIORITY Difference"}</strong>
+      <div style="margin:6px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+        <span class="pair-chip">🔴 High D &nbsp;⇄&nbsp; 🟡 High I</span>
+        <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🟢 High S</span>
+      </div>
+      <p style="color:#475569;margin:4px 0 0;">${ar ? "نفس الوتيرة المريحة لكن تركيز على المهام مقابل العلاقات." : "Same comfortable pace, task vs. people priority."}</p>
+    </div>
+    <div class="box box-warn">
+      <strong>${ar ? "3. اختلاف الوتيرة والأولوية معاً" : "3. BOTH Pace & Priority"}</strong>
+      <div style="margin:6px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+        <span class="pair-chip">🟢 High S &nbsp;⇄&nbsp; 🔴 High D</span>
+        <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🟡 High I</span>
+      </div>
+      <p style="color:#475569;margin:4px 0 0;">${ar ? "ثنائيات متقابلة تمنح أقصى تكامل مهني عند التكيّف الواعي!" : "Diagonal pairs with maximum blind-spot coverage when adapting!"}</p>
+    </div>
+  </div>
+
+  <div class="sec-h" id="sec-3-3">${ar ? "3.3 جداول تعديل المباشرة والانفتاح والوتيرة والأولوية" : "3.3 Modifying Directness, Openness, Pace & Priority"}</div>
+  ${renderModifyBlock(p3.adaptModifyGuides?.directness, ar)}
+  ${renderModifyBlock(p3.adaptModifyGuides?.openness, ar)}
+  ${renderModifyBlock(p3.adaptModifyGuides?.pacePriority, ar)}
+
+  <div class="sec-h" id="sec-3-4">${ar ? "3.4 الدليل الكامل للتكيّف في 4 بيئات (العمل · المبيعات · الاجتماعي · التعلم)" : "3.4 Full Adaptability Across 4 Arenas (Work, Sales, Social & Learning)"}</div>
+  ${(r.adaptabilityPlaybook || [])
+    .map(
+      (st) => `
+    <div class="box" style="border-top:4px solid ${st.color};margin-bottom:10px;">
+      <h3 style="margin:0 0 6px;color:${st.color};">${st.style} — ${esc(st.name)} (${esc(st.pace)} · ${esc(st.priority)})</h3>
+      <div class="grid-2">
+        <div><strong>💼 ${ar ? "في العمل (ساعدهم على):" : "At Work (Help Them To):"}</strong><ul>${(st.atWork || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><strong>🤝 ${ar ? "في المبيعات والعملاء:" : "In Sales & Service:"}</strong><ul>${(st.inSales || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><strong>☕ ${ar ? "في الحياة الاجتماعية:" : "In Social Settings:"}</strong><ul>${(st.inSocial || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><strong>📚 ${ar ? "في بيئات التعلم:" : "In Learning Environments:"}</strong><ul>${(st.inLearning || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div>
+    </div>`
+    )
+    .join("")}
+
+  <!-- ==================== PART IV: PRINTABLE ACTIONABLE WORKBOOK ==================== -->
+  <div class="part-banner" id="part-4">
+    <small>${ar ? "الجزء الرابع — PART IV (دفتر التطبيق والتمارين)" : "PART IV — ACTIONABLE WORKBOOK"}</small>
+    <h2>${ar ? "دفتر التطبيق العملي والتمارين (اطبع واملأ لتحويل القراءة إلى نتائج ملموسة)" : "Actionable Workbook & Printable Exercises"}</h2>
+  </div>
+
+  <div class="sec-h sec-h-first" id="sec-4-1">${ar ? `4.1 ورقة ملخص نمط ${r.person.full_name} الشاملة (8 محاور للمشاركة مع المدير أو الفريق)` : `4.1 Complete Summary Worksheet of ${r.person.full_name}'s Style`}</div>
+  <div class="box">
+    <p style="color:#475569;">${ar ? "التواصل عملية ثنائية الاتجاه — اختر أهم نقطتين من كل قسم في التقرير ودوّنهما هنا لمشاركتهما مع مديرك أو زملائك أو شريك حياتك:" : "Communication is a two-way street — transfer your top 2 points from each section of this report to share with coworkers, leaders, or family:"}</p>
+    <div class="grid-2">
+      <div><strong>1. ${ar ? "أهم نصيحتين للتواصل معي (افعل / تجنب):" : "COMMUNICATION DOS & DON’TS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+      <div><strong>2. ${ar ? "أهم محفّزين ورغبتين لديّ:" : "YOUR MOTIVATIONS: WANTS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+      <div><strong>3. ${ar ? "أهم احتياجين أساسيين لنجاحي:" : "YOUR MOTIVATIONS: NEEDS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+      <div><strong>4. ${ar ? "أبرز نقطتي قوة أقدّمهما للمؤسسة:" : "YOUR STRENGTHS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+      <div><strong>5. ${ar ? "أبرز سمتين في أسلوب عملي اليومي:" : "YOUR WORK STYLE TENDENCIES:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+      <div><strong>6. ${ar ? "أهم عاملين في بيئة العمل المثالية لي:" : "EFFECTIVE ENVIRONMENTAL FACTORS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+      <div><strong>7. ${ar ? "مجالان سألتزم بتطويرهما هذا الشهر:" : "POTENTIAL AREAS FOR IMPROVEMENT:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+      <div><strong>8. ${ar ? "خطوتان إنتاجيتان سأطبقهما هذا الأسبوع:" : "TOP 2 PRODUCTIVITY ACTIONS THIS WEEK:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
+    </div>
+  </div>
+
+  <div class="sec-h" id="sec-4-2">${ar ? "4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين مهمين في حياتك أو عملك" : "4.2 Tension Among the Styles Relationship Exercise"}</div>
+  <div class="box" style="background:#fff7ed;border-color:#fed7aa;">
+    <strong>${ar ? "ملفي السريع:" : "My Quick Baseline:"}</strong>
+    ${ar ? `نمطي: <b>${esc(sc.combinedCode)}</b> · وتيرتي: <b>${esc(sc.primaryNatural.ar.pace)}</b> · أولويتي: <b>${esc(sc.primaryNatural.ar.priority)}</b>` : `My Style: <b>${esc(sc.combinedCode)}</b> · Pace: <b>${esc(sc.primaryNatural.en.pace)}</b> · Priority: <b>${esc(sc.primaryNatural.en.priority)}</b>`}
+  </div>
+  <div class="grid-2">
+    ${[1, 2]
+      .map(
+        (num) => `
+      <div class="box">
+        <strong style="color:#F24F26;">${ar ? `العلاقة رقم ${num} (مدير / زميل / شريك):` : `RELATIONSHIP ${num}:`}</strong>
+        <div style="margin-top:6px;">${ar ? "الاسم:" : "Name:"}<div class="ws-line"></div></div>
+        <div>${ar ? "النمط المتوقع (D/I/S/C):" : "Estimated Style (D/I/S/C):"}<div class="ws-line"></div></div>
+        <div>${ar ? "الاختلاف (الوتيرة / الأولوية / كلاهما):" : "Difference (Pace / Priority / Both):"}<div class="ws-line"></div></div>
+        <div>${ar ? "استراتيجية التكيّف التي سأجربها معه:" : "My Adaptation Strategy:"}<div class="ws-line"></div><div class="ws-line"></div></div>
+      </div>`
+      )
+      .join("")}
+  </div>
+
+  <div class="sec-h" id="sec-4-3">${ar ? "4.3 خطة تدريب التكيّف العملية (4 خطوات أسبوعية)" : "4.3 4-Step Weekly Adaptability Practice"}</div>
+  <div class="box">
+    <ol>
+      <li><strong>${ar ? "حدّد نمط الشخص المقابل بسؤالي القوة:" : "Identify their style with the 2 Power Questions:"}</strong> ${ar ? "هل هو مباشر أم هادئ؟ وهل يركّز على المهام أم على الناس؟" : "Direct vs. Indirect? Guarded/Task vs. Open/People?"}</li>
+      <li><strong>${ar ? "راجع جدول التواصل الخاص بنمطه في الجزء الأول:" : "Review their Communication Table in Part I:"}</strong> ${ar ? "اختر سلوكاً واحداً فقط لتعديله في اجتماعك القادم معه." : "Pick just 1 adjustment to test in your next conversation."}</li>
+      <li><strong>${ar ? "اضبط وتيرتك وأولويتك:" : "Match their Pace & Priority:"}</strong> ${ar ? "أبطئ قليلاً لـ (S/C)، واختصر وسرّع لـ (D/I)." : "Slow down and provide clarity for S/C; speed up and stay concise for D/I."}</li>
+      <li><strong>${ar ? "اطلب تغذية راجعة ودوّن النتيجة:" : "Reflect & repeat what works:"}</strong> ${ar ? "لاحظ كيف يرتفع مستوى الثقة والارتياح عند الطرف الآخر فوراً." : "Notice how quickly rapport and trust climb when people feel understood."}</li>
+    </ol>
+  </div>
+
+  <div class="sec-h" id="sec-4-4">${ar ? "4.4 تمرين بناء فريق القوة المتكامل (Create Your DISC Power Team)" : "4.4 Create Your DISC Power Team"}</div>
+  <p style="color:#475569;">${ar ? "لمشروعك القادم، حدّد من يغطي كل دور من الأنماط الأربعة في فريقك بحيث يسند كل شخص نقاط ضعف الآخر:" : "For your next big project, map who brings each DISC strength to your Power Team so every blind spot is covered:"}</p>
+  <table class="disc-tbl">
+    <thead>
+      <tr>
+        <th class="th-navy" style="width:16%;">${ar ? "المجال" : "Category"}</th>
+        <th class="th-D" style="width:21%;">D · ${ar ? "الحازم" : "Dominant"}</th>
+        <th class="th-I" style="width:21%;">I · ${ar ? "المؤثر" : "Influencing"}</th>
+        <th class="th-S" style="width:21%;">S · ${ar ? "الثابت" : "Steady"}</th>
+        <th class="th-C" style="width:21%;">C · ${ar ? "الدقيق" : "Conscientious"}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>${ar ? "نقاط القوة" : "Strengths"}</strong></td>
+        ${["D", "I", "S", "C"].map((k) => `<td>${(ar ? p3.powerTeamTable?.[k]?.arStrengths : p3.powerTeamTable?.[k]?.enStrengths || []).map((x) => `• ${esc(x)}`).join("<br>")}</td>`).join("")}
+      </tr>
+      <tr>
+        <td><strong>${ar ? "سلوك العمل" : "Workplace Behaviors"}</strong></td>
+        ${["D", "I", "S", "C"].map((k) => `<td>${(ar ? p3.powerTeamTable?.[k]?.arBehaviors : p3.powerTeamTable?.[k]?.enBehaviors || []).map((x) => `• ${esc(x)}`).join("<br>")}</td>`).join("")}
+      </tr>
+      <tr>
+        <td><strong>${ar ? "اسم عضو الفريق ودوره" : "Team Member & Role"}</strong></td>
+        <td style="height:54px;"></td><td style="height:54px;"></td><td style="height:54px;"></td><td style="height:54px;"></td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>`;
+}
+
+/**
+ * Build Executive HTML for 2-Person Team/Manager/Partner Match PDF
+ */
+export function buildMatchPdfHtml(r) {
+  const ar = (r.language || "ar") !== "en";
+  const g = r.guide || {};
+  const dateStr = new Date(r.generatedAt || Date.now()).toLocaleDateString(ar ? "ar-SA" : "en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+
+  return `<!DOCTYPE html>
+<html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}">
+<head>
+  <meta charset="UTF-8" />
+  <title>HotGraphic DISC Match — ${esc(r.personA?.full_name)} & ${esc(r.personB?.full_name)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>${sharedPdfCss(ar, `HotGraphic DISC Match · ${r.personA?.full_name || "A"} & ${r.personB?.full_name || "B"}`)}</style>
+</head>
+<body>
+  <section class="cover-page">
+    ${buildGeometricCoverBackdropSvg()}
+    <div class="cover-layer cover-top">
+      <div class="cover-brand">
+        <span class="disc-dots">
+          <span style="background:#2563EB;"></span><span style="background:#DC2626;"></span>
+          <span style="background:#16A34A;"></span><span style="background:#EAB308;"></span>
+        </span>
+        <span>HotGraphic DISC</span>
+      </div>
+      <div class="cover-domain">disc.hotgraphicksa.com</div>
+    </div>
+    <div class="cover-layer cover-center">
+      <div class="cover-accent-rule"></div>
+      <div class="cover-kicker">${ar ? "دليل التوافق والتكيّف السلوكي بين شخصين" : "TWO-PERSON DISC SYNERGY & ADAPTABILITY GUIDE"}</div>
+      <h1 class="cover-title">DISC Match</h1>
+      <p class="cover-subtitle">${esc(g.headline || "")}</p>
+    </div>
+    <div class="cover-layer cover-bottom">
+      <div class="cover-prepared">${esc(r.relationship_label || "")}</div>
+      <div class="cover-recipient">${esc(r.personA?.full_name)} &amp; ${esc(r.personB?.full_name)}</div>
+      <div class="cover-meta-row">
+        <div><span class="cover-meta-lbl">${ar ? "الطرف الأول" : "Person A"}</span><strong>${esc(r.personA?.full_name)} (${esc(r.personA?.pattern)})</strong></div>
+        <div><span class="cover-meta-lbl">${ar ? "الطرف الثاني" : "Person B"}</span><strong>${esc(r.personB?.full_name)} (${esc(r.personB?.pattern)})</strong></div>
+        <div><span class="cover-meta-lbl">${ar ? "تاريخ الإصدار" : "Date"}</span><strong>${esc(dateStr)}</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-h sec-h-first">${ar ? "1. نظرة شاملة على التكامل ومصفوفة الوتيرة والأولوية" : "1. Synergy Overview & Pace/Priority Matrix"}</div>
+  <div class="box"><p style="margin:0;">${esc(g.synergyOverview || "")}</p></div>
+  <div class="box box-warn"><strong>⚡ ${esc(r.tension?.label || "")}:</strong> ${esc(r.tension?.summary || "")}</div>
+  <div style="text-align:center;margin:10px 0;">${r.visuals?.wheelSvg || ""}</div>
+
+  <div class="sec-h">${ar ? "2. دليل التكيّف المتبادل بين الطرفين" : "2. Mutual Adaptation Playbook"}</div>
+  <div class="grid-2">
+    <div class="box box-do"><strong>● ${ar ? `كيف يتعامل ${r.personA.full_name} مع ${r.personB.full_name}:` : `How ${r.personA.full_name} Adapts to ${r.personB.full_name}:`}</strong><ul>${(g.howATreatsB || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box box-do"><strong>◆ ${ar ? `كيف يتعامل ${r.personB.full_name} مع ${r.personA.full_name}:` : `How ${r.personB.full_name} Adapts to ${r.personA.full_name}:`}</strong><ul>${(g.howBTreatsA || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+
+  <div class="sec-h">${ar ? "3. مواقف الاختلاف الواقعية والحل الذكي" : "3. Realistic Friction Moments & Smart Fixes"}</div>
+  ${(g.frictionPoints || [])
+    .map(
+      (f) => `<div class="action-card"><strong>${esc(f.trigger)}</strong><div style="color:#475569;margin:2px 0;">${esc(f.whyItHappens)}</div><div style="color:#15803d;font-weight:700;">✔ ${esc(f.smartFix)}</div></div>`
+    )
+    .join("")}
+
+  <div class="sec-h">${ar ? "4. مكاسب الفريق القوي والنقاط العمياء المشتركة" : "4. Power Team Gains & Shared Blind Spots"}</div>
+  <div class="grid-2">
+    <div class="box"><strong>🌟 ${ar ? "مكاسب الفريق القوي معاً:" : "Power Team Gains:"}</strong><ul>${(g.powerTeamGains || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box box-warn"><strong>🔍 ${ar ? "نقاط عمياء مشتركة:" : "Shared Blind Spots:"}</strong><ul>${(g.sharedBlindSpots || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+  <div class="box" style="background:#fff7ed;border-color:#fdba74;"><strong>🏆 ${ar ? "الاتفاق الذهبي للعمل معاً:" : "Golden Working Agreement:"}</strong> ${esc(g.goldenAgreement || "")}</div>
+</body>
+</html>`;
+}
+
+/**
+ * Render an executive A4 PDF Buffer via headless Chromium with 2-pass exact TOC page numbering.
+ */
+export async function generateExecutivePdfBuffer(report) {
+  if (!report || typeof report !== "object") {
+    throw new Error("Missing report payload for PDF export.");
+  }
+
+  const isMatch = report.reportType === "disc-match";
+  const ar = (report.person?.language || report.language || "ar") !== "en";
+  const html = isMatch ? buildMatchPdfHtml(report) : buildDiscPdfHtml(report);
+
+  const labelName = isMatch
+    ? `${report.personA?.full_name || "A"} & ${report.personB?.full_name || "B"}`
+    : `${report.person?.full_name || "Profile"} (${report.scoring?.combinedCode || "DISC"})`;
+
+  const headerTemplate = `
+    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#64748b;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5pt solid #e2e8f0;padding-bottom:3px;direction:${ar ? "rtl" : "ltr"};">
+      <span style="font-weight:700;color:#0f172a;">HotGraphic DISC · ${esc(labelName)}</span>
+      <span>${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Executive Behavioral Styles Profile"}</span>
+    </div>`;
+
+  const footerTemplate = `
+    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#64748b;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-top:0.5pt solid #e2e8f0;padding-top:3px;direction:${ar ? "rtl" : "ltr"};">
+      <span>disc.hotgraphicksa.com · HotGraphic</span>
+      <span style="font-weight:700;color:#0f172a;">${ar ? "صفحة" : "Page"} <span class="pageNumber"></span> / <span class="totalPages"></span></span>
+    </div>`;
+
+  const launchOpts = await resolveBrowserLaunchOptions();
+  const browser = await puppeteer.launch(launchOpts);
+
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 });
+    await page.setContent(html, { waitUntil: "networkidle0", timeout: 25000 }).catch(async () => {
+      // If external Google Fonts are slow/offline, still render cleanly with system fonts
+      await page.setContent(html, { waitUntil: "domcontentloaded", timeout: 15000 });
+    });
+    await page.evaluate(() => document.fonts?.ready).catch(() => {});
+
+    const pdfOpts = {
+      format: "A4",
+      printBackground: true,
+      preferCSSPageSize: true,
+      displayHeaderFooter: false
+    };
+
+    // Pass 1: Generate PDF to compute 100% exact real page numbers of every section anchor
+    const pass1Bytes = await page.pdf(pdfOpts);
+    const pass1Buf = Buffer.from(pass1Bytes);
+
+    if (isMatch) {
+      return { buffer: pass1Buf, pages: extractNamedDestPages(pass1Buf).totalPages };
+    }
+
+    const { totalPages, destPages } = extractNamedDestPages(pass1Buf);
+
+    // Inject exact page numbers into TOC right before Pass 2
+    if (Object.keys(destPages).length > 0) {
+      await page.evaluate((map) => {
+        document.querySelectorAll(".toc-pg[data-target]").forEach((el) => {
+          const key = el.getAttribute("data-target");
+          if (map[key]) el.textContent = String(map[key]);
+        });
+      }, destPages);
+
+      const pass2Bytes = await page.pdf(pdfOpts);
+      return { buffer: Buffer.from(pass2Bytes), pages: totalPages, tocPages: destPages };
+    }
+
+    return { buffer: pass1Buf, pages: totalPages, tocPages: destPages };
+  } finally {
+    await browser.close().catch(() => {});
+  }
+}

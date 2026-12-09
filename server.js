@@ -9,6 +9,7 @@ import { getPublicQuestions } from "./disc-questions.js";
 import { generateDiscReport } from "./disc-engine.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
+import { generateExecutivePdfBuffer } from "./disc-pdf.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
@@ -96,7 +97,7 @@ if (SOLANA_PAY_TO) {
 
 const app = express();
 app.set("trust proxy", 1);
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "6mb" }));
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-PAYMENT, PAYMENT-SIGNATURE, Authorization, x-admin-key");
@@ -324,6 +325,28 @@ app.post("/api/disc/chat", async (req, res) => {
     res.json({ ...reply, remainingCredits: 9 });
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// Export Ready-Made Executive A4 PDF (No browser print dialog, real clickable TOC + exact page numbers!)
+app.post("/api/disc/pdf", async (req, res) => {
+  try {
+    const report = req.body?.report || req.body;
+    if (!report || (!report.scoring && report.reportType !== "disc-match")) {
+      return res.status(400).json({ error: "Invalid report data for PDF generation." });
+    }
+    const { buffer, pages } = await generateExecutivePdfBuffer(report);
+    const rawName =
+      report.reportType === "disc-match"
+        ? `HotGraphic-DISC-Match-${report.personA?.pattern || "A"}-${report.personB?.pattern || "B"}.pdf`
+        : `HotGraphic-DISC-${String(report.scoring?.combinedCode || "Profile").replace(/[^a-zA-Z0-9_-]/g, "-")}.pdf`;
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${rawName}"`);
+    res.setHeader("X-PDF-Pages", String(pages || 0));
+    res.send(buffer);
+  } catch (err) {
+    console.error("PDF generation error:", err);
+    res.status(500).json({ error: "PDF generation failed: " + err.message });
   }
 });
 

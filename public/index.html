@@ -145,10 +145,21 @@
       background: #fff; border: 1.5px solid #fed7aa; border-inline-start: 5px solid var(--orange);
       border-radius: 12px; padding: 13px 16px; margin-bottom: 10px;
     }
-    .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0 18px; }
-    .toc-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 0.84rem; }
-    .toc-link { display: block; color: var(--navy); text-decoration: none; padding: 3px 0; font-weight: 600; border-bottom: 1px dotted #e2e8f0; }
-    .toc-link:hover { color: var(--orange); }
+    .toc-list { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 12px 0 20px; }
+    .toc-title-bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-bottom: 2.5px solid var(--navy-dark); padding-bottom: 8px; margin-bottom: 10px; }
+    .toc-part-row {
+      display: flex; align-items: baseline; text-decoration: none; color: var(--navy-dark);
+      font-weight: 800; font-size: 0.96rem; background: #f1f5f9; border-inline-start: 4px solid var(--orange);
+      padding: 7px 12px; margin: 12px 0 4px; border-radius: 7px; transition: 0.15s;
+    }
+    .toc-part-row:hover { background: var(--orange-soft); color: var(--orange); }
+    .toc-row {
+      display: flex; align-items: baseline; text-decoration: none; color: var(--navy);
+      font-size: 0.9rem; font-weight: 600; padding: 5px 12px; transition: 0.15s;
+    }
+    .toc-row:hover { color: var(--orange); }
+    .toc-dots { flex: 1; border-bottom: 1.5px dotted #cbd5e1; margin: 0 10px; transform: translateY(-3px); }
+    .toc-tag { font-size: 0.78rem; font-weight: 800; color: var(--muted); }
     .ws-line { border-bottom: 1px dashed #94a3b8; height: 22px; margin: 5px 0; }
     .pair-chip {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
@@ -159,18 +170,17 @@
     .score-tag { min-width: 74px; padding: 5px 8px; border-radius: 7px; color: #fff; font-weight: 800; font-size: 0.8rem; text-align: center; }
     .score-field input { border: none; padding: 6px 4px; font-weight: 800; text-align: center; }
     .cover-page {
-      background: linear-gradient(155deg, #0f172a 0%, #1e293b 55%, #334155 100%);
-      color: #fff; border-radius: 18px; padding: 44px 34px; margin-bottom: 20px;
-      border-top: 8px solid var(--orange); border-bottom: 8px solid var(--orange);
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 540px;
+      position: relative; overflow: hidden; background: #091124;
+      color: #fff; border-radius: 18px; padding: 38px 34px 32px; margin-bottom: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 560px;
     }
-    .cover-plaque {
-      background: rgba(255,255,255,0.09); border: 1.5px solid rgba(255,255,255,0.22);
-      border-radius: 14px; padding: 20px 24px; margin-top: 26px;
-    }
+    .cover-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .cover-layer { position: relative; z-index: 2; }
+    .cover-accent-rule { width: 64px; height: 5px; background: var(--orange); border-radius: 3px; margin-bottom: 14px; }
+    .cover-bottom-bar { margin-top: 32px; padding-top: 18px; border-top: 1.5px solid rgba(242,79,38,0.65); }
+    .cover-score-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; color: #fff; font-size: 0.78rem; margin-inline-end: 4px; }
     .visual-dash-bottom { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: center; margin-top: 12px; }
     @media (max-width: 720px) { .visual-dash-bottom { grid-template-columns: 1fr; } }
-    table.ws-compact th, table.ws-compact td { padding: 5px 7px; font-size: 0.78rem; line-height: 1.42; }
 
     .chat-box { border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; background: #fafcff; }
     .chat-log { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -208,20 +218,20 @@
       .report-hero h1, .report-hero p, .report-hero div { color: #0f172a !important; }
       .report-hero .hero-kicker { color: #F24F26 !important; }
       .part-banner {
-        background: #f1f5f9 !important; color: #0f172a !important;
-        border: 1.5px solid #1e293b !important; border-inline-start: 6px solid #F24F26 !important;
-        break-before: page; page-break-before: always; break-after: avoid;
-        margin-top: 0;
+        background: #0f172a !important; color: #ffffff !important;
+        border-inline-start: 6px solid #F24F26 !important;
+        break-before: page; page-break-before: always;
+        break-inside: avoid !important; page-break-inside: avoid !important;
+        break-after: avoid; margin-top: 0;
       }
-      .part-banner h2 { color: #0f172a !important; }
-      .part-banner small { color: #F24F26 !important; }
+      .part-banner h2 { color: #ffffff !important; }
+      .part-banner small { color: #ffb199 !important; }
       .page-break { break-before: page; page-break-before: always; }
       .section-title { break-after: avoid; page-break-after: avoid; margin-top: 10px; margin-bottom: 8px; }
-      table.ws-compact th, table.ws-compact td { padding: 3.5px 6px !important; font-size: 8.2pt !important; line-height: 1.32 !important; }
+      table.disc-tbl th, table.disc-tbl td { padding: 5px 7px !important; font-size: 8.8pt !important; line-height: 1.42 !important; }
       .ws-page { break-inside: avoid; page-break-inside: avoid; }
       .comm-pair { break-inside: avoid; page-break-inside: avoid; }
-      .visual-dash-page { break-inside: avoid; page-break-inside: avoid; }
-      .box, .tendency-row, .ws-col, .action-card, .toc-card, .report-hero, tr { break-inside: avoid; page-break-inside: avoid; }
+      .box, .tendency-row, .ws-col, .action-card, .report-hero, tr { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -797,7 +807,7 @@
           ${sectionHeadingHtml}
           <h3 style="margin:6px 0 6px;font-size:0.98rem;">${esc(title)}</h3>
           <div class="tbl-wrap" style="margin:4px 0 8px;">
-            <table class="disc-tbl ws-compact">
+            <table class="disc-tbl">
               <thead>
                 <tr>
                   <th class="th-navy" style="width:13%;">${ar ? 'المستوى' : 'Level'}</th>
@@ -885,87 +895,120 @@
       out.innerHTML = `
         <div class="card">
           <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px;">
-            <button class="btn btn-navy" onclick="window.print()">🖨️ ${ar ? 'حفظ / طباعة التقرير الكامل (PDF)' : 'Print / Save Full Executive PDF'}</button>
+            <button class="btn btn-orange" onclick="downloadExecutivePdf('disc', this)">📥 ${ar ? 'تحميل التقرير PDF جاهز (مع فهرس تفاعلي وأرقام صفحات)' : 'Download Ready Executive PDF (Clickable TOC)'}</button>
             <button class="btn btn-outline" onclick="copyMyDiscScores()">📋 ${ar ? 'نسخ درجاتي كنص' : 'Copy My Scores'}</button>
             <button class="btn btn-outline" onclick="downloadAgentMd('disc')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
             <button class="btn btn-outline" onclick="document.getElementById('disc-report-out').style.display='none';window.scrollTo(0,0);">${ar ? '🔄 اختبار جديد' : '🔄 New Assessment'}</button>
           </div>
 
-          <!-- ==================== EXECUTIVE COVER PAGE (PAGE 1) ==================== -->
+          <!-- ==================== EXECUTIVE GEOMETRIC COVER PAGE (PAGE 1) ==================== -->
           <div class="cover-page">
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <span class="disc-dots" style="width:32px;height:32px;">
-                    <span style="background:#2563EB;"></span><span style="background:#DC2626;"></span>
-                    <span style="background:#16A34A;"></span><span style="background:#EAB308;"></span>
-                  </span>
-                  <strong style="font-size:1.25rem;">HotGraphic DISC</strong>
+            <svg class="cover-bg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="wCovNavy" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#091124"/><stop offset="52%" stop-color="#132242"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+                <linearGradient id="wCovBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.45"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.12"/></linearGradient>
+                <linearGradient id="wCovOrg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F24F26" stop-opacity="0.92"/><stop offset="100%" stop-color="#fb923c" stop-opacity="0.55"/></linearGradient>
+              </defs>
+              <rect width="794" height="1123" fill="url(#wCovNavy)"/>
+              <polygon points="360,0 794,0 794,390 520,240" fill="url(#wCovBlue)"/>
+              <polygon points="520,240 794,390 794,610 420,440" fill="#ffffff" opacity="0.04"/>
+              <path d="M-20,310 C180,210 380,420 820,260 L820,0 L-20,0 Z" fill="#1e3a8a" opacity="0.24"/>
+              <path d="M-20,760 C230,660 510,870 820,700 L820,1123 L-20,1123 Z" fill="#0b1530" opacity="0.72"/>
+              <path d="M-20,805 C260,715 530,900 820,750" fill="none" stroke="url(#wCovOrg)" stroke-width="5"/>
+              <path d="M-20,822 C270,735 540,915 820,772" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.5"/>
+              <g opacity="0.15" transform="translate(115, 225)">
+                <circle cx="0" cy="0" r="165" fill="none" stroke="#94a3b8" stroke-width="1"/>
+                <circle cx="0" cy="0" r="115" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,5"/>
+                <circle cx="0" cy="0" r="68" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+              </g>
+              <rect x="0" y="0" width="198.5" height="9" fill="#2563EB"/><rect x="198.5" y="0" width="198.5" height="9" fill="#DC2626"/>
+              <rect x="397" y="0" width="198.5" height="9" fill="#EAB308"/><rect x="595.5" y="0" width="198.5" height="9" fill="#16A34A"/>
+              <rect x="0" y="1115" width="794" height="8" fill="#F24F26"/>
+            </svg>
+
+            <div class="cover-layer" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid rgba(255,255,255,0.16);padding-bottom:14px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="disc-dots" style="width:30px;height:30px;">
+                  <span style="background:#2563EB;"></span><span style="background:#DC2626;"></span>
+                  <span style="background:#16A34A;"></span><span style="background:#EAB308;"></span>
+                </span>
+                <strong style="font-size:1.25rem;">HotGraphic DISC</strong>
+              </div>
+              <span style="color:#cbd5e1;font-weight:600;font-size:0.88rem;direction:ltr;">disc.hotgraphicksa.com</span>
+            </div>
+
+            <div class="cover-layer" style="margin-top:44px;">
+              <div class="cover-accent-rule"></div>
+              <div style="color:#ffb199;font-weight:800;font-size:1rem;letter-spacing:0.5px;">${ar ? 'التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية' : 'CERTIFIED EXECUTIVE BEHAVIORAL STYLES PROFILE'}</div>
+              <h1 style="margin:8px 0 10px;font-size:2.8rem;line-height:1.1;font-weight:900;">DISC Self</h1>
+              <p style="margin:0;font-size:1.05rem;color:#dbeafe;max-width:640px;">${ar ? 'تحليل معمّق للنمط المتكيّف والفطري · الميول السلوكية الـ12 · خرائط الكلمات الكاملة · دليل التكيّف الذكي · دفتر التطبيق العملي' : 'Adapted & Natural Graphs · 12 Behavioral Tendencies · Full Word Sketches · Adaptability Playbook · Actionable Workbook'}</p>
+            </div>
+
+            <div class="cover-layer cover-bottom-bar">
+              <div style="font-size:0.86rem;color:#ffb199;font-weight:800;">${ar ? 'أُعدّ هذا التقرير التنفيذي خصيصاً لـ' : 'EXCLUSIVELY PREPARED FOR'}</div>
+              <h2 style="margin:4px 0 14px;font-size:2.2rem;color:#fff;font-weight:900;">${esc(r.person.full_name)}</h2>
+              <div class="grid-3" style="font-size:0.94rem;padding:12px 0;border-top:1px solid rgba(255,255,255,0.16);border-bottom:1px solid rgba(255,255,255,0.16);">
+                <div><span style="color:#94a3b8;font-size:0.8rem;">${ar ? 'النمط السلوكي المعتمد' : 'Behavioral Style'}</span><br><strong>${esc(sc.combinedCode)} — ${esc(ar ? sc.archetype.ar : sc.archetype.en)}</strong></div>
+                <div><span style="color:#94a3b8;font-size:0.8rem;">${ar ? 'مجال التركيز' : 'Assessment Focus'}</span><br><strong>${esc(focusLbl)}</strong></div>
+                <div><span style="color:#94a3b8;font-size:0.8rem;">${ar ? 'تاريخ الإصدار' : 'Issue Date'}</span><br><strong>${esc(dateStr)}</strong></div>
+              </div>
+              <div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;direction:ltr;font-size:0.84rem;">
+                <div>
+                  <strong style="color:#ffb199;margin-inline-end:6px;">Adapted:</strong>
+                  <span class="cover-score-pill" style="background:#DC2626;">D ${sc.adapted.D}</span>
+                  <span class="cover-score-pill" style="background:#CA8A04;">I ${sc.adapted.I}</span>
+                  <span class="cover-score-pill" style="background:#16A34A;">S ${sc.adapted.S}</span>
+                  <span class="cover-score-pill" style="background:#2563EB;">C ${sc.adapted.C}</span>
                 </div>
-                <span class="cover-accent" style="color:#ffb199;font-weight:800;font-size:0.9rem;">Executive Behavioral Assessment · disc.hotgraphicksa.com</span>
+                <div>
+                  <strong style="color:#93c5fd;margin-inline-end:6px;">Natural:</strong>
+                  <span class="cover-score-pill" style="background:#DC2626;">D ${sc.natural.D}</span>
+                  <span class="cover-score-pill" style="background:#CA8A04;">I ${sc.natural.I}</span>
+                  <span class="cover-score-pill" style="background:#16A34A;">S ${sc.natural.S}</span>
+                  <span class="cover-score-pill" style="background:#2563EB;">C ${sc.natural.C}</span>
+                </div>
               </div>
-
-              <div style="margin-top:52px;">
-                <div class="cover-accent" style="color:#F24F26;font-weight:800;font-size:1.05rem;letter-spacing:0.6px;">${ar ? 'التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية' : 'CERTIFIED EXECUTIVE BEHAVIORAL STYLES EVALUATION'}</div>
-                <h1 style="margin:10px 0 8px;font-size:2.4rem;line-height:1.2;">DISC Self Profile</h1>
-                <p style="margin:0;font-size:1.1rem;color:#cbd5e1;">${ar ? 'تحليل النمط المتكيّف والفطري · الميول السلوكية الـ12 · دليل التكيّف · دفتر التطبيق العملي' : 'Adapted & Natural Graphs · 12 Behavioral Tendencies · Adaptability Guide · Actionable Workbook'}</p>
-              </div>
-            </div>
-
-            <div class="cover-plaque">
-              <div class="cover-accent" style="font-size:0.86rem;color:#ffb199;font-weight:800;">${ar ? 'أُعدّ هذا التقرير خصيصاً لـ:' : 'EXCLUSIVELY PREPARED FOR:'}</div>
-              <h2 style="margin:6px 0 12px;font-size:2rem;color:#fff;">${esc(r.person.full_name)}</h2>
-              <div class="grid-3" style="font-size:0.94rem;">
-                <div><span style="color:#94a3b8;">${ar ? 'النمط السلوكي:' : 'DISC Style:'}</span><br><strong>${esc(sc.combinedCode)} — ${esc(ar ? sc.archetype.ar : sc.archetype.en)}</strong></div>
-                <div><span style="color:#94a3b8;">${ar ? 'مجال التركيز:' : 'Assessment Focus:'}</span><br><strong>${esc(focusLbl)}</strong></div>
-                <div><span style="color:#94a3b8;">${ar ? 'تاريخ الإصدار:' : 'Report Date:'}</span><br><strong>${esc(dateStr)}</strong></div>
-              </div>
-            </div>
-
-            <div style="margin-top:24px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-              <span>Adapted: D:${sc.adapted.D} · I:${sc.adapted.I} · S:${sc.adapted.S} · C:${sc.adapted.C} (${sc.adaptedCode4})</span>
-              <span>Natural: D:${sc.natural.D} · I:${sc.natural.I} · S:${sc.natural.S} · C:${sc.natural.C} (${sc.naturalCode4})</span>
             </div>
           </div>
 
-          <!-- ==================== TABLE OF CONTENTS & EXECUTIVE SUMMARY (PAGE 2) ==================== -->
+          <!-- ==================== EXECUTIVE SUMMARY & CLICKABLE TABLE OF CONTENTS ==================== -->
           <div id="sec-toc">
-            <div class="report-hero" style="margin-bottom:14px;">
-              <div class="hero-kicker" style="font-size:0.85rem;color:#ffb199;font-weight:800;">${ar ? 'الملخص التنفيذي وفهرس المحتويات' : 'Executive Summary & Table of Contents'}</div>
-              <h1 style="margin:4px 0;font-size:1.55rem;">${esc(r.person.full_name)} — ${esc(sc.combinedCode)} (${esc(ar ? sc.archetype.ar : sc.archetype.en)})</h1>
-              <p style="margin:6px 0 0;color:#e2e8f0;font-size:0.94rem;">${esc(n.executiveSummary || '')}</p>
+            <div class="box" style="border-inline-start:5px solid var(--orange);margin-bottom:14px;">
+              <div style="font-size:0.82rem;color:var(--orange);font-weight:800;">${ar ? 'الملخص التنفيذي السريع' : 'EXECUTIVE SNAPSHOT'}</div>
+              <h2 style="margin:4px 0 6px;font-size:1.35rem;">${esc(r.person.full_name)} — ${esc(sc.combinedCode)} (${esc(ar ? sc.archetype.ar : sc.archetype.en)})</h2>
+              <p style="margin:0;color:#334155;">${esc(n.executiveSummary || '')}</p>
             </div>
 
-            <div class="toc-grid">
-              <div class="toc-card">
-                <a class="toc-link" style="color:var(--orange);font-weight:800;" href="#part-1">${ar ? 'الجزء الأول: فهم أنماط DISC الأربعة' : 'PART I: Understanding All 4 DISC Styles'}</a>
-                <a class="toc-link" href="#sec-1-1">${ar ? '1.1 الصفات والوتيرة والأولوية للأنماط الأربعة' : '1.1 Behavioral Descriptors & Pace'}</a>
-                <a class="toc-link" href="#sec-1-2">${ar ? '1.2 جدول المقارنة الشامل (16 بُعداً + النزاع)' : '1.2 16-Row Deeper Look Matrix'}</a>
-                <a class="toc-link" href="#sec-1-3">${ar ? '1.3 دليل التواصل الفعّال مع كل نمط' : '1.3 Communicating With Each Style'}</a>
+            <div class="toc-list">
+              <div class="toc-title-bar">
+                <h2 style="margin:0;font-size:1.25rem;">📑 ${ar ? 'فهرس المحتويات التفاعلي' : 'Table of Contents'}</h2>
+                <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">${ar ? 'انقر على أي عنوان للانتقال المباشر · أرقام الصفحات الدقيقة تُضاف تلقائياً في ملف PDF' : 'Click any row to jump · Exact page numbers are auto-generated in the PDF'}</span>
               </div>
-              <div class="toc-card">
-                <a class="toc-link" style="color:var(--orange);font-weight:800;" href="#part-2">${ar ? 'الجزء الثاني: فهم نفسك ونمطك بالتفصيل' : 'PART II: Understanding Yourself'}</a>
-                <a class="toc-link" href="#sec-2-1">${ar ? '2.1 الرسوم المزدوجة وعجلة الأنماط (لوحة بصرية)' : '2.1 Dual eGraphs & Behavioral Wheel'}</a>
-                <a class="toc-link" href="#sec-2-2">${ar ? '2.2 الخصائص العامة وملخص شخصيتك' : '2.2 General Characteristics & Overview'}</a>
-                <a class="toc-link" href="#sec-2-3">${ar ? '2.3 خرائط الكلمات السلوكية (المستويات 1–6)' : '2.3 Full 6-Level Word Sketch Grids'}</a>
-                <a class="toc-link" href="#sec-2-4">${ar ? '2.4 التواصل، الدوافع، القيمة للمؤسسة والضغط' : '2.4 Communication, Motivations, Org & Stress'}</a>
-                <a class="toc-link" href="#sec-2-8">${ar ? '2.8 التطوير وخطة الإنتاجية التطبيقية (6 مهام)' : '2.8 Growth & Actionable Productivity Plan'}</a>
-                <a class="toc-link" href="#sec-2-10">${ar ? '2.10 الميول السلوكية الـ12 بالتفصيل' : '2.10 All 12 Behavioral Tendencies'}</a>
-              </div>
-              <div class="toc-card">
-                <a class="toc-link" style="color:var(--orange);font-weight:800;" href="#part-3">${ar ? 'الجزء الثالث: فهم الآخرين والتكيّف' : 'PART III: Understanding Others & Adaptability'}</a>
-                <a class="toc-link" href="#sec-3-1">${ar ? '3.1 القاعدة البلاتينية وسؤالا القوة' : '3.1 Platinum Rule & 2 Power Questions'}</a>
-                <a class="toc-link" href="#sec-3-2">${ar ? '3.2 مصادر التوتر بين الأنماط (الوتيرة والأولوية)' : '3.2 Tension Among the Styles'}</a>
-                <a class="toc-link" href="#sec-3-3">${ar ? '3.3 جداول تعديل المباشرة والانفتاح والوتيرة' : '3.3 Modifying Directness, Openness & Pace'}</a>
-                <a class="toc-link" href="#sec-3-4">${ar ? '3.4 التكيّف الكامل في 4 بيئات عملية' : '3.4 Full 4-Arena Adaptability Playbook'}</a>
-              </div>
-              <div class="toc-card">
-                <a class="toc-link" style="color:var(--orange);font-weight:800;" href="#part-4">${ar ? 'الجزء الرابع: دفتر التطبيق والتمارين العملية' : 'PART IV: Printable Actionable Workbook'}</a>
-                <a class="toc-link" href="#sec-4-1">${ar ? '4.1 ورقة ملخص نمطك الشاملة (8 محاور)' : '4.1 Complete 8-Section Style Summary'}</a>
-                <a class="toc-link" href="#sec-4-2">${ar ? '4.2 تمرين إدارة التوتر في العلاقات (شخصان)' : '4.2 Tension Among Styles Exercise'}</a>
-                <a class="toc-link" href="#sec-4-3">${ar ? '4.3 خطة تطبيق التكيّف الأسبوعية (4 خطوات)' : '4.3 4-Step Adaptability Practice'}</a>
-                <a class="toc-link" href="#sec-4-4">${ar ? '4.4 بناء فريق القوة المتكامل (DISC Power Team)' : '4.4 Create Your DISC Power Team'}</a>
-              </div>
+
+              <a class="toc-part-row" href="#part-1"><span>${ar ? 'الجزء الأول: فهم أنماط DISC الأربعة' : 'PART I: Understanding All Four DISC Styles'}</span><span class="toc-dots"></span><span class="toc-tag">PART I</span></a>
+              <a class="toc-row" href="#sec-1-1"><span>${ar ? '1.1 الصفات السلوكية والوتيرة والأولوية للأنماط الأربعة' : '1.1 Behavioral Descriptors, Directness & Pace'}</span><span class="toc-dots"></span><span class="toc-tag">1.1</span></a>
+              <a class="toc-row" href="#sec-1-2"><span>${ar ? '1.2 جدول المقارنة الشامل (16 بُعداً — تشمل التصرف عند النزاع)' : '1.2 A Deeper Look: 16-Row Style Comparison Matrix'}</span><span class="toc-dots"></span><span class="toc-tag">1.2</span></a>
+              <a class="toc-row" href="#sec-1-3"><span>${ar ? '1.3 دليل التواصل الفعّال مع كل نمط (D, I, S, C)' : '1.3 Communicating Effectively With Each Style'}</span><span class="toc-dots"></span><span class="toc-tag">1.3</span></a>
+
+              <a class="toc-part-row" href="#part-2"><span>${ar ? `الجزء الثاني: فهم نفسك ونمطك بالتفصيل (${sc.combinedCode})` : `PART II: Understanding Yourself (${sc.combinedCode})`}</span><span class="toc-dots"></span><span class="toc-tag">PART II</span></a>
+              <a class="toc-row" href="#sec-2-1"><span>${ar ? '2.1 اللوحة البصرية: الرسوم المزدوجة وعجلة الأنماط وتحليل الطاقة' : '2.1 Visual Dashboard: Dual eGraphs, Wheel & Energy Stretch'}</span><span class="toc-dots"></span><span class="toc-tag">2.1</span></a>
+              <a class="toc-row" href="#sec-2-2"><span>${ar ? '2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك' : '2.2 General Characteristics & Behavioral Overview'}</span><span class="toc-dots"></span><span class="toc-tag">2.2</span></a>
+              <a class="toc-row" href="#sec-2-3"><span>${ar ? '2.3 خرائط الكلمات السلوكية الكاملة (المستويات 1–6 للمتكيّف والفطري)' : '2.3 Full 6-Level Word Sketch Grids (Adapted & Natural)'}</span><span class="toc-dots"></span><span class="toc-tag">2.3</span></a>
+              <a class="toc-row" href="#sec-2-4"><span>${ar ? '2.4 دليل التواصل معك (افعل ولا تفعل) والدوافع والقيمة والضغط' : '2.4 Communication, Motivations, Org Value & Stress'}</span><span class="toc-dots"></span><span class="toc-tag">2.4–2.7</span></a>
+              <a class="toc-row" href="#sec-2-8"><span>${ar ? '2.8 مجالات التطوير وخطة الإنتاجية التطبيقية (6 مهام عملية)' : '2.8 Growth Areas & Actionable Productivity Plan'}</span><span class="toc-dots"></span><span class="toc-tag">2.8–2.9</span></a>
+              <a class="toc-row" href="#sec-2-10"><span>${ar ? '2.10 الميول السلوكية الـ12 — الجدول الملخص والتفاصيل البيانية' : '2.10 All 12 Behavioral Tendencies'}</span><span class="toc-dots"></span><span class="toc-tag">2.10</span></a>
+
+              <a class="toc-part-row" href="#part-3"><span>${ar ? 'الجزء الثالث: فهم الآخرين والتكيّف الذكي' : 'PART III: Understanding Others & Adaptability'}</span><span class="toc-dots"></span><span class="toc-tag">PART III</span></a>
+              <a class="toc-row" href="#sec-3-1"><span>${ar ? '3.1 القاعدة البلاتينية وسؤالا القوة للتعرف على أي نمط' : '3.1 The Platinum Rule & 2 Power Questions'}</span><span class="toc-dots"></span><span class="toc-tag">3.1</span></a>
+              <a class="toc-row" href="#sec-3-2"><span>${ar ? '3.2 مصادر التوتر بين الأنماط (الوتيرة مقابل الأولوية)' : '3.2 Tension Among the Styles (Pace vs. Priority)'}</span><span class="toc-dots"></span><span class="toc-tag">3.2</span></a>
+              <a class="toc-row" href="#sec-3-3"><span>${ar ? '3.3 جداول تعديل المباشرة والانفتاح والوتيرة والأولوية' : '3.3 Modifying Directness, Openness, Pace & Priority'}</span><span class="toc-dots"></span><span class="toc-tag">3.3</span></a>
+              <a class="toc-row" href="#sec-3-4"><span>${ar ? '3.4 الدليل الكامل للتكيّف في 4 بيئات (العمل · المبيعات · الاجتماعي · التعلم)' : '3.4 Full Adaptability Across 4 Arenas'}</span><span class="toc-dots"></span><span class="toc-tag">3.4</span></a>
+
+              <a class="toc-part-row" href="#part-4"><span>${ar ? 'الجزء الرابع: دفتر التطبيق والتمارين العملية' : 'PART IV: Printable Actionable Workbook'}</span><span class="toc-dots"></span><span class="toc-tag">PART IV</span></a>
+              <a class="toc-row" href="#sec-4-1"><span>${ar ? '4.1 ورقة ملخص نمطك الشاملة (8 محاور للمشاركة)' : '4.1 Complete 8-Section Style Summary Worksheet'}</span><span class="toc-dots"></span><span class="toc-tag">4.1</span></a>
+              <a class="toc-row" href="#sec-4-2"><span>${ar ? '4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين' : '4.2 Tension Among Styles Relationship Exercise'}</span><span class="toc-dots"></span><span class="toc-tag">4.2</span></a>
+              <a class="toc-row" href="#sec-4-3"><span>${ar ? '4.3 خطة تدريب التكيّف الأسبوعية (4 خطوات)' : '4.3 4-Step Weekly Adaptability Practice'}</span><span class="toc-dots"></span><span class="toc-tag">4.3</span></a>
+              <a class="toc-row" href="#sec-4-4"><span>${ar ? '4.4 تمرين بناء فريق القوة المتكامل (DISC Power Team)' : '4.4 Create Your DISC Power Team'}</span><span class="toc-dots"></span><span class="toc-tag">4.4</span></a>
             </div>
           </div>
 
@@ -1377,7 +1420,7 @@
       out.innerHTML = `
         <div class="card">
           <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px;">
-            <button class="btn btn-navy" onclick="window.print()">🖨️ ${ar ? 'حفظ / طباعة PDF' : 'Print / Save PDF'}</button>
+            <button class="btn btn-orange" onclick="downloadExecutivePdf('match', this)">📥 ${ar ? 'تحميل التقرير PDF جاهز' : 'Download Ready PDF'}</button>
             <button class="btn btn-outline" onclick="downloadAgentMd('match')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
           </div>
           <div class="report-hero">
@@ -1430,6 +1473,47 @@
       hist.push({ role: 'user', text: q }, { role: 'assistant', text: ans });
       log.innerHTML += `<div class="msg-a">${esc(ans)}</div>`;
       log.scrollTop = log.scrollHeight;
+    };
+
+    window.downloadExecutivePdf = async function(kind, btnEl) {
+      const report = kind === 'match' ? activeMatchReport : activeDiscReport;
+      if (!report) return;
+      const ar = (report.person?.language || report.language || lang) !== 'en';
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = ar ? '⏳ جاري تجهيز ملف PDF الجاهز (ثوانٍ قليلة)...' : '⏳ Building Ready Executive PDF...';
+      }
+      try {
+        const res = await fetch('/api/disc/pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ report })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'PDF export failed');
+        }
+        const blob = await res.blob();
+        const safeName = kind === 'match'
+          ? `HotGraphic-DISC-Match-${report.personA?.full_name || 'A'}-${report.personB?.full_name || 'B'}.pdf`
+          : `HotGraphic-DISC-${report.person?.full_name || 'Profile'}-${(report.scoring?.combinedCode || 'DISC').replace('/', '-')}.pdf`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName.replace(/\s+/g, '-');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (err) {
+        alert((ar ? 'تعذر إنشاء ملف PDF التلقائي: ' : 'Auto PDF export failed: ') + err.message);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origHtml;
+        }
+      }
     };
 
     window.downloadAgentMd = function(kind) {
