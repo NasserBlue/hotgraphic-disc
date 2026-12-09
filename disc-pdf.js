@@ -145,68 +145,61 @@ export function extractNamedDestPages(pdfBuffer) {
 }
 
 /**
- * Full-bleed Geometric Abstract Executive Cover SVG Backdrop (Page 1 — A4 210x297 ratio = 794x1123)
+ * Print-Friendly Light-Theme Geometric Abstract Executive Cover SVG Backdrop (Page 1 — A4 794x1123)
+ * Crisp white lower paper canvas (~65% white for easy printing) with modern layered navy/cobalt/orange geometric wave header & footer.
  */
 function buildGeometricCoverBackdropSvg() {
   return `
   <svg class="cover-bg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-      <linearGradient id="covNavy" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#091124"/>
-        <stop offset="52%" stop-color="#132242"/>
-        <stop offset="100%" stop-color="#0f172a"/>
+      <linearGradient id="covLightBg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#f8fafc"/>
       </linearGradient>
-      <linearGradient id="covWaveBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.12"/>
+      <linearGradient id="covTopWave" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0f172a"/>
+        <stop offset="55%" stop-color="#1e3a8a"/>
+        <stop offset="100%" stop-color="#1d4ed8"/>
       </linearGradient>
-      <linearGradient id="covWaveOrange" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#F24F26" stop-opacity="0.92"/>
-        <stop offset="100%" stop-color="#fb923c" stop-opacity="0.55"/>
+      <linearGradient id="covTopFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.06"/>
       </linearGradient>
-      <linearGradient id="covFacet" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08"/>
-        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.01"/>
+      <linearGradient id="covOrangeArc" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#F24F26"/>
+        <stop offset="100%" stop-color="#fb923c"/>
       </linearGradient>
     </defs>
 
-    <!-- Base Rich Navy Canvas -->
-    <rect width="794" height="1123" fill="url(#covNavy)"/>
+    <!-- Print-Friendly Bright White Main Canvas -->
+    <rect width="794" height="1123" fill="url(#covLightBg)"/>
 
-    <!-- Subtle Geometric Faceted Polygons (Upper Right & Mid Canvas) -->
-    <polygon points="360,0 794,0 794,390 520,240" fill="url(#covWaveBlue)"/>
-    <polygon points="520,240 794,390 794,610 420,440" fill="url(#covFacet)"/>
-    <polygon points="0,0 360,0 190,260 0,180" fill="url(#covFacet)"/>
-
-    <!-- Architectural Sweeping Wave Curves -->
-    <path d="M-20,310 C180,210 380,420 820,260 L820,0 L-20,0 Z" fill="#1e3a8a" opacity="0.24"/>
-    <path d="M-20,760 C230,660 510,870 820,700 L820,1123 L-20,1123 Z" fill="#0b1530" opacity="0.72"/>
-    <path d="M-20,805 C260,715 530,900 820,750" fill="none" stroke="url(#covWaveOrange)" stroke-width="5"/>
-    <path d="M-20,822 C270,735 540,915 820,772" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.5"/>
-
-    <!-- Subtle Concentric DISC Compass Geometry (Top-Left Decorative Emblem) -->
-    <g opacity="0.16" transform="translate(115, 225)">
-      <circle cx="0" cy="0" r="170" fill="none" stroke="#94a3b8" stroke-width="1"/>
-      <circle cx="0" cy="0" r="122" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,5"/>
-      <circle cx="0" cy="0" r="74" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
-      <line x1="-185" y1="0" x2="185" y2="0" stroke="#94a3b8" stroke-width="0.9"/>
-      <line x1="0" y1="-185" x2="0" y2="185" stroke="#94a3b8" stroke-width="0.9"/>
+    <!-- Subtle Light Watermark Geometry on White Paper (Low-Ink Executive Texture) -->
+    <g opacity="0.55">
+      <polygon points="0,420 260,560 0,740" fill="#f1f5f9"/>
+      <polygon points="794,500 540,660 794,850" fill="#eff6ff"/>
+      <circle cx="135" cy="645" r="155" fill="none" stroke="#e2e8f0" stroke-width="1.2"/>
+      <circle cx="135" cy="645" r="105" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,5"/>
+      <circle cx="135" cy="645" r="56" fill="none" stroke="#fed7aa" stroke-width="1.2"/>
     </g>
 
-    <!-- Diagonal 4-Color DISC Precision Accent Stripes (Top Edge) -->
+    <!-- Upper Geometric Abstract Sweeping Header Wave (~38% of page) -->
+    <path d="M0,0 L794,0 L794,395 C580,475 300,330 0,435 Z" fill="url(#covTopWave)"/>
+    <polygon points="340,0 794,0 794,340 485,205" fill="url(#covTopFacet)"/>
+    <polygon points="0,0 290,0 165,245 0,165" fill="#ffffff" opacity="0.06"/>
+    <!-- Sweeping Orange & Sky Accent Ribbons Under Header Wave -->
+    <path d="M0,443 C300,338 580,485 794,403" fill="none" stroke="url(#covOrangeArc)" stroke-width="6"/>
+    <path d="M0,456 C305,352 585,498 794,418" fill="none" stroke="#38bdf8" stroke-width="2.2" opacity="0.7"/>
+
+    <!-- Top Edge 4-Color DISC Precision Accent Stripe -->
     <rect x="0" y="0" width="198.5" height="9" fill="#2563EB"/>
     <rect x="198.5" y="0" width="198.5" height="9" fill="#DC2626"/>
     <rect x="397" y="0" width="198.5" height="9" fill="#EAB308"/>
     <rect x="595.5" y="0" width="198.5" height="9" fill="#16A34A"/>
 
-    <!-- Subtle Geometric Accent Nodes (Positioned cleanly in open dark canvas away from text) -->
-    <circle cx="148" cy="520" r="4.5" fill="#F24F26" opacity="0.75"/>
-    <circle cx="205" cy="575" r="3.2" fill="#38bdf8" opacity="0.65"/>
-    <circle cx="105" cy="595" r="2.8" fill="#eab308" opacity="0.6"/>
-    <line x1="148" y1="520" x2="205" y2="575" stroke="#94a3b8" stroke-width="0.8" opacity="0.3"/>
-    <line x1="148" y1="520" x2="105" y2="595" stroke="#94a3b8" stroke-width="0.8" opacity="0.3"/>
-
-    <!-- Bottom 4-Color Precision Hairline -->
+    <!-- Minimal Bottom Geometric Accent Wave (Low Ink) -->
+    <path d="M0,1065 C220,1020 530,1095 794,1045 L794,1123 L0,1123 Z" fill="#eff6ff"/>
+    <path d="M0,1072 C220,1028 530,1102 794,1052" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
     <rect x="0" y="1115" width="794" height="8" fill="#F24F26"/>
   </svg>`;
 }
@@ -392,17 +385,17 @@ function sharedPdfCss(ar, headerLabel = "") {
     li { margin-bottom: 3px; }
     h3 { font-size: 10.6pt; font-weight: 800; color: #0f172a; margin: 10px 0 5px; break-after: avoid; page-break-after: avoid; }
 
-    /* ===== FULL-BLEED EXECUTIVE COVER PAGE (PAGE 1) ===== */
+    /* ===== PRINT-FRIENDLY LIGHT-THEME EXECUTIVE COVER PAGE (PAGE 1) ===== */
     .cover-page {
       position: relative;
       width: 210mm;
       height: 297mm;
       overflow: hidden;
-      color: #ffffff;
+      color: #0f172a;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 20mm 18mm 18mm 18mm;
+      padding: 16mm 18mm 20mm 18mm;
       break-after: page;
       page-break-after: always;
     }
@@ -421,16 +414,18 @@ function sharedPdfCss(ar, headerLabel = "") {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.16);
-      padding-bottom: 14px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 11px;
     }
     .cover-brand {
       display: flex;
       align-items: center;
       gap: 11px;
       font-weight: 800;
-      font-size: 15pt;
+      font-size: 14.5pt;
       letter-spacing: 0.3px;
+      color: #ffffff;
     }
     .disc-dots {
       display: inline-grid;
@@ -441,60 +436,67 @@ function sharedPdfCss(ar, headerLabel = "") {
     }
     .disc-dots span { border-radius: 4px; }
     .cover-domain {
-      font-size: 9.5pt;
-      color: #cbd5e1;
+      font-size: 9.2pt;
+      color: #dbeafe;
       font-weight: 600;
       direction: ltr;
     }
     .cover-center {
-      margin-top: 28mm;
+      margin-top: 11mm;
+      color: #ffffff;
     }
     .cover-accent-rule {
-      width: 64px;
-      height: 5px;
+      width: 58px;
+      height: 4.5px;
       background: #F24F26;
       border-radius: 3px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .cover-kicker {
-      color: #ffb199;
-      font-size: 11pt;
+      color: #fed7aa;
+      font-size: 10.5pt;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
     }
     .cover-title {
-      font-size: 38pt;
+      font-size: 36pt;
       font-weight: 900;
-      line-height: 1.1;
-      margin: 0 0 12px;
+      line-height: 1.08;
+      margin: 0 0 10px;
       color: #ffffff;
       letter-spacing: -0.5px;
     }
     .cover-subtitle {
-      font-size: 12.5pt;
-      color: #dbeafe;
+      font-size: 11.2pt;
+      color: #e0f2fe;
       max-width: 158mm;
-      line-height: 1.65;
+      line-height: 1.6;
       margin: 0;
     }
     .cover-bottom {
       margin-top: auto;
-      padding-top: 18px;
-      border-top: 1.5px solid rgba(242,79,38,0.65);
+      margin-bottom: 18mm;
+      padding: 20px 24px;
+      background: rgba(255,255,255,0.88);
+      border-inline-start: 6px solid #F24F26;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      border-inline-end: 1px solid #e2e8f0;
+      border-radius: 12px;
     }
     .cover-prepared {
       font-size: 9.2pt;
-      color: #ffb199;
+      color: #F24F26;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
     }
     .cover-recipient {
       font-size: 28pt;
       font-weight: 900;
       margin: 4px 0 14px;
-      color: #ffffff;
+      color: #0f172a;
       line-height: 1.2;
     }
     .cover-meta-row {
@@ -502,23 +504,24 @@ function sharedPdfCss(ar, headerLabel = "") {
       grid-template-columns: 1.4fr 1fr 0.85fr;
       gap: 14px;
       padding: 12px 0;
-      border-top: 1px solid rgba(255,255,255,0.16);
-      border-bottom: 1px solid rgba(255,255,255,0.16);
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
       font-size: 9.8pt;
+      color: #0f172a;
     }
     .cover-meta-lbl {
       display: block;
       font-size: 8.2pt;
-      color: #94a3b8;
+      color: #64748b;
       margin-bottom: 2px;
     }
     .cover-scores-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 12px;
+      margin-top: 13px;
       font-size: 8.8pt;
-      color: #cbd5e1;
+      color: #334155;
       direction: ltr;
     }
     .score-pill {
@@ -541,12 +544,14 @@ function sharedPdfCss(ar, headerLabel = "") {
       border: 1px solid #e2e8f0;
       border-inline-start: 5px solid #F24F26;
       border-radius: 10px;
-      padding: 11px 14px;
-      margin-bottom: 14px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      font-size: 9.2pt;
+      line-height: 1.5;
     }
     .exec-summary-strip h1 {
-      margin: 2px 0 5px;
-      font-size: 13.5pt;
+      margin: 2px 0 4px;
+      font-size: 13pt;
       color: #0f172a;
     }
     .toc-title-bar {
@@ -554,12 +559,12 @@ function sharedPdfCss(ar, headerLabel = "") {
       justify-content: space-between;
       align-items: baseline;
       border-bottom: 2.5px solid #0f172a;
-      padding-bottom: 5px;
-      margin-bottom: 10px;
+      padding-bottom: 4px;
+      margin-bottom: 7px;
     }
     .toc-title-bar h2 {
       margin: 0;
-      font-size: 14pt;
+      font-size: 13.5pt;
       color: #0f172a;
     }
     .toc-part-row {
@@ -568,11 +573,11 @@ function sharedPdfCss(ar, headerLabel = "") {
       text-decoration: none;
       color: #0f172a;
       font-weight: 800;
-      font-size: 10.2pt;
+      font-size: 9.8pt;
       background: #f1f5f9;
       border-inline-start: 4px solid #F24F26;
-      padding: 5px 10px;
-      margin: 9px 0 4px;
+      padding: 4px 10px;
+      margin: 6px 0 2px;
       border-radius: 5px;
     }
     .toc-row {
@@ -580,9 +585,9 @@ function sharedPdfCss(ar, headerLabel = "") {
       align-items: baseline;
       text-decoration: none;
       color: #1e293b;
-      font-size: 9.4pt;
+      font-size: 9.1pt;
       font-weight: 600;
-      padding: 3px 10px 3px 6px;
+      padding: 2.2px 10px 2.2px 6px;
     }
     .toc-dots {
       flex: 1;
@@ -746,6 +751,8 @@ function sharedPdfCss(ar, headerLabel = "") {
       direction: ltr;
     }
     .ws-line { border-bottom: 1px dashed #94a3b8; height: 22px; margin: 4px 0; }
+    .ws-line-tall { border-bottom: 1px solid #94a3b8; height: 26px; margin: 4px 0; }
+    .ws-full-item { margin-bottom: 11px; }
     .page-break { break-before: page; page-break-before: always; }
   `;
 }
@@ -880,14 +887,14 @@ export function buildDiscPdfHtml(r) {
 
       <div class="cover-scores-strip">
         <div>
-          <strong style="color:#ffb199;margin-inline-end:6px;">Adapted:</strong>
+          <strong style="color:#c2410c;margin-inline-end:6px;">Adapted:</strong>
           <span class="score-pill" style="background:#DC2626;">D ${sc.adapted.D}</span>
           <span class="score-pill" style="background:#CA8A04;">I ${sc.adapted.I}</span>
           <span class="score-pill" style="background:#16A34A;">S ${sc.adapted.S}</span>
           <span class="score-pill" style="background:#2563EB;">C ${sc.adapted.C}</span>
         </div>
         <div>
-          <strong style="color:#93c5fd;margin-inline-end:6px;">Natural:</strong>
+          <strong style="color:#1e40af;margin-inline-end:6px;">Natural:</strong>
           <span class="score-pill" style="background:#DC2626;">D ${sc.natural.D}</span>
           <span class="score-pill" style="background:#CA8A04;">I ${sc.natural.I}</span>
           <span class="score-pill" style="background:#16A34A;">S ${sc.natural.S}</span>
@@ -985,6 +992,7 @@ export function buildDiscPdfHtml(r) {
   <div class="sec-h" id="sec-1-3">${ar ? "1.3 دليل التواصل الفعّال مع كل نمط (D, I, S, C)" : "1.3 Communicating Effectively With Each Style (D, I, S, C)"}</div>
   ${renderCommBlock("D", p1.communicatingWithStyles?.D, ar)}
   ${renderCommBlock("I", p1.communicatingWithStyles?.I, ar)}
+  <div class="page-break"></div>
   ${renderCommBlock("S", p1.communicatingWithStyles?.S, ar)}
   ${renderCommBlock("C", p1.communicatingWithStyles?.C, ar)}
 
@@ -1111,6 +1119,13 @@ export function buildDiscPdfHtml(r) {
         .join("")}
     </tbody>
   </table>
+  <div class="sec-h page-break" id="sec-2-10-details">${ar ? "2.10 تابع: شرح الميول السلوكية الـ12 بالتفصيل والرسوم البيانية" : "2.10 Continued: 12 Behavioral Tendencies — Details & Graphs"}</div>
+  <div class="box" style="background:#f8fafc;font-size:8.6pt;padding:7px 12px;margin-bottom:8px;">
+    <strong>${ar ? "دليل قراءة الشدة:" : "Frequency Legend:"}</strong>
+    ${ar
+      ? "<b>HI</b> (واضح جداً في معظم المواقف) · <b>HM</b> (متكرر في كثير من المواقف) · <b>MOD</b> (متوازن حسب الموقف) · <b>LM</b> (أحياناً) · <b>LOW</b> (مرن/موقفي) — المربع الأزرق المتقطع يمثل نطاق 68% من عامة الناس."
+      : "<b>HI</b> (Clearly observed in most situations) · <b>HM</b> (Frequently observed) · <b>MOD</b> (Situational balance) · <b>LM</b> (Sometimes) · <b>LOW</b> (Flexible/situational) — The dashed blue box represents the typical 68% population range."}
+  </div>
   ${(sc.tendencies || [])
     .map(
       (t) => `
@@ -1202,21 +1217,19 @@ export function buildDiscPdfHtml(r) {
   </div>
 
   <div class="sec-h sec-h-first" id="sec-4-1">${ar ? `4.1 ورقة ملخص نمط ${r.person.full_name} الشاملة (8 محاور للمشاركة مع المدير أو الفريق)` : `4.1 Complete Summary Worksheet of ${r.person.full_name}'s Style`}</div>
-  <div class="box">
-    <p style="color:#475569;">${ar ? "التواصل عملية ثنائية الاتجاه — اختر أهم نقطتين من كل قسم في التقرير ودوّنهما هنا لمشاركتهما مع مديرك أو زملائك أو شريك حياتك:" : "Communication is a two-way street — transfer your top 2 points from each section of this report to share with coworkers, leaders, or family:"}</p>
-    <div class="grid-2">
-      <div><strong>1. ${ar ? "أهم نصيحتين للتواصل معي (افعل / تجنب):" : "COMMUNICATION DOS & DON’TS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-      <div><strong>2. ${ar ? "أهم محفّزين ورغبتين لديّ:" : "YOUR MOTIVATIONS: WANTS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-      <div><strong>3. ${ar ? "أهم احتياجين أساسيين لنجاحي:" : "YOUR MOTIVATIONS: NEEDS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-      <div><strong>4. ${ar ? "أبرز نقطتي قوة أقدّمهما للمؤسسة:" : "YOUR STRENGTHS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-      <div><strong>5. ${ar ? "أبرز سمتين في أسلوب عملي اليومي:" : "YOUR WORK STYLE TENDENCIES:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-      <div><strong>6. ${ar ? "أهم عاملين في بيئة العمل المثالية لي:" : "EFFECTIVE ENVIRONMENTAL FACTORS:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-      <div><strong>7. ${ar ? "مجالان سألتزم بتطويرهما هذا الشهر:" : "POTENTIAL AREAS FOR IMPROVEMENT:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-      <div><strong>8. ${ar ? "خطوتان إنتاجيتان سأطبقهما هذا الأسبوع:" : "TOP 2 PRODUCTIVITY ACTIONS THIS WEEK:"}</strong><div class="ws-line"></div><div class="ws-line"></div></div>
-    </div>
+  <div class="box" style="padding:14px 18px;">
+    <p style="color:#475569;margin-bottom:12px;">${ar ? "التواصل عملية ثنائية الاتجاه — اختر أهم نقطتين من كل قسم في التقرير ودوّنهما بخط يدك هنا لمشاركتهما مع مديرك أو زملائك أو شريك حياتك:" : "Communication is a two-way street — write down your top 2 points from each section of this report to share with coworkers, leaders, or family:"}</p>
+    <div class="ws-full-item"><strong>1. ${ar ? "أهم نصيحتين للتواصل معي (افعل / تجنب):" : "COMMUNICATION DOS & DON’TS:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
+    <div class="ws-full-item"><strong>2. ${ar ? "أهم محفّزين ورغبتين لديّ:" : "YOUR MOTIVATIONS: WANTS:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
+    <div class="ws-full-item"><strong>3. ${ar ? "أهم احتياجين أساسيين لنجاحي:" : "YOUR MOTIVATIONS: NEEDS:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
+    <div class="ws-full-item"><strong>4. ${ar ? "أبرز نقطتي قوة أقدّمهما للمؤسسة:" : "YOUR STRENGTHS:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
+    <div class="ws-full-item"><strong>5. ${ar ? "أبرز سمتين في أسلوب عملي اليومي:" : "YOUR WORK STYLE TENDENCIES:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
+    <div class="ws-full-item"><strong>6. ${ar ? "أهم عاملين في بيئة العمل المثالية لي:" : "EFFECTIVE ENVIRONMENTAL FACTORS:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
+    <div class="ws-full-item"><strong>7. ${ar ? "مجالان سألتزم بتطويرهما هذا الشهر:" : "POTENTIAL AREAS FOR IMPROVEMENT:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
+    <div class="ws-full-item" style="margin-bottom:0;"><strong>8. ${ar ? "خطوتان إنتاجيتان سأطبقهما هذا الأسبوع:" : "TOP 2 PRODUCTIVITY ACTIONS THIS WEEK:"}</strong><div class="ws-line-tall"></div><div class="ws-line-tall"></div></div>
   </div>
 
-  <div class="sec-h" id="sec-4-2">${ar ? "4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين مهمين في حياتك أو عملك" : "4.2 Tension Among the Styles Relationship Exercise"}</div>
+  <div class="sec-h page-break" id="sec-4-2">${ar ? "4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين مهمين في حياتك أو عملك" : "4.2 Tension Among the Styles Relationship Exercise"}</div>
   <div class="box" style="background:#fff7ed;border-color:#fed7aa;">
     <strong>${ar ? "ملفي السريع:" : "My Quick Baseline:"}</strong>
     ${ar ? `نمطي: <b>${esc(sc.combinedCode)}</b> · وتيرتي: <b>${esc(sc.primaryNatural.ar.pace)}</b> · أولويتي: <b>${esc(sc.primaryNatural.ar.priority)}</b>` : `My Style: <b>${esc(sc.combinedCode)}</b> · Pace: <b>${esc(sc.primaryNatural.en.pace)}</b> · Priority: <b>${esc(sc.primaryNatural.en.priority)}</b>`}
