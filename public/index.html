@@ -319,27 +319,27 @@
         <div id="box-direct" style="display:none;" class="box">
           <p style="margin-top:0;font-size:0.88rem;color:var(--muted);" id="t-direct-hint">أدخل درجاتك السابقة (من 1 إلى 99) في الخانات الملوّنة، أو الصق الدرجات كنص سريع دفعة واحدة:</p>
           <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-            <input id="quick-paste-scores" style="flex:1;min-width:220px;direction:ltr;" placeholder="Quick Paste: D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89  or  58,12,19,93 / 50,10,66,89" />
-            <button class="btn btn-navy" type="button" onclick="applyQuickPasteScores()">📋 لصق وتعبئة سريعة / Apply</button>
+            <input id="quick-paste-scores" oninput="applyQuickPasteScores(true)" onpaste="setTimeout(()=>applyQuickPasteScores(true),20)" style="flex:1;min-width:220px;direction:ltr;" placeholder="Quick Paste: D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89  or  58,12,19,93 / 50,10,66,89" />
+            <button class="btn btn-navy" type="button" onclick="applyQuickPasteScores(false)">📋 لصق وتعبئة سريعة / Apply</button>
           </div>
           <div id="paste-msg" style="font-size:0.82rem;font-weight:700;margin-bottom:8px;"></div>
           <div class="grid-2">
             <div>
               <strong>Graph I — النمط المتكيّف (Adapted · العمل)</strong>
               <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
-                <div class="score-field"><span class="score-tag" style="background:#DC2626;">D الحازم</span><input type="number" id="adp-D" min="1" max="99" value="23" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#CA8A04;">I المؤثر</span><input type="number" id="adp-I" min="1" max="99" value="48" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#16A34A;">S الثابت</span><input type="number" id="adp-S" min="1" max="99" value="48" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#2563EB;">C الدقيق</span><input type="number" id="adp-C" min="1" max="99" value="87" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#DC2626;">D الحازم</span><input type="number" id="adp-D" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#CA8A04;">I المؤثر</span><input type="number" id="adp-I" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#16A34A;">S الثابت</span><input type="number" id="adp-S" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#2563EB;">C الدقيق</span><input type="number" id="adp-C" min="1" max="99" placeholder="1–99" /></div>
               </div>
             </div>
             <div>
               <strong>Graph II — النمط الفطري (Natural · الطبيعي)</strong>
               <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
-                <div class="score-field"><span class="score-tag" style="background:#DC2626;">D الحازم</span><input type="number" id="nat-D" min="1" max="99" value="27" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#CA8A04;">I المؤثر</span><input type="number" id="nat-I" min="1" max="99" value="41" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#16A34A;">S الثابت</span><input type="number" id="nat-S" min="1" max="99" value="82" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#2563EB;">C الدقيق</span><input type="number" id="nat-C" min="1" max="99" value="59" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#DC2626;">D الحازم</span><input type="number" id="nat-D" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#CA8A04;">I المؤثر</span><input type="number" id="nat-I" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#16A34A;">S الثابت</span><input type="number" id="nat-S" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag" style="background:#2563EB;">C الدقيق</span><input type="number" id="nat-C" min="1" max="99" placeholder="1–99" /></div>
               </div>
             </div>
           </div>
@@ -699,9 +699,19 @@
         }
         payload.answers = questions.map(q => ({ id: q.id, most: answers[q.id].most, least: answers[q.id].least }));
       } else {
+        if (document.getElementById('quick-paste-scores')?.value?.trim()) {
+          applyQuickPasteScores(true);
+        }
+        const aD = +document.getElementById('adp-D').value, aI = +document.getElementById('adp-I').value, aS = +document.getElementById('adp-S').value, aC = +document.getElementById('adp-C').value;
+        const nD = +document.getElementById('nat-D').value, nI = +document.getElementById('nat-I').value, nS = +document.getElementById('nat-S').value, nC = +document.getElementById('nat-C').value;
+        if (!aD || !aI || !aS || !aC || !nD || !nI || !nS || !nC) {
+          st.style.color = '#dc2626';
+          st.textContent = lang === 'ar' ? 'يرجى إدخال جميع الدرجات الثمانية (D, I, S, C للنمطين) أو لصقها في خانة اللصق السريع.' : 'Please enter all 8 scores (D, I, S, C for both graphs) or paste them above.';
+          return;
+        }
         payload.directScores = {
-          adapted: { D: +document.getElementById('adp-D').value, I: +document.getElementById('adp-I').value, S: +document.getElementById('adp-S').value, C: +document.getElementById('adp-C').value },
-          natural: { D: +document.getElementById('nat-D').value, I: +document.getElementById('nat-I').value, S: +document.getElementById('nat-S').value, C: +document.getElementById('nat-C').value }
+          adapted: { D: aD, I: aI, S: aS, C: aC },
+          natural: { D: nD, I: nI, S: nS, C: nC }
         };
       }
 
@@ -732,9 +742,10 @@
       }
     };
 
-    window.applyQuickPasteScores = function() {
+    window.applyQuickPasteScores = function(silent = false) {
       const raw = document.getElementById('quick-paste-scores').value.trim();
       const msg = document.getElementById('paste-msg');
+      if (!raw) { if (msg) msg.textContent = ''; return; }
       const nums = (raw.match(/\d{1,2}/g) || []).map(Number).filter(n => n >= 1 && n <= 99);
       if (nums.length >= 8) {
         document.getElementById('adp-D').value = nums[0];
@@ -746,8 +757,8 @@
         document.getElementById('nat-S').value = nums[6];
         document.getElementById('nat-C').value = nums[7];
         msg.style.color = '#16a34a';
-        msg.textContent = `✔ ${lang === 'ar' ? 'تمت تعبئة الدرجات الـ8 بنجاح!' : 'Filled all 8 Adapted & Natural scores!'}`;
-      } else if (nums.length >= 4) {
+        msg.textContent = `✔ ${lang === 'ar' ? 'تمت تعبئة الدرجات الـ8 تلقائياً!' : 'Auto-filled all 8 Adapted & Natural scores!'}`;
+      } else if (!silent && nums.length >= 4) {
         ['adp','nat'].forEach(p => {
           document.getElementById(p+'-D').value = nums[0];
           document.getElementById(p+'-I').value = nums[1];
@@ -756,7 +767,7 @@
         });
         msg.style.color = '#16a34a';
         msg.textContent = `✔ ${lang === 'ar' ? 'تمت تعبئة الدرجات الـ4 في كلا الرسمين!' : 'Filled 4 scores into both graphs!'}`;
-      } else {
+      } else if (!silent) {
         msg.style.color = '#dc2626';
         msg.textContent = lang === 'ar' ? 'الصق 8 أرقام (مثال: D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89).' : 'Paste 8 numbers (e.g. D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89).';
       }
