@@ -20,6 +20,53 @@ function esc(s) {
 }
 
 /**
+ * Circular 4-Arc DISC Wheel Emblem SVG (Whole-circle brand mark — zero Windows-square look)
+ */
+function buildCircularLogoSvg(size = 30) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}" style="display:block;flex-shrink:0;" aria-hidden="true">
+    <path d="M 6.08 18.54 A 14 14 0 0 1 18.54 6.08" fill="none" stroke="#2563EB" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M 21.46 6.08 A 14 14 0 0 1 33.92 18.54" fill="none" stroke="#DC2626" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M 33.92 21.46 A 14 14 0 0 1 21.46 33.92" fill="none" stroke="#EAB308" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M 18.54 33.92 A 14 14 0 0 1 6.08 21.46" fill="none" stroke="#16A34A" stroke-width="6.2" stroke-linecap="round"/>
+    <circle cx="20" cy="20" r="4.4" fill="#F24F26"/>
+  </svg>`;
+}
+
+/**
+ * Clean Branded Dummy QR Code Slot SVG (ready to swap for real live QR later)
+ */
+function buildPlaceholderQrSvg(accent = "#0f172a", seed = 1) {
+  const cells = [];
+  for (let r = 0; r < 11; r++) {
+    for (let c = 0; c < 11; c++) {
+      const inTL = r < 4 && c < 4;
+      const inTR = r < 4 && c > 6;
+      const inBL = r > 6 && c < 4;
+      const inMid = r >= 4 && r <= 6 && c >= 4 && c <= 6;
+      if (inTL || inTR || inBL || inMid) continue;
+      if (((r * 7 + c * 13 + seed * 5) % 3) === 0 || ((r + c + seed) % 4 === 0)) {
+        cells.push(`<rect x="${14 + c * 8}" y="${14 + r * 8}" width="6.2" height="6.2" rx="1.2" fill="#1e293b"/>`);
+      }
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 116" width="108" height="108" style="display:block;margin:0 auto;" aria-label="QR Code Placeholder">
+    <rect x="2" y="2" width="112" height="112" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <!-- 3 Finder Squares -->
+    <rect x="12" y="12" width="26" height="26" rx="4" fill="none" stroke="${accent}" stroke-width="4"/>
+    <rect x="19" y="19" width="12" height="12" rx="2" fill="${accent}"/>
+    <rect x="78" y="12" width="26" height="26" rx="4" fill="none" stroke="${accent}" stroke-width="4"/>
+    <rect x="85" y="19" width="12" height="12" rx="2" fill="${accent}"/>
+    <rect x="12" y="78" width="26" height="26" rx="4" fill="none" stroke="${accent}" stroke-width="4"/>
+    <rect x="19" y="85" width="12" height="12" rx="2" fill="${accent}"/>
+    <!-- Data Modules -->
+    ${cells.join("")}
+    <!-- Center Emblem Badge -->
+    <circle cx="58" cy="58" r="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <circle cx="58" cy="58" r="5" fill="#F24F26"/>
+  </svg>`;
+}
+
+/**
  * Locate Chromium binary cleanly across Windows, macOS, and Linux (Render Free Tier)
  */
 async function resolveBrowserLaunchOptions() {
@@ -713,17 +760,50 @@ function sharedPdfCss(ar, headerLabel = "") {
       page-break-inside: avoid;
       margin-bottom: 10px;
     }
-    .dual-bar-wrap { break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
-    .dual-bar-wrap svg { max-height: 78mm !important; width: auto !important; max-width: 100% !important; }
+    .dual-bar-wrap { break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px; width: 100%; }
+    .dual-bar-wrap svg { width: 100% !important; max-width: 100% !important; height: auto !important; display: block; }
     .visual-dash-bottom {
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
-      align-items: center;
+      align-items: stretch;
+      width: 100%;
       break-inside: avoid;
       page-break-inside: avoid;
     }
-    .visual-dash-bottom svg { max-height: 82mm !important; width: auto !important; max-width: 100% !important; }
+    .wheel-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .wheel-card svg { width: 100% !important; max-width: 100% !important; max-height: 78mm !important; height: auto !important; border: none !important; }
+    .energy-card {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      margin: 0;
+    }
+    .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+    .qr-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-top: 4px solid #F24F26;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .tendency-row {
       display: grid;
       grid-template-columns: 1.25fr 250px;
@@ -823,7 +903,8 @@ export function buildDiscPdfHtml(r) {
         { id: "sec-4-1", title: ar ? "4.1 ورقة ملخص نمطك الشاملة (8 محاور للمشاركة)" : "4.1 Complete 8-Section Style Summary Worksheet" },
         { id: "sec-4-2", title: ar ? "4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين" : "4.2 Tension Among Styles Relationship Exercise" },
         { id: "sec-4-3", title: ar ? "4.3 خطة تدريب التكيّف الأسبوعية (4 خطوات)" : "4.3 4-Step Weekly Adaptability Practice" },
-        { id: "sec-4-4", title: ar ? "4.4 تمرين بناء فريق القوة المتكامل (DISC Power Team)" : "4.4 Create Your DISC Power Team" }
+        { id: "sec-4-4", title: ar ? "4.4 تمرين بناء فريق القوة المتكامل (DISC Power Team)" : "4.4 Create Your DISC Power Team" },
+        { id: "sec-conclusion", title: ar ? "4.5 الخاتمة والرسالة المهنية ورموز المسح السريع (QR)" : "4.5 Conclusion, Assurance & Quick-Scan QR Codes" }
       ]
     }
   ];
@@ -846,10 +927,7 @@ export function buildDiscPdfHtml(r) {
 
     <div class="cover-layer cover-top">
       <div class="cover-brand">
-        <span class="disc-dots">
-          <span style="background:#2563EB;"></span><span style="background:#DC2626;"></span>
-          <span style="background:#16A34A;"></span><span style="background:#EAB308;"></span>
-        </span>
+        ${buildCircularLogoSvg(32)}
         <span>HotGraphic DISC</span>
       </div>
       <div class="cover-domain">disc.hotgraphicksa.com</div>
@@ -1005,12 +1083,14 @@ export function buildDiscPdfHtml(r) {
   <div class="sec-h sec-h-first" id="sec-2-1">${ar ? "2.1 اللوحة البصرية لدرجاتك: الرسوم المزدوجة وعجلة الأنماط وتحليل الطاقة" : "2.1 Your Visual Dashboard: Dual eGraphs, Pattern Wheel & Energy Stretch"}</div>
   <div class="dual-bar-wrap">${r.visuals.dualBarSvg}</div>
   <div class="visual-dash-bottom">
-    <div>${r.visuals.wheelSvg}</div>
-    <div class="box box-warn" style="margin:0;">
-      <strong style="font-size:10.2pt;color:#0f172a;">⚡ ${ar ? "تحليل فجوة التكيّف والطاقة:" : "Energy Stretch Analysis:"}</strong>
-      <p style="margin:6px 0 8px;">${esc(n.energyStretchNote || "")}</p>
-      <div style="border-top:1px solid #fde68a;padding-top:7px;font-size:9pt;">
-        <div><strong>★ ${ar ? "المتكيّف (العمل):" : "Adapted (Public):"}</strong> ${esc(sc.adaptedPattern)} (${esc(sc.adaptedCode4)})</div>
+    <div class="wheel-card">${r.visuals.wheelSvg}</div>
+    <div class="energy-card">
+      <div>
+        <strong style="font-size:10.4pt;color:#0f172a;">⚡ ${ar ? "تحليل فجوة التكيّف والطاقة:" : "Energy Stretch Analysis:"}</strong>
+        <p style="margin:8px 0 10px;line-height:1.65;">${esc(n.energyStretchNote || "")}</p>
+      </div>
+      <div style="border-top:1px solid #f59e0b;padding-top:9px;font-size:9.2pt;">
+        <div style="margin-bottom:4px;"><strong>★ ${ar ? "المتكيّف (العمل):" : "Adapted (Public):"}</strong> ${esc(sc.adaptedPattern)} (${esc(sc.adaptedCode4)})</div>
         <div><strong>● ${ar ? "الفطري (الطبيعي):" : "Natural (Core):"}</strong> ${esc(sc.naturalPattern)} (${esc(sc.naturalCode4)})</div>
       </div>
     </div>
@@ -1286,6 +1366,65 @@ export function buildDiscPdfHtml(r) {
       </tr>
     </tbody>
   </table>
+
+  <!-- ==================== CONCLUSION, SERIOUSNESS ASSURANCE & QR CODES PAGE ==================== -->
+  <div class="part-banner" id="sec-conclusion">
+    <small>${ar ? "الخاتمة والخطوة التالية — CONCLUSION & NEXT STEPS" : "CONCLUSION & NEXT STEPS"}</small>
+    <h2>${ar ? `شكراً لثقتك بنا يا ${r.person.full_name} — كيف تستثمر هذا التقرير بجدية` : `Thank You, ${r.person.full_name} — Turning Insight Into Lasting Impact`}</h2>
+  </div>
+
+  <div class="box" style="background:#ffffff;border:1.5px solid #cbd5e1;border-inline-start:5px solid #0f172a;padding:14px 18px;margin-bottom:12px;">
+    <h3 style="margin:0 0 6px;color:#0f172a;">🙏 ${ar ? "كلمة شكر وتقدير" : "A Note of Appreciation"}</h3>
+    <p style="margin:0 0 8px;">
+      ${ar
+        ? `نشكرك بصدق يا <strong>${esc(r.person.full_name)}</strong> على استثمار وقتك في إتمام هذا التقييم السلوكي الاحترافي عبر منصة <strong>HotGraphic DISC</strong>. إن سعيك لفهم نمطك القيادي والمهني (${esc(sc.combinedCode)}) بوعي وعمق هو الخطوة الأهم نحو بناء علاقات أكثر انسجاماً، وقرارات أكثر ثباتاً، وإنتاجية مستدامة في العمل والحياة.`
+        : `Thank you, <strong>${esc(r.person.full_name)}</strong>, for investing your time in completing this executive behavioral evaluation through <strong>HotGraphic DISC</strong>. Taking ownership of how you lead, communicate, and adapt (${esc(sc.combinedCode)}) is the single highest-leverage step toward stronger teams and calmer daily execution.`}
+    </p>
+  </div>
+
+  <div class="box" style="background:#fff7ed;border:1.5px solid #fdba74;padding:14px 18px;margin-bottom:14px;">
+    <h3 style="margin:0 0 6px;color:#c2410c;">🛡️ ${ar ? "تأكيد مهني وعلمي: هذا التقرير أداة تطوير حقيقية وليس للتسلية" : "Professional Assurance: A Serious Behavioral Instrument — Not Entertainment"}</h3>
+    <p style="margin:0 0 7px;">
+      ${ar
+        ? "نؤكد لك أن محتوى هذا التقرير ليس ترفيهاً ولا تسليةً عابرة ولا تكهّنات عشوائية؛ بل هو <strong>تقييم سلوكي مهني منضبط</strong> يعتمد على منهجية <strong>DISC</strong> العالمية المعتمدة في كبرى المؤسسات والشركات لتطوير القادة وفرق العمل، ويقيس استجاباتك السلوكية القابلة للملاحظة عبر بُعدَي المباشرة والانفتاح في بيئة العمل والراحة."
+        : "Please treat the insights in this report with professional seriousness. This evaluation is <strong>not entertainment, guesswork, or a casual personality quiz</strong> — it is a structured behavioral assessment grounded in the globally practiced <strong>DISC framework</strong> used by executives, coaches, and organizations to measure observable communication, pace, priority, and stress dynamics."}
+    </p>
+    <p style="margin:0;color:#475569;font-size:9.2pt;">
+      ${ar
+        ? "تذكّر دائماً: لا يوجد نمط «أفضل» أو «أسوأ» بين الأنماط الأربعة — فلكل نمط نقاط قوة استثنائية ومجالات للتطوير. احتفظ بهذا التقرير كمرجع عملي دائم، وارجع لتمارين الجزء الرابع كل ربع سنة لملاحظة تطورك الحقيقي."
+        : "Remember: there is no 'best' or 'worst' DISC style. Every profile carries unique executive strengths and growth edges. Keep this document as an active reference and revisit the Part IV workbook quarterly to track your real progress."}
+    </p>
+  </div>
+
+  <div class="sec-h" style="margin-top:6px;">📱 ${ar ? "الخطوة التالية — امسح الرمز للانتقال السريع (مساحة رموز QR)" : "Next Steps — Quick-Scan Access (QR Code Slots)"}</div>
+  <div class="qr-grid">
+    <div class="qr-card" style="border-top-color:#0f172a;">
+      ${buildPlaceholderQrSvg("#0f172a", 1)}
+      <h3 style="margin:10px 0 4px;text-align:center;">🌐 ${ar ? "زيارة المنصة وتحديث تقريرك" : "Visit Platform & Retake Anytime"}</h3>
+      <p style="font-size:8.6pt;color:#475569;margin:0 0 6px;">
+        ${ar ? "استعرض تقاريرك المحفوظة، تحدّث مع المستشار الذكي، أو أعد التقييم بعد 6 أشهر لقياس تطورك." : "Access saved reports, chat with the live AI Work Coach, or re-evaluate in 6 months to track growth."}
+      </p>
+      <div style="font-size:8.2pt;font-weight:800;color:#F24F26;direction:ltr;">disc.hotgraphicksa.com</div>
+      <div style="font-size:7.4pt;color:#94a3b8;margin-top:3px;">${ar ? "[رمز QR تجريبي — جاهز لربط الرابط المباشر]" : "[QR Placeholder — Ready for Live URL]"}</div>
+    </div>
+    <div class="qr-card" style="border-top-color:#F24F26;">
+      ${buildPlaceholderQrSvg("#F24F26", 2)}
+      <h3 style="margin:10px 0 4px;text-align:center;">🤝 ${ar ? "اختبار التوافق مع فريقك أو شريكك" : "2-Person Team & Partner Compatibility"}</h3>
+      <p style="font-size:8.6pt;color:#475569;margin:0 0 6px;">
+        ${ar ? "قارن نمطك مع مديرك أو زملائك أو شريك حياتك لاكتشاف نقاط التكامل وحلول فجوة الوتيرة والأولوية." : "Compare your style with a manager, coworker, or partner to unlock synergy and resolve friction."}
+      </p>
+      <div style="font-size:8.2pt;font-weight:800;color:#F24F26;direction:ltr;">disc.hotgraphicksa.com/?tab=match</div>
+      <div style="font-size:7.4pt;color:#94a3b8;margin-top:3px;">${ar ? "[رمز QR تجريبي — جاهز لربط صفحة التوافق]" : "[QR Placeholder — Ready for Compatibility URL]"}</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;padding-top:12px;border-top:1.5px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:8.8pt;color:#475569;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      ${buildCircularLogoSvg(24)}
+      <strong style="color:#0f172a;">HotGraphic DISC</strong>
+    </div>
+    <div style="direction:ltr;">HotGraphic.KSA@gmail.com · disc.hotgraphicksa.com</div>
+  </div>
 </body>
 </html>`;
 }
@@ -1317,10 +1456,7 @@ export function buildMatchPdfHtml(r) {
     ${buildGeometricCoverBackdropSvg()}
     <div class="cover-layer cover-top">
       <div class="cover-brand">
-        <span class="disc-dots">
-          <span style="background:#2563EB;"></span><span style="background:#DC2626;"></span>
-          <span style="background:#16A34A;"></span><span style="background:#EAB308;"></span>
-        </span>
+        ${buildCircularLogoSvg(32)}
         <span>HotGraphic DISC</span>
       </div>
       <div class="cover-domain">disc.hotgraphicksa.com</div>
