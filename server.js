@@ -10,7 +10,7 @@ import { generateDiscReport } from "./disc-engine.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
-import { isMailerConfigured, queueReportEmail } from "./mailer.js";
+import { isMailerConfigured, queueReportEmail, verifyMailerConnection } from "./mailer.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
@@ -34,6 +34,7 @@ import {
   saveSeoArticle,
   saveSupportMessage,
   saveUserReport,
+  supabaseAdmin,
   updateSupportMessageStatus
 } from "./db.js";
 import { capturePayPalOrder, createPayPalOrder, getPublicPayPalConfig, isPayPalConfigured } from "./paypal.js";
@@ -411,6 +412,24 @@ app.post("/paid/disc-match-chat", async (req, res) => {
 // Admin Dashboard & APIs (Analytics, VIP, 7-Day Trial, Points, Support, SEO + 1-Click Upgrade)
 app.get("/admin", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
 app.get("/api/admin/stats", requireAdmin, async (_req, res) => res.json({ launchMode: LAUNCH_MODE, ...(await getAnalyticsSummary()) }));
+app.get("/api/admin/diag", requireAdmin, async (_req, res) => {
+  const srk = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
+  let keyRole = srk.startsWith("sb_secret_") ? "sb_secret" : "unknown";
+  if (srk.split(".").length === 3) {
+    try { keyRole = JSON.parse(Buffer.from(srk.split(".")[1], "base64url").toString()).role || "jwt"; } catch {}
+  }
+  let dbCheck = { configured: Boolean(supabaseAdmin), keyRole };
+  if (supabaseAdmin) {
+    const sel = await supabaseAdmin.from("disc_user_credits").select("user_id").limit(1);
+    const ins = await supabaseAdmin.from("disc_usage_logs").insert({ event_type: "diag", mode: "diag" }).select("id").single();
+    if (ins.data?.id) await supabaseAdmin.from("disc_usage_logs").delete().eq("id", ins.data.id);
+    dbCheck.selectError = sel.error?.message || null;
+    dbCheck.insertError = ins.error?.message || null;
+    dbCheck.insertOk = !ins.error;
+  }
+  const mailCheck = await verifyMailerConnection();
+  res.json({ dbCheck, mailCheck, freeSignupCredits: process.env.FREE_SIGNUP_CREDITS, freeMatchCredits: process.env.FREE_MATCH_CREDITS });
+});
 app.get("/api/admin/users", requireAdmin, async (_req, res) => res.json({ users: await listUserCreditsAdmin(150) }));
 app.post("/api/admin/users/update", requireAdmin, async (req, res) => {
   try {

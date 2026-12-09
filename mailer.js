@@ -131,6 +131,27 @@ async function sendViaSmtp({ to, subject, html, filename, pdfBuffer }) {
   });
 }
 
+export async function verifyMailerConnection() {
+  if (!isMailerConfigured()) return { ok: false, reason: "Not configured (missing SMTP_USER/SMTP_PASS or RESEND_API_KEY)" };
+  if (process.env.RESEND_API_KEY?.trim()) return { ok: true, provider: "resend" };
+  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    connectionTimeout: 8000,
+    auth: { user: process.env.SMTP_USER.trim(), pass: process.env.SMTP_PASS.trim() }
+  });
+  try {
+    await transporter.verify();
+    return { ok: true, provider: "smtp", host, port, user: process.env.SMTP_USER.trim() };
+  } catch (err) {
+    return { ok: false, provider: "smtp", host, port, user: process.env.SMTP_USER.trim(), error: err.message };
+  }
+}
+
 /**
  * Fire-and-forget async PDF generation & delivery to user's email.
  * Never throws into the HTTP response path.
