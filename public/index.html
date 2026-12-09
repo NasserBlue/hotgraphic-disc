@@ -166,7 +166,7 @@
       direction: ltr;
     }
     .score-field { display: flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 4px 8px; }
-    .score-tag { min-width: 74px; padding: 5px 8px; border-radius: 7px; color: #fff; font-weight: 800; font-size: 0.8rem; text-align: center; }
+    .score-tag { min-width: 118px; padding: 5px 10px; border-radius: 7px; color: #fff; font-weight: 800; font-size: 0.8rem; text-align: center; white-space: nowrap; }
     .score-field input { border: none; padding: 6px 4px; font-weight: 800; text-align: center; }
     .cover-page {
       position: relative; overflow: hidden; background: #091124;
@@ -334,26 +334,26 @@
           <p style="margin-top:0;font-size:0.88rem;color:var(--muted);" id="t-direct-hint">أدخل درجاتك السابقة (من 1 إلى 99) في الخانات الملوّنة، أو الصق الدرجات كنص سريع دفعة واحدة:</p>
           <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
             <input id="quick-paste-scores" oninput="applyQuickPasteScores(true)" onpaste="setTimeout(()=>applyQuickPasteScores(true),20)" style="flex:1;min-width:220px;direction:ltr;" placeholder="Quick Paste: D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89  or  58,12,19,93 / 50,10,66,89" />
-            <button class="btn btn-navy" type="button" onclick="applyQuickPasteScores(false)">📋 لصق وتعبئة سريعة / Apply</button>
+            <button class="btn btn-navy" id="btn-apply-paste" type="button" onclick="applyQuickPasteScores(false)">📋 لصق وتعبئة سريعة</button>
           </div>
           <div id="paste-msg" style="font-size:0.82rem;font-weight:700;margin-bottom:8px;"></div>
           <div class="grid-2">
             <div>
-              <strong>Graph I — النمط المتكيّف (Adapted · العمل)</strong>
+              <strong id="lbl-graph1">Graph I — النمط المتكيّف (Adapted · العمل)</strong>
               <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
-                <div class="score-field"><span class="score-tag" style="background:#DC2626;">D الحازم</span><input type="number" id="adp-D" min="1" max="99" placeholder="1–99" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#CA8A04;">I المؤثر</span><input type="number" id="adp-I" min="1" max="99" placeholder="1–99" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#16A34A;">S الثابت</span><input type="number" id="adp-S" min="1" max="99" placeholder="1–99" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#2563EB;">C الدقيق</span><input type="number" id="adp-C" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-D" style="background:#DC2626;">D الحازم</span><input type="number" id="adp-D" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-I" style="background:#CA8A04;">I المؤثر</span><input type="number" id="adp-I" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-S" style="background:#16A34A;">S الثابت</span><input type="number" id="adp-S" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-C" style="background:#2563EB;">C الدقيق</span><input type="number" id="adp-C" min="1" max="99" placeholder="1–99" /></div>
               </div>
             </div>
             <div>
-              <strong>Graph II — النمط الفطري (Natural · الطبيعي)</strong>
+              <strong id="lbl-graph2">Graph II — النمط الفطري (Natural · الطبيعي)</strong>
               <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
-                <div class="score-field"><span class="score-tag" style="background:#DC2626;">D الحازم</span><input type="number" id="nat-D" min="1" max="99" placeholder="1–99" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#CA8A04;">I المؤثر</span><input type="number" id="nat-I" min="1" max="99" placeholder="1–99" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#16A34A;">S الثابت</span><input type="number" id="nat-S" min="1" max="99" placeholder="1–99" /></div>
-                <div class="score-field"><span class="score-tag" style="background:#2563EB;">C الدقيق</span><input type="number" id="nat-C" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-D" style="background:#DC2626;">D الحازم</span><input type="number" id="nat-D" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-I" style="background:#CA8A04;">I المؤثر</span><input type="number" id="nat-I" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-S" style="background:#16A34A;">S الثابت</span><input type="number" id="nat-S" min="1" max="99" placeholder="1–99" /></div>
+                <div class="score-field"><span class="score-tag tag-C" style="background:#2563EB;">C الدقيق</span><input type="number" id="nat-C" min="1" max="99" placeholder="1–99" /></div>
               </div>
             </div>
           </div>
@@ -393,7 +393,7 @@
 
         <div class="grid-2">
           <div class="box">
-            <strong style="color:var(--navy);">● الطرف الأول (Person A)</strong>
+            <strong style="color:var(--navy);" id="tm-pa-lbl">● الطرف الأول (Person A)</strong>
             <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
               <input id="ma-name" placeholder="اسم الطرف الأول" />
               <select id="ma-gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select>
@@ -414,7 +414,7 @@
             </div>
           </div>
           <div class="box">
-            <strong style="color:var(--orange);">◆ الطرف الثاني (Person B)</strong>
+            <strong style="color:var(--orange);" id="tm-pb-lbl">◆ الطرف الثاني (Person B)</strong>
             <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
               <input id="mb-name" placeholder="اسم الطرف الثاني" />
               <select id="mb-gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select>
@@ -450,10 +450,10 @@
   <div class="modal-bg" id="topup-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">⚡ شحن رصيد النقاط الشامل (Universal Points)</h3>
+        <h3 style="margin:0;" id="topup-title">⚡ شحن رصيد النقاط الشامل (Universal Points)</h3>
         <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeTopupModal()">✕</button>
       </div>
-      <p style="font-size:0.86rem;color:var(--muted);">استخدم النقاط لتقارير DISC التنفيذية أو تقارير توافق فرق العمل في أي وقت.</p>
+      <p style="font-size:0.86rem;color:var(--muted);" id="topup-desc">استخدم النقاط لتقارير DISC التنفيذية أو تقارير توافق فرق العمل في أي وقت.</p>
       <div class="pack-grid" id="pack-grid"></div>
       <div id="paypal-btn-slot" style="margin-top:16px;"></div>
       <div id="topup-msg" style="margin-top:10px;font-weight:700;font-size:0.88rem;"></div>
@@ -464,7 +464,7 @@
   <div class="modal-bg" id="support-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">💬 الدعم والتواصل (HotGraphic.KSA@gmail.com)</h3>
+        <h3 style="margin:0;" id="sup-title">💬 الدعم والتواصل (HotGraphic.KSA@gmail.com)</h3>
         <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeSupport()">✕</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
@@ -477,7 +477,7 @@
         <input id="sup-email" placeholder="البريد الإلكتروني / Email" />
         <textarea id="sup-msg" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
         <div id="sup-status" style="font-size:0.86rem;font-weight:700;"></div>
-        <button class="btn btn-orange" onclick="sendSupport()">إرسال الرسالة</button>
+        <button class="btn btn-orange" id="sup-send-btn" onclick="sendSupport()">إرسال الرسالة</button>
       </div>
     </div>
   </div>
@@ -519,6 +519,8 @@
         });
       }
       const p = new URLSearchParams(location.search);
+      if (p.get('lang') === 'en') { lang = 'en'; applyUiLanguage(); await loadQuestions(); }
+      else { applyUiLanguage(); }
       if (p.get('tab') === 'match') switchTab('match');
     }
 
@@ -603,18 +605,113 @@
       document.getElementById('tab-match').classList.toggle('active', tab === 'match');
     };
 
+    function setSelectOptions(id, opts) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+      if (cur !== undefined) sel.value = cur;
+    }
+
+    function applyUiLanguage() {
+      const ar = lang === 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = ar ? 'rtl' : 'ltr';
+      document.title = ar
+        ? 'HotGraphic DISC — اختبار تحليل الشخصية المهني والقيادي'
+        : 'HotGraphic DISC — Executive DISC Behavioral Profile & Team Match';
+
+      // Header & Wallet
+      document.getElementById('lang-btn').textContent = ar ? 'English' : 'العربية';
+      document.getElementById('nav-guides').textContent = ar ? 'الأدلة والمقالات' : 'Guides';
+      document.getElementById('nav-support').textContent = ar ? 'الدعم' : 'Support';
+      document.getElementById('btn-topup').textContent = ar ? '⚡ شحن النقاط' : '⚡ Top Up Points';
+      if (currentUser) {
+        document.getElementById('auth-btn').textContent = (ar ? 'خروج (' : 'Sign Out (') + (currentUser.email || '').split('@')[0] + ')';
+      } else {
+        document.getElementById('auth-btn').textContent = ar ? 'تسجيل الدخول بـ Google' : 'Sign in with Google';
+      }
+
+      // Main Tabs
+      document.getElementById('tab-disc').textContent = ar ? '📊 اختبار DISC التنفيذي (24 سؤالاً)' : '📊 24-Question Executive DISC Test';
+      document.getElementById('tab-match').textContent = ar ? '🤝 توافق فريق العمل والقيادة (شخصان)' : '🤝 2-Person Team & Partner Match';
+
+      // Tab 1: Individual Assessment
+      document.getElementById('t-hero-h').textContent = ar ? 'تحليل الشخصية المهني والقيادي (DISC)' : 'Executive DISC Behavioral Assessment';
+      document.getElementById('t-hero-p').textContent = ar
+        ? 'اختبار سلوكي مؤهل من 24 سؤالاً (5 دقائق) يكشف نمطك المتكيّف في العمل ونمطك الفطري تحت الضغط، مع 12 ميلاً سلوكياً، عجلة الأنماط، ومستشار مهني ذكي.'
+        : 'Qualified 24-question behavioral assessment (5 mins) revealing your Adapted style & Natural style under pressure, 12 behavioral tendencies, Pattern Wheel, printable workbook & live AI Work Coach.';
+      document.getElementById('lbl-name').textContent = ar ? 'الاسم الكامل' : 'Full Name';
+      document.getElementById('in-name').placeholder = ar ? 'مثال: ناصر الجبيلي' : 'e.g. Nasser Al-Jubaili';
+      document.getElementById('lbl-gender').textContent = ar ? 'الجنس' : 'Gender';
+      setSelectOptions('in-gender', ar ? [['male', 'ذكر'], ['female', 'أنثى']] : [['male', 'Male'], ['female', 'Female']]);
+      document.getElementById('lbl-focus').textContent = ar ? 'مجال التركيز' : 'Assessment Focus';
+      setSelectOptions('in-focus', ar
+        ? [['work', 'العمل والقيادة'], ['social', 'الحياة الاجتماعية'], ['family', 'الأسرة']]
+        : [['work', 'Work & Leadership'], ['social', 'Social Life'], ['family', 'Family']]);
+
+      document.getElementById('mode-q24').textContent = ar ? '📝 اختبار الـ24 سؤالاً (موصى به)' : '📝 24-Question Test (Recommended)';
+      document.getElementById('mode-direct').textContent = ar ? '⚡ لديّ درجات DISC مسبقة' : '⚡ I Have Existing DISC Scores';
+      document.getElementById('q-rule-txt').textContent = ar ? 'اختر (الأكثر شبهاً ✔) و(الأقل شبهاً ✖) لكل بطاقة' : 'Pick MOST like you (✔) and LEAST like you (✖) for each card';
+      document.getElementById('btn-prev-q').textContent = ar ? 'السابق' : 'Previous';
+      document.getElementById('btn-next-q').textContent = ar ? 'التالي' : 'Next';
+
+      // Direct Score Import Box
+      document.getElementById('t-direct-hint').textContent = ar
+        ? 'أدخل درجاتك السابقة (من 1 إلى 99) في الخانات الملوّنة، أو الصق الدرجات كنص سريع دفعة واحدة:'
+        : 'Enter your existing DISC scores (1–99) in the color-coded fields below, or quick-paste all 8 scores at once:';
+      document.getElementById('btn-apply-paste').textContent = ar ? '📋 لصق وتعبئة سريعة' : '📋 Apply Scores';
+      document.getElementById('lbl-graph1').textContent = ar ? 'Graph I — النمط المتكيّف (Adapted · العمل)' : 'Graph I — Adapted Style (Public / Work)';
+      document.getElementById('lbl-graph2').textContent = ar ? 'Graph II — النمط الفطري (Natural · الطبيعي)' : 'Graph II — Natural Style (Core / Instinctive)';
+      document.querySelectorAll('.tag-D').forEach(el => el.textContent = ar ? 'D الحازم' : 'D Dominant');
+      document.querySelectorAll('.tag-I').forEach(el => el.textContent = ar ? 'I المؤثر' : 'I Influencing');
+      document.querySelectorAll('.tag-S').forEach(el => el.textContent = ar ? 'S الثابت' : 'S Steady');
+      document.querySelectorAll('.tag-C').forEach(el => el.textContent = ar ? 'C الدقيق' : 'C Conscientious');
+      document.getElementById('btn-gen-disc').textContent = ar ? '✨ استخراج تقرير DISC التنفيذي الكامل' : '✨ Generate Full Executive DISC Report';
+
+      // Tab 2: 2-Person Match
+      document.getElementById('tm-h').textContent = ar
+        ? 'توافق أنماط DISC بين شخصين (مدير/موظف · فريق · شركاء · أسرة)'
+        : 'Two-Person DISC Compatibility (Manager/Employee · Team · Partners · Family)';
+      document.getElementById('tm-p').textContent = ar
+        ? 'اكتشف نقاط التكامل، فجوات الوتيرة والأولوية (Pace & Priority)، وكيف يتكيّف كل طرف مع الآخر بذكاء.'
+        : 'Uncover natural synergy, Pace & Priority tension points, and practical adaptation strategies for both people.';
+      document.getElementById('tm-rel-lbl').textContent = ar ? 'سياق العلاقة (مطلوب)' : 'Relationship Context (Required)';
+      setSelectOptions('m-rel', ar
+        ? [['', '-- اختر سياق العلاقة --'], ['manager_employee', 'مدير وموظف'], ['coworkers', 'زملاء عمل وفريق'], ['partners', 'شركاء عمل ومشروع'], ['sales_client', 'مبيعات وعميل'], ['couple_family', 'شريك حياة أو أسرة']]
+        : [['', '-- Select Relationship Context --'], ['manager_employee', 'Manager & Employee'], ['coworkers', 'Coworkers & Team'], ['partners', 'Business Partners'], ['sales_client', 'Sales & Client'], ['couple_family', 'Couple & Family']]);
+      document.getElementById('tm-pa-lbl').textContent = ar ? '● الطرف الأول' : '● Person A';
+      document.getElementById('tm-pb-lbl').textContent = ar ? '◆ الطرف الثاني' : '◆ Person B';
+      document.getElementById('ma-name').placeholder = ar ? 'اسم الطرف الأول' : 'Person A Full Name';
+      document.getElementById('mb-name').placeholder = ar ? 'اسم الطرف الثاني' : 'Person B Full Name';
+      const genderOpts = ar ? [['male', 'ذكر'], ['female', 'أنثى']] : [['male', 'Male'], ['female', 'Female']];
+      setSelectOptions('ma-gender', genderOpts);
+      setSelectOptions('mb-gender', genderOpts);
+      const styleOpts = ar
+        ? [['D','D — الحازم القيادي'],['Di','Di — الرائد المحفّز'],['Dc','Dc — الاستراتيجي الصارم'],['I','I — المُلهم الاجتماعي'],['Id','Id — المبادر المؤثر'],['Is','Is — المقرّب الودود'],['S','S — الركيزة الثابتة'],['Si','Si — الداعم الودود'],['Sc','Sc — المخطط المتزن'],['C','C — المحلل الدقيق'],['Cd','Cd — المهندس الحاسم'],['Cs','Cs — الخبير المنهجي']]
+        : [['D','D — Commander (Dominant)'],['Di','Di — Trailblazer'],['Dc','Dc — Strategist'],['I','I — Energizer (Influencing)'],['Id','Id — Catalyst'],['Is','Is — Harmonizer'],['S','S — Anchor (Steady)'],['Si','Si — Supporter'],['Sc','Sc — Planner'],['C','C — Analyst (Conscientious)'],['Cd','Cd — Architect'],['Cs','Cs — Specialist']];
+      setSelectOptions('ma-style', styleOpts);
+      setSelectOptions('mb-style', styleOpts);
+      document.getElementById('btn-gen-match').textContent = ar ? '🤝 استخراج دليل التوافق والتكيّف المهني' : '🤝 Generate Team & Partner Compatibility Guide';
+
+      // Modals
+      document.getElementById('topup-title').textContent = ar ? '⚡ شحن رصيد النقاط الشامل (Universal Points)' : '⚡ Top Up Universal Points';
+      document.getElementById('topup-desc').textContent = ar
+        ? 'استخدم النقاط لتقارير DISC التنفيذية أو تقارير توافق فرق العمل في أي وقت.'
+        : 'Use Universal Points anytime for Executive DISC Reports or 2-Person Team/Partner Compatibility Guides.';
+      document.getElementById('sup-title').textContent = ar ? '💬 الدعم والتواصل (HotGraphic.KSA@gmail.com)' : '💬 Support & Contact (HotGraphic.KSA@gmail.com)';
+      setSelectOptions('sup-cat', ar
+        ? [['general', 'استفسار عام'], ['payment', 'مشكلة دفع أو نقاط'], ['feedback', 'اقتراح تطوير']]
+        : [['general', 'General Inquiry'], ['payment', 'Payment / Points Issue'], ['feedback', 'Product Feedback']]);
+      document.getElementById('sup-name').placeholder = ar ? 'الاسم' : 'Your Name';
+      document.getElementById('sup-email').placeholder = ar ? 'البريد الإلكتروني' : 'Your Email';
+      document.getElementById('sup-msg').placeholder = ar ? 'اكتب رسالتك هنا...' : 'Write your message here...';
+      document.getElementById('sup-send-btn').textContent = ar ? 'إرسال الرسالة' : 'Send Message';
+    }
+
     window.toggleLang = async function() {
       lang = lang === 'ar' ? 'en' : 'ar';
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('lang-btn').textContent = lang === 'ar' ? 'English' : 'العربية';
-      document.getElementById('nav-guides').textContent = lang === 'ar' ? 'الأدلة والمقالات' : 'Guides';
-      document.getElementById('nav-support').textContent = lang === 'ar' ? 'الدعم' : 'Support';
-      document.getElementById('tab-disc').textContent = lang === 'ar' ? '📊 اختبار DISC التنفيذي (24 سؤالاً)' : '📊 24-Question Executive DISC Test';
-      document.getElementById('tab-match').textContent = lang === 'ar' ? '🤝 توافق فريق العمل والقيادة (شخصان)' : '🤝 2-Person Team & Partner Match';
-      document.getElementById('t-hero-h').textContent = lang === 'ar' ? 'تحليل الشخصية المهني والقيادي (DISC)' : 'Executive DISC Behavioral Assessment';
-      document.getElementById('btn-gen-disc').textContent = lang === 'ar' ? '✨ استخراج تقرير DISC التنفيذي الكامل' : '✨ Generate Full Executive DISC Report';
-      document.getElementById('btn-gen-match').textContent = lang === 'ar' ? '🤝 استخراج دليل التوافق والتكيّف المهني' : '🤝 Generate Team & Partner Compatibility Guide';
+      applyUiLanguage();
       await loadQuestions();
       if (currentUser) refreshWalletAndSaved(); else onSignedOut();
     };
@@ -1628,7 +1725,7 @@
       });
       const d = await res.json();
       st.style.color = res.ok ? '#16a34a' : '#dc2626';
-      st.textContent = res.ok ? '✔ تم استلام رسالتك بنجاح!' : (d.error || 'Error');
+      st.textContent = res.ok ? (lang === 'ar' ? '✔ تم استلام رسالتك بنجاح!' : '✔ Message received! We will reply shortly.') : (d.error || 'Error');
       if (res.ok) { document.getElementById('sup-msg').value = ''; setTimeout(closeSupport, 1200); }
     };
 
