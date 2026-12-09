@@ -78,3 +78,15 @@ CREATE TABLE IF NOT EXISTS disc_support_messages (
   status TEXT DEFAULT 'open',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Ensure backend service_role always has full read/write permissions even with RLS enabled
+GRANT ALL ON TABLE
+  disc_saved_reports,
+  disc_user_credits,
+  disc_payment_orders,
+  disc_usage_logs,
+  disc_seo_articles,
+  disc_seo_agent_state,
+  disc_support_messages
+TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;

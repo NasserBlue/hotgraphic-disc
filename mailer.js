@@ -18,9 +18,10 @@ function esc(s) {
 }
 
 export function isMailerConfigured() {
-  const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+  const hasBrevo = Boolean(process.env.BREVO_API_KEY?.trim());
   const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
-  return hasSmtp || hasResend;
+  const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+  return hasBrevo || hasResend || hasSmtp;
 }
 
 function getFromAddress() {
@@ -86,6 +87,29 @@ function buildEmailContent(report) {
   return { subject, filename, html };
 }
 
+async function sendViaBrevo({ to, subject, html, filename, pdfBuffer }) {
+  const senderEmail = (process.env.EMAIL_FROM?.trim() || process.env.SMTP_USER?.trim() || "HotGraphic.KSA@gmail.com").replace(/^.*<([^>]+)>$/, "$1");
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": process.env.BREVO_API_KEY.trim(),
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({
+      sender: { name: "HotGraphic DISC", email: senderEmail },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+      attachment: [{ name: filename, content: pdfBuffer.toString("base64") }]
+    })
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Brevo HTTP ${res.status}: ${txt.slice(0, 200)}`);
+  }
+}
+
 async function sendViaResend({ to, subject, html, filename, pdfBuffer }) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -132,7 +156,15 @@ async function sendViaSmtp({ to, subject, html, filename, pdfBuffer }) {
 }
 
 export async function verifyMailerConnection() {
-  if (!isMailerConfigured()) return { ok: false, reason: "Not configured (missing SMTP_USER/SMTP_PASS or RESEND_API_KEY)" };
+  if (!isMailerConfigured()) return { ok: false, reason: "Not configured (add BREVO_API_KEY or RESEND_API_KEY)" };
+  if (process.env.BREVO_API_KEY?.trim()) {
+    try {
+      const r = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": process.env.BREVO_API_KEY.trim() } });
+      return r.ok ? { ok: true, provider: "brevo" } : { ok: false, provider: "brevo", error: `HTTP ${r.status}` };
+    } catch (err) {
+      return { ok: false, provider: "brevo", error: err.message };
+    }
+  }
   if (process.env.RESEND_API_KEY?.trim()) return { ok: true, provider: "resend" };
   const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
   const port = Number(process.env.SMTP_PORT || 465);
@@ -164,7 +196,9 @@ export function queueReportEmail({ to, report }) {
     try {
       const { buffer } = await generateExecutivePdfBuffer(report);
       const { subject, filename, html } = buildEmailContent(report);
-      if (process.env.RESEND_API_KEY?.trim()) {
+      if (process.env.BREVO_API_KEY?.trim()) {
+        await sendViaBrevo({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+      } else if (process.env.RESEND_API_KEY?.trim()) {
         await sendViaResend({ to: recipient, subject, html, filename, pdfBuffer: buffer });
       } else {
         await sendViaSmtp({ to: recipient, subject, html, filename, pdfBuffer: buffer });
