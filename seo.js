@@ -406,9 +406,9 @@ export async function generateDiscSeoArticleWithGemini({ topic, language = "ar",
   if (!apiKey) throw new Error("GEMINI_API_KEY is required.");
   const ar = language !== "en";
   const attempts = [
-    { model: "gemini-2.5-flash", disableThinking: true },
-    { model: "gemini-2.5-flash-lite", disableThinking: false },
-    { model: "gemini-2.0-flash", disableThinking: false }
+    { model: "gemini-3.5-flash", disableThinking: true },
+    { model: "gemini-3.5-flash-lite", disableThinking: false },
+    { model: "gemini-3.1-flash-lite", disableThinking: false }
   ];
 
   const linksBlock = (existingArticles || []).slice(0, 10).map((a) => `- /articles/${a.slug} (${a.title})`).join("\n");
