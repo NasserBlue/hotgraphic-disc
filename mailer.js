@@ -88,11 +88,27 @@ function buildEmailContent(report) {
   return { subject, filename, html };
 }
 
+let lastEmailStatus = null;
+export function getLastEmailStatus() {
+  return lastEmailStatus;
+}
+
 async function sendViaZeptoMail({ to, subject, html, filename, pdfBuffer }) {
   const rawToken = process.env.ZEPTOMAIL_TOKEN.trim();
   const authHeader = rawToken.startsWith("Zoho-enczapikey") ? rawToken : `Zoho-enczapikey ${rawToken}`;
-  const senderEmail = (process.env.EMAIL_FROM?.trim() || "DISC_Report@HotGraphicKSA.com").replace(/^.*<([^>]+)>$/, "$1");
+  const senderEmail = (process.env.EMAIL_FROM?.trim() || "disc_report@hotgraphicksa.com")
+    .replace(/^.*<([^>]+)>$/, "$1")
+    .toLowerCase();
   const endpoint = process.env.ZEPTOMAIL_URL?.trim() || "https://api.zeptomail.com/v1.1/email";
+  const body = {
+    from: { address: senderEmail, name: "HotGraphic DISC" },
+    to: [{ email_address: { address: to } }],
+    subject,
+    htmlbody: html
+  };
+  if (pdfBuffer) {
+    body.attachments = [{ content: pdfBuffer.toString("base64"), mime_type: "application/pdf", name: filename }];
+  }
   const res = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -100,18 +116,13 @@ async function sendViaZeptoMail({ to, subject, html, filename, pdfBuffer }) {
       "Content-Type": "application/json",
       Accept: "application/json"
     },
-    body: JSON.stringify({
-      from: { address: senderEmail, name: "HotGraphic DISC" },
-      to: [{ email_address: { address: to } }],
-      subject,
-      htmlbody: html,
-      attachments: [{ content: pdfBuffer.toString("base64"), mime_type: "application/pdf", name: filename }]
-    })
+    body: JSON.stringify(body)
   });
+  const txt = await res.text();
   if (!res.ok) {
-    const txt = await res.text();
-    throw new Error(`ZeptoMail HTTP ${res.status}: ${txt.slice(0, 240)}`);
+    throw new Error(`ZeptoMail HTTP ${res.status}: ${txt.slice(0, 300)}`);
   }
+  return txt;
 }
 
 async function sendViaBrevo({ to, subject, html, filename, pdfBuffer }) {
@@ -219,6 +230,19 @@ export async function verifyMailerConnection() {
   }
 }
 
+export async function sendTestEmail(to) {
+  const recipient = String(to || "").trim();
+  if (!recipient) throw new Error("Missing recipient email.");
+  const subject = "HotGraphic DISC — Email Delivery Verification";
+  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;padding:18px;color:#0f172a;"><h2>HotGraphic DISC Email Connected ✔</h2><p>Automated PDF delivery from <strong>${esc((process.env.EMAIL_FROM || "disc_report@hotgraphicksa.com").toLowerCase())}</strong> is working!</p></div>`;
+  if (process.env.ZEPTOMAIL_TOKEN?.trim()) {
+    const resp = await sendViaZeptoMail({ to: recipient, subject, html, filename: null, pdfBuffer: null });
+    lastEmailStatus = { ok: true, at: new Date().toISOString(), to: recipient, provider: "zeptomail", response: resp.slice(0, 200) };
+    return lastEmailStatus;
+  }
+  throw new Error("ZEPTOMAIL_TOKEN is not set.");
+}
+
 /**
  * Fire-and-forget async PDF generation & delivery to user's email.
  * Never throws into the HTTP response path.
@@ -240,8 +264,10 @@ export function queueReportEmail({ to, report }) {
       } else {
         await sendViaSmtp({ to: recipient, subject, html, filename, pdfBuffer: buffer });
       }
+      lastEmailStatus = { ok: true, at: new Date().toISOString(), to: recipient, filename };
       console.log(`[mailer] Sent executive PDF (${filename}) to ${recipient}`);
     } catch (err) {
+      lastEmailStatus = { ok: false, at: new Date().toISOString(), to: recipient, error: err.message };
       console.error(`[mailer] Failed to email PDF to ${recipient}:`, err.message);
     }
   });

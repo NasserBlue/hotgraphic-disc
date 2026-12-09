@@ -10,7 +10,7 @@ import { generateDiscReport } from "./disc-engine.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
-import { isMailerConfigured, queueReportEmail, verifyMailerConnection } from "./mailer.js";
+import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendTestEmail, verifyMailerConnection } from "./mailer.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
@@ -428,7 +428,15 @@ app.get("/api/admin/diag", requireAdmin, async (_req, res) => {
     dbCheck.insertOk = !ins.error;
   }
   const mailCheck = await verifyMailerConnection();
-  res.json({ dbCheck, mailCheck, freeSignupCredits: process.env.FREE_SIGNUP_CREDITS, freeMatchCredits: process.env.FREE_MATCH_CREDITS });
+  res.json({ dbCheck, mailCheck, lastEmailStatus: getLastEmailStatus(), freeSignupCredits: process.env.FREE_SIGNUP_CREDITS, freeMatchCredits: process.env.FREE_MATCH_CREDITS });
+});
+app.post("/api/admin/test-email", requireAdmin, async (req, res) => {
+  try {
+    const out = await sendTestEmail(req.body?.to || "nasserj.6@gmail.com");
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
 });
 app.get("/api/admin/users", requireAdmin, async (_req, res) => res.json({ users: await listUserCreditsAdmin(150) }));
 app.post("/api/admin/users/update", requireAdmin, async (req, res) => {

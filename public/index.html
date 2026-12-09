@@ -965,7 +965,7 @@
         st.textContent = d.emailQueued && d.emailedTo
           ? (lang === 'ar' ? `📧 تم إرسال نسخة PDF من التقرير تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `📧 A ready PDF copy of your report has been emailed to ${d.emailedTo}`)
           : '';
-        renderDiscReport(d.report);
+        renderDiscReport(d.report, d.emailQueued ? d.emailedTo : '');
         refreshWalletAndSaved();
       } catch (err) {
         st.style.color = '#dc2626';
@@ -1102,7 +1102,7 @@
         </div>`;
     }
 
-    function renderDiscReport(r) {
+    function renderDiscReport(r, emailedTo = '') {
       const ar = (r.person?.language || lang) !== 'en';
       const n = r.narrative || {};
       const sc = r.scoring;
@@ -1123,6 +1123,7 @@
             <button class="btn btn-outline" onclick="downloadAgentMd('disc')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
             <button class="btn btn-outline" onclick="document.getElementById('disc-report-out').style.display='none';window.scrollTo(0,0);">${ar ? '🔄 اختبار جديد' : '🔄 New Assessment'}</button>
           </div>
+          ${emailedTo ? `<div class="no-print" style="background:#f0fdf4;border:1.5px solid #86efac;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:0.9rem;">📧 ${ar ? `يتم الآن إرسال نسخة PDF من هذا التقرير تلقائياً إلى بريدك الإلكتروني: <span dir="ltr">${esc(emailedTo)}</span> (قد تصل خلال دقيقة).` : `A ready Executive PDF copy of this report is being emailed automatically to <span dir="ltr">${esc(emailedTo)}</span> (arrives within ~1 min).`}</div>` : ''}
 
           <!-- ==================== EXECUTIVE GEOMETRIC COVER PAGE (PAGE 1) ==================== -->
           <div class="cover-page">
@@ -1643,7 +1644,7 @@
         st.textContent = d.emailQueued && d.emailedTo
           ? (lang === 'ar' ? `📧 تم إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `📧 A ready PDF copy of your match guide has been emailed to ${d.emailedTo}`)
           : '';
-        renderMatchReport(d.report);
+        renderMatchReport(d.report, d.emailQueued ? d.emailedTo : '');
         refreshWalletAndSaved();
       } catch (err) {
         st.style.color = '#dc2626';
@@ -1653,7 +1654,7 @@
       }
     };
 
-    function renderMatchReport(r) {
+    function renderMatchReport(r, emailedTo = '') {
       const ar = (r.language || lang) !== 'en';
       const g = r.guide || {};
       const out = document.getElementById('match-report-out');
@@ -1664,6 +1665,7 @@
             <button class="btn btn-orange" onclick="downloadExecutivePdf('match', this)">📥 ${ar ? 'تحميل التقرير PDF جاهز' : 'Download Ready PDF'}</button>
             <button class="btn btn-outline" onclick="downloadAgentMd('match')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
           </div>
+          ${emailedTo ? `<div class="no-print" style="background:#f0fdf4;border:1.5px solid #86efac;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:0.9rem;">📧 ${ar ? `يتم الآن إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: <span dir="ltr">${esc(emailedTo)}</span>.` : `A ready Executive PDF copy of this match guide is being emailed automatically to <span dir="ltr">${esc(emailedTo)}</span>.`}</div>` : ''}
           <div class="report-hero">
             <div style="font-size:0.84rem;color:#ffb199;font-weight:700;">HotGraphic DISC Compatibility · ${esc(r.relationship_label)}</div>
             <h1 style="margin:6px 0;font-size:1.55rem;">${esc(g.headline || '')}</h1>
