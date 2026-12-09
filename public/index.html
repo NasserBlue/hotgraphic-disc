@@ -503,7 +503,102 @@
 
     const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+    const DRAFT_KEY = 'hotgraphic_disc_draft_v1';
+    let pendingAutoSubmit = '';
+    let autoSubmitFired = false;
+
+    function saveDraft(extra = {}) {
+      try {
+        const draft = {
+          lang,
+          inputMode,
+          currentQIdx,
+          answers,
+          full_name: document.getElementById('in-name')?.value || '',
+          gender: document.getElementById('in-gender')?.value || 'male',
+          focus: document.getElementById('in-focus')?.value || 'work',
+          quickPaste: document.getElementById('quick-paste-scores')?.value || '',
+          direct: {
+            aD: document.getElementById('adp-D')?.value || '',
+            aI: document.getElementById('adp-I')?.value || '',
+            aS: document.getElementById('adp-S')?.value || '',
+            aC: document.getElementById('adp-C')?.value || '',
+            nD: document.getElementById('nat-D')?.value || '',
+            nI: document.getElementById('nat-I')?.value || '',
+            nS: document.getElementById('nat-S')?.value || '',
+            nC: document.getElementById('nat-C')?.value || ''
+          },
+          match: {
+            rel: document.getElementById('m-rel')?.value || '',
+            maName: document.getElementById('ma-name')?.value || '',
+            maGender: document.getElementById('ma-gender')?.value || 'male',
+            maStyle: document.getElementById('ma-style')?.value || 'Sc',
+            mbName: document.getElementById('mb-name')?.value || '',
+            mbGender: document.getElementById('mb-gender')?.value || 'male',
+            mbStyle: document.getElementById('mb-style')?.value || 'D'
+          },
+          pendingAutoSubmit: extra.pendingAutoSubmit !== undefined ? extra.pendingAutoSubmit : pendingAutoSubmit,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {}
+    }
+
+    function clearDraft() {
+      pendingAutoSubmit = '';
+      try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    }
+
+    function restoreDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (!d || (Date.now() - (d.savedAt || 0)) > 24 * 3600 * 1000) return;
+        if (d.lang === 'en' || d.lang === 'ar') lang = d.lang;
+        if (d.answers && typeof d.answers === 'object') answers = d.answers;
+        if (Number.isInteger(d.currentQIdx)) currentQIdx = d.currentQIdx;
+        if (d.full_name) document.getElementById('in-name').value = d.full_name;
+        if (d.gender) document.getElementById('in-gender').value = d.gender;
+        if (d.focus) document.getElementById('in-focus').value = d.focus;
+        if (d.quickPaste) document.getElementById('quick-paste-scores').value = d.quickPaste;
+        if (d.direct) {
+          if (d.direct.aD) document.getElementById('adp-D').value = d.direct.aD;
+          if (d.direct.aI) document.getElementById('adp-I').value = d.direct.aI;
+          if (d.direct.aS) document.getElementById('adp-S').value = d.direct.aS;
+          if (d.direct.aC) document.getElementById('adp-C').value = d.direct.aC;
+          if (d.direct.nD) document.getElementById('nat-D').value = d.direct.nD;
+          if (d.direct.nI) document.getElementById('nat-I').value = d.direct.nI;
+          if (d.direct.nS) document.getElementById('nat-S').value = d.direct.nS;
+          if (d.direct.nC) document.getElementById('nat-C').value = d.direct.nC;
+        }
+        if (d.match) {
+          if (d.match.rel) document.getElementById('m-rel').value = d.match.rel;
+          if (d.match.maName) document.getElementById('ma-name').value = d.match.maName;
+          if (d.match.maGender) document.getElementById('ma-gender').value = d.match.maGender;
+          if (d.match.maStyle) document.getElementById('ma-style').value = d.match.maStyle;
+          if (d.match.mbName) document.getElementById('mb-name').value = d.match.mbName;
+          if (d.match.mbGender) document.getElementById('mb-gender').value = d.match.mbGender;
+          if (d.match.mbStyle) document.getElementById('mb-style').value = d.match.mbStyle;
+        }
+        if (d.inputMode === 'direct' || d.inputMode === 'q24') setInputMode(d.inputMode);
+        if (d.pendingAutoSubmit) pendingAutoSubmit = d.pendingAutoSubmit;
+      } catch {}
+    }
+
     async function init() {
+      restoreDraft();
+      const p = new URLSearchParams(location.search);
+      if (p.get('lang') === 'en') lang = 'en';
+      else if (p.get('lang') === 'ar') lang = 'ar';
+      applyUiLanguage();
+
+      // Auto-save form edits so answers/inputs are NEVER lost on refresh or sign-in
+      ['in-name','in-gender','in-focus','quick-paste-scores','adp-D','adp-I','adp-S','adp-C','nat-D','nat-I','nat-S','nat-C','m-rel','ma-name','ma-gender','ma-style','mb-name','mb-gender','mb-style'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', () => saveDraft()); el.addEventListener('change', () => saveDraft()); }
+      });
+
       const res = await fetch('/api/config');
       cfg = await res.json();
       await loadQuestions();
@@ -512,16 +607,13 @@
       if (cfg.supabase?.enabled && window.supabase) {
         sb = window.supabase.createClient(cfg.supabase.url, cfg.supabase.anonKey);
         const { data } = await sb.auth.getSession();
-        if (data?.session) onSignedIn(data.session);
+        if (data?.session) await onSignedIn(data.session);
         sb.auth.onAuthStateChange((_ev, s) => {
           if (s) onSignedIn(s);
           else onSignedOut();
         });
       }
-      const p = new URLSearchParams(location.search);
-      if (p.get('lang') === 'en') { lang = 'en'; applyUiLanguage(); await loadQuestions(); }
-      else { applyUiLanguage(); }
-      if (p.get('tab') === 'match') switchTab('match');
+      if (p.get('tab') === 'match' || pendingAutoSubmit === 'match') switchTab('match');
     }
 
     async function onSignedIn(session) {
@@ -530,6 +622,21 @@
       document.getElementById('auth-btn').textContent = (lang === 'ar' ? 'خروج (' : 'Sign Out (') + (currentUser.email || '').split('@')[0] + ')';
       document.getElementById('btn-topup').style.display = cfg.paypal?.enabled ? 'inline-block' : 'none';
       await refreshWalletAndSaved();
+
+      // Resume seamlessly if the user clicked Generate right before Google sign-in!
+      if (pendingAutoSubmit && !autoSubmitFired && questions.length) {
+        const action = pendingAutoSubmit;
+        autoSubmitFired = true;
+        pendingAutoSubmit = '';
+        saveDraft({ pendingAutoSubmit: '' });
+        if (action === 'disc') {
+          switchTab('disc');
+          setTimeout(() => submitDisc(), 150);
+        } else if (action === 'match') {
+          switchTab('match');
+          setTimeout(() => submitMatch(), 150);
+        }
+      }
     }
 
     function onSignedOut() {
@@ -544,6 +651,7 @@
     window.handleAuthClick = async function() {
       if (!sb) { alert('Google Auth not configured in .env yet.'); return; }
       if (currentUser) { await sb.auth.signOut(); return; }
+      saveDraft();
       await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
     };
 
@@ -785,10 +893,11 @@
         answers[qid].least = code;
         if (answers[qid].most === code) answers[qid].most = '';
       }
+      saveDraft();
       renderQuestionStage();
       // Auto-advance smoothly when both Most & Least are picked
       if (answers[qid].most && answers[qid].least && currentQIdx < questions.length - 1) {
-        setTimeout(() => { currentQIdx += 1; renderQuestionStage(); }, 220);
+        setTimeout(() => { currentQIdx += 1; saveDraft(); renderQuestionStage(); }, 220);
       }
     };
 
@@ -835,10 +944,20 @@
         const res = await fetch('/api/disc/generate', { method: 'POST', headers, body: JSON.stringify(payload) });
         const d = await res.json();
         if (!res.ok) {
-          if (res.status === 401) { handleAuthClick(); }
-          if (res.status === 402) { openTopupModal(); }
+          if (res.status === 401) {
+            pendingAutoSubmit = 'disc';
+            saveDraft({ pendingAutoSubmit: 'disc' });
+            st.style.color = '#1e293b';
+            st.textContent = lang === 'ar'
+              ? '🔐 تم حفظ جميع إجاباتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقريرك فور عودتك...'
+              : '🔐 All your answers are safely saved! Redirecting to Google Sign-In — your report will generate automatically when you return...';
+            setTimeout(() => handleAuthClick(), 500);
+            return;
+          }
+          if (res.status === 402) { saveDraft(); openTopupModal(); }
           throw new Error(d.error || 'Failed');
         }
+        clearDraft();
         activeDiscReport = d.report;
         activeDiscChatToken = d.chatToken || '';
         discHistory = [];
@@ -1500,10 +1619,20 @@
         });
         const d = await res.json();
         if (!res.ok) {
-          if (res.status === 401) handleAuthClick();
-          if (res.status === 402) openTopupModal();
+          if (res.status === 401) {
+            pendingAutoSubmit = 'match';
+            saveDraft({ pendingAutoSubmit: 'match' });
+            st.style.color = '#1e293b';
+            st.textContent = lang === 'ar'
+              ? '🔐 تم حفظ بياناتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقرير التوافق فور عودتك...'
+              : '🔐 Your inputs are safely saved! Redirecting to Google Sign-In — your match report will generate automatically on return...';
+            setTimeout(() => handleAuthClick(), 500);
+            return;
+          }
+          if (res.status === 402) { saveDraft(); openTopupModal(); }
           throw new Error(d.error || 'Failed');
         }
+        clearDraft();
         activeMatchReport = d.report;
         activeMatchChatToken = d.chatToken || '';
         matchHistory = [];
