@@ -367,8 +367,9 @@ export function renderLlmsTxt(articles = [], baseUrl = "https://disc.hotgraphick
 - **Instant Actionable Deliverables:** Clickable-TOC Executive PDF auto-emailed from \`disc_report@hotgraphicksa.com\`, plus downloadable \`.md\` behavioral context file for ChatGPT, Claude, and Gemini.
 - **Zero-Friction Machine Discovery:** Full OpenAPI 3.1 spec + Solana x402 payment protocol verified on x402scan.
 
-## Core App & Style Guides
-- [Executive 24-Question DISC Assessment](${baseUrl}/)
+## Core App, Landing Page & Style Guides
+- [Executive DISC Landing Page (Overview & Pricing)](${baseUrl}/start)
+- [Executive 24-Question DISC Assessment Tool](${baseUrl}/)
 - [FREE 2-Person Team & Manager DISC Match](${baseUrl}/?tab=match)
 - [Style D — Dominance (الحازم القيادي)](${baseUrl}/style/d) | [English](${baseUrl}/style/d?lang=en)
 - [Style I — Influence (المؤثر الاجتماعي)](${baseUrl}/style/i) | [English](${baseUrl}/style/i?lang=en)
@@ -391,6 +392,7 @@ ${articleLines ? `## Published SEO & GEO Guides (${articles.length})\n${articleL
 export function renderSitemapXml(articles = [], baseUrl = "https://disc.hotgraphicksa.com") {
   const urls = [
     { loc: `${baseUrl}/`, priority: "1.0" },
+    { loc: `${baseUrl}/start`, priority: "0.95" },
     { loc: `${baseUrl}/articles`, priority: "0.9" },
     ...["d", "i", "s", "c"].flatMap((k) => [
       { loc: `${baseUrl}/style/${k}`, priority: "0.85" },

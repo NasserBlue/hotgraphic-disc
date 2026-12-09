@@ -412,6 +412,7 @@ app.post("/paid/disc-match-chat", async (req, res) => {
 });
 
 // Admin Dashboard & APIs (Analytics, VIP, 7-Day Trial, Points, Support, SEO + 1-Click Upgrade)
+app.get(["/start", "/landing"], (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "landing.html")));
 app.get("/admin", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
 app.get("/api/admin/stats", requireAdmin, async (_req, res) => res.json({ launchMode: LAUNCH_MODE, ...(await getAnalyticsSummary()) }));
 app.get("/api/admin/diag", requireAdmin, async (_req, res) => {
