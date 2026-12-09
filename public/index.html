@@ -58,6 +58,17 @@
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .wrap { max-width: 1040px; margin: 22px auto; padding: 0 14px 60px; }
+    .tool-hero {
+      background: radial-gradient(circle at 12% 20%, rgba(242,79,38,0.18), transparent 46%), linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 16px;
+      border-bottom: 4px solid var(--orange); box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .tool-hero h1 { margin: 0 0 6px; font-size: clamp(1.22rem, 2.4vw, 1.56rem); font-weight: 900; color: #fff; line-height: 1.35; }
+    .tool-hero p { margin: 0; color: #cbd5e1; font-size: 0.92rem; max-width: 720px; line-height: 1.65; }
+    .tool-hero-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 0.78rem; color: #e2e8f0; }
+    .tool-hero-chip { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+    @media (max-width: 640px) { .tool-hero { padding: 16px 16px; } }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; box-shadow: 0 4px 18px rgba(15,23,42,0.05); margin-bottom: 18px; }
     @media (max-width: 640px) { .card { padding: 16px 14px; } }
 
@@ -279,6 +290,23 @@
   <main class="wrap">
     <!-- Auto-Detected Magic Gift Link Banner (?code=HG-XXXX-XXXX) -->
     <div id="gift-banner" class="no-print" style="display:none;background:#fff7ed;border:2px solid #F24F26;border-radius:12px;padding:12px 16px;margin-bottom:14px;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"></div>
+
+    <!-- Compact Executive Tool Intro Header -->
+    <section class="tool-hero no-print" id="tool-hero">
+      <div style="flex:1;min-width:260px;">
+        <h1 id="tool-hero-title">اختبار تحليل الشخصية المهني والقيادي (HotGraphic DISC)</h1>
+        <p id="tool-hero-sub">
+          تقييم سلوكي تنفيذي من 24 سؤالاً (5 دقائق) يقيس نمطك المتكيّف في العمل ونمطك الفطري تحت الضغط، مع 12 ميلاً سلوكياً، خطة إنتاجية عملية، ملف PDF تنفيذي جاهز، وأداة توافق شخصين مجانية.
+        </p>
+        <div class="tool-hero-meta" id="tool-hero-chips">
+          <span class="tool-hero-chip">📊 مخططان: متكيّف + فطري</span>
+          <span class="tool-hero-chip">📑 PDF تنفيذي + بريد تلقائي</span>
+          <span class="tool-hero-chip">💎 150 ر.س للتقرير</span>
+          <span class="tool-hero-chip" style="border-color:rgba(134,239,172,0.5);color:#bbf7d0;">🤝 توافق شخصين مجاني</span>
+        </div>
+      </div>
+      <a class="btn btn-ghost" href="/start" id="tool-hero-more" style="text-decoration:none;white-space:nowrap;">تفاصيل ومميزات التقرير ↗</a>
+    </section>
 
     <!-- Wallet & Top-Up Bar -->
     <div class="wallet-bar no-print" id="wallet-bar">
@@ -865,6 +893,21 @@
       document.getElementById('lang-btn').textContent = ar ? 'English' : 'العربية';
       const navAbout = document.getElementById('nav-about');
       if (navAbout) navAbout.textContent = ar ? 'عن التقرير' : 'Overview';
+      const thTitle = document.getElementById('tool-hero-title');
+      if (thTitle) thTitle.textContent = ar ? 'اختبار تحليل الشخصية المهني والقيادي (HotGraphic DISC)' : 'HotGraphic Executive DISC Behavioral Assessment';
+      const thSub = document.getElementById('tool-hero-sub');
+      if (thSub) thSub.textContent = ar
+        ? 'تقييم سلوكي تنفيذي من 24 سؤالاً (5 دقائق) يقيس نمطك المتكيّف في العمل ونمطك الفطري تحت الضغط، مع 12 ميلاً سلوكياً، خطة إنتاجية عملية، ملف PDF تنفيذي جاهز، وأداة توافق شخصين مجانية.'
+        : 'A 24-question executive behavioral diagnostic (5 mins) measuring your Adapted work style & Natural core style under pressure, with 12 tendencies, productivity plan, ready-made PDF, and free 2-person match.';
+      const thChips = document.getElementById('tool-hero-chips');
+      if (thChips) thChips.innerHTML = ar
+        ? '<span class="tool-hero-chip">📊 مخططان: متكيّف + فطري</span><span class="tool-hero-chip">📑 PDF تنفيذي + بريد تلقائي</span><span class="tool-hero-chip">💎 150 ر.س للتقرير</span><span class="tool-hero-chip" style="border-color:rgba(134,239,172,0.5);color:#bbf7d0;">🤝 توافق شخصين مجاني</span>'
+        : '<span class="tool-hero-chip">📊 Dual Adapted + Natural Graphs</span><span class="tool-hero-chip">📑 Ready PDF + Auto Email</span><span class="tool-hero-chip">💎 150 SAR ($40) / Report</span><span class="tool-hero-chip" style="border-color:rgba(134,239,172,0.5);color:#bbf7d0;">🤝 2-Person Match FREE</span>';
+      const thMore = document.getElementById('tool-hero-more');
+      if (thMore) {
+        thMore.textContent = ar ? 'تفاصيل ومميزات التقرير ↗' : 'Full Report Details ↗';
+        thMore.href = ar ? '/start' : '/start?lang=en';
+      }
       document.getElementById('nav-guides').textContent = ar ? 'الأدلة والمقالات' : 'Guides';
       document.getElementById('nav-support').textContent = ar ? 'الدعم' : 'Support';
       document.getElementById('btn-redeem').textContent = ar ? '🎟️ كود هدية' : '🎟️ Gift Code';
