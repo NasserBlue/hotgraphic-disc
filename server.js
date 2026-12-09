@@ -238,7 +238,7 @@ app.post("/api/disc/generate", async (req, res) => {
     const isFreeLaunch = LAUNCH_MODE === "free";
 
     if (!isFreeLaunch) {
-      if (!user) return res.status(401).json({ error: "Please sign in with Google to claim your free DISC report." });
+      if (!user) return res.status(401).json({ error: "Please sign in with Google to generate your Executive DISC report." });
       const bal = await getUserBalances(user);
       if (!bal.hasUnlimited && bal.credits <= 0) {
         return res.status(402).json({ error: "No points remaining. Top up a Universal Point Pack to continue.", ...bal });
@@ -422,7 +422,8 @@ app.get("/api/admin/stats", requireAdmin, async (req, res) => {
 });
 app.get("/api/admin/reports", requireAdmin, async (req, res) => {
   const limit = Math.max(10, Math.min(300, Number(req.query.limit) || 150));
-  res.json({ reports: await listAllReportsAdmin(limit) });
+  const out = await listAllReportsAdmin(limit);
+  res.json(out);
 });
 app.post("/api/admin/reports/:id/send", requireAdmin, async (req, res) => {
   try {

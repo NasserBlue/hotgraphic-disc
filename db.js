@@ -241,7 +241,8 @@ export async function saveUserReport(user, report) {
     report_json: report
   };
   if (supabaseAdmin) {
-    const { data } = await supabaseAdmin.from("disc_saved_reports").insert(record).select("id, created_at").single();
+    const { data, error } = await supabaseAdmin.from("disc_saved_reports").insert(record).select("id, created_at").single();
+    if (error) console.error("[db] saveUserReport Supabase error:", error.message);
     if (data) return data;
   }
   const list = readJson(LOCAL_REPORTS, []);
@@ -300,28 +301,52 @@ function formatScoresTextFromReport(report) {
 }
 
 export async function listAllReportsAdmin(limit = 150) {
-  let rows = [];
   if (supabaseAdmin) {
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("disc_saved_reports")
-      .select("id, user_email, person_name, style_code, focus, language, created_at, report_json")
+      .select("id, user_email, person_name, style_code, focus, language, created_at, report_type:report_json->>reportType, nat:report_json->scoring->natural, adp:report_json->scoring->adapted, pA:report_json->personA, pB:report_json->personB")
       .order("created_at", { ascending: false })
       .limit(limit);
-    rows = data || [];
-  } else {
-    rows = readJson(LOCAL_REPORTS, []).slice(0, limit);
+    if (error) {
+      console.error("[db] listAllReportsAdmin error:", error.message);
+      return { reports: [], error: error.message };
+    }
+    const reports = (data || []).map((r) => {
+      let scores_text = "";
+      if (r.report_type === "disc-match") {
+        scores_text = `Match: ${r.pA?.full_name || "A"} (${r.pA?.pattern || "?"}) ⇄ ${r.pB?.full_name || "B"} (${r.pB?.pattern || "?"})`;
+      } else if (r.nat && r.adp) {
+        scores_text = `N: D${r.nat.D} I${r.nat.I} S${r.nat.S} C${r.nat.C}, A: D${r.adp.D} I${r.adp.I} S${r.adp.S} C${r.adp.C}`;
+      }
+      return {
+        id: r.id,
+        created_at: r.created_at,
+        person_name: r.person_name || "Member",
+        user_email: r.user_email || "",
+        style_code: r.style_code || "DISC",
+        scores_text,
+        report_type: r.report_type === "disc-match" ? "match" : "disc",
+        focus: r.focus || "work",
+        language: r.language || "ar"
+      };
+    });
+    return { reports, error: null };
   }
-  return rows.map((r) => ({
-    id: r.id,
-    created_at: r.created_at,
-    person_name: r.person_name || r.report_json?.person?.full_name || "Member",
-    user_email: r.user_email || "",
-    style_code: r.style_code || r.report_json?.scoring?.combinedCode || "DISC",
-    scores_text: formatScoresTextFromReport(r.report_json),
-    report_type: r.report_json?.reportType === "disc-match" ? "match" : "disc",
-    focus: r.focus || "work",
-    language: r.language || "ar"
-  }));
+  const rows = readJson(LOCAL_REPORTS, []).slice(0, limit);
+  return {
+    reports: rows.map((r) => ({
+      id: r.id,
+      created_at: r.created_at,
+      person_name: r.person_name || r.report_json?.person?.full_name || "Member",
+      user_email: r.user_email || "",
+      style_code: r.style_code || r.report_json?.scoring?.combinedCode || "DISC",
+      scores_text: formatScoresTextFromReport(r.report_json),
+      report_type: r.report_json?.reportType === "disc-match" ? "match" : "disc",
+      focus: r.focus || "work",
+      language: r.language || "ar"
+    })),
+    error: null
+  };
 }
 
 export async function getReportByIdAdmin(id) {
