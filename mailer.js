@@ -18,10 +18,11 @@ function esc(s) {
 }
 
 export function isMailerConfigured() {
+  const hasZepto = Boolean(process.env.ZEPTOMAIL_TOKEN?.trim());
   const hasBrevo = Boolean(process.env.BREVO_API_KEY?.trim());
   const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
   const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
-  return hasBrevo || hasResend || hasSmtp;
+  return hasZepto || hasBrevo || hasResend || hasSmtp;
 }
 
 function getFromAddress() {
@@ -85,6 +86,32 @@ function buildEmailContent(report) {
       </div>
     </div>`;
   return { subject, filename, html };
+}
+
+async function sendViaZeptoMail({ to, subject, html, filename, pdfBuffer }) {
+  const rawToken = process.env.ZEPTOMAIL_TOKEN.trim();
+  const authHeader = rawToken.startsWith("Zoho-enczapikey") ? rawToken : `Zoho-enczapikey ${rawToken}`;
+  const senderEmail = (process.env.EMAIL_FROM?.trim() || "DISC_Report@HotGraphicKSA.com").replace(/^.*<([^>]+)>$/, "$1");
+  const endpoint = process.env.ZEPTOMAIL_URL?.trim() || "https://api.zeptomail.com/v1.1/email";
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: authHeader,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({
+      from: { address: senderEmail, name: "HotGraphic DISC" },
+      to: [{ email_address: { address: to } }],
+      subject,
+      htmlbody: html,
+      attachments: [{ content: pdfBuffer.toString("base64"), mime_type: "application/pdf", name: filename }]
+    })
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`ZeptoMail HTTP ${res.status}: ${txt.slice(0, 240)}`);
+  }
 }
 
 async function sendViaBrevo({ to, subject, html, filename, pdfBuffer }) {
@@ -156,7 +183,15 @@ async function sendViaSmtp({ to, subject, html, filename, pdfBuffer }) {
 }
 
 export async function verifyMailerConnection() {
-  if (!isMailerConfigured()) return { ok: false, reason: "Not configured (add BREVO_API_KEY or RESEND_API_KEY)" };
+  if (!isMailerConfigured()) return { ok: false, reason: "Not configured (add ZEPTOMAIL_TOKEN, BREVO_API_KEY, or RESEND_API_KEY)" };
+  if (process.env.ZEPTOMAIL_TOKEN?.trim()) {
+    return {
+      ok: true,
+      provider: "zeptomail",
+      from: (process.env.EMAIL_FROM?.trim() || "DISC_Report@HotGraphicKSA.com").replace(/^.*<([^>]+)>$/, "$1"),
+      endpoint: process.env.ZEPTOMAIL_URL?.trim() || "https://api.zeptomail.com/v1.1/email"
+    };
+  }
   if (process.env.BREVO_API_KEY?.trim()) {
     try {
       const r = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": process.env.BREVO_API_KEY.trim() } });
@@ -196,7 +231,9 @@ export function queueReportEmail({ to, report }) {
     try {
       const { buffer } = await generateExecutivePdfBuffer(report);
       const { subject, filename, html } = buildEmailContent(report);
-      if (process.env.BREVO_API_KEY?.trim()) {
+      if (process.env.ZEPTOMAIL_TOKEN?.trim()) {
+        await sendViaZeptoMail({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+      } else if (process.env.BREVO_API_KEY?.trim()) {
         await sendViaBrevo({ to: recipient, subject, html, filename, pdfBuffer: buffer });
       } else if (process.env.RESEND_API_KEY?.trim()) {
         await sendViaResend({ to: recipient, subject, html, filename, pdfBuffer: buffer });
