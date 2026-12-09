@@ -286,6 +286,53 @@ export async function deleteUserReport(userId, id) {
   return next.length !== list.length;
 }
 
+function formatScoresTextFromReport(report) {
+  if (!report || typeof report !== "object") return "";
+  if (report.reportType === "disc-match") {
+    const a = report.personA || {};
+    const b = report.personB || {};
+    return `Match: ${a.full_name || "A"} (${a.pattern || "?"}) ⇄ ${b.full_name || "B"} (${b.pattern || "?"})`;
+  }
+  const nat = report.scoring?.natural;
+  const adp = report.scoring?.adapted;
+  if (!nat || !adp) return "";
+  return `N: D${nat.D} I${nat.I} S${nat.S} C${nat.C}, A: D${adp.D} I${adp.I} S${adp.S} C${adp.C}`;
+}
+
+export async function listAllReportsAdmin(limit = 150) {
+  let rows = [];
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin
+      .from("disc_saved_reports")
+      .select("id, user_email, person_name, style_code, focus, language, created_at, report_json")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    rows = data || [];
+  } else {
+    rows = readJson(LOCAL_REPORTS, []).slice(0, limit);
+  }
+  return rows.map((r) => ({
+    id: r.id,
+    created_at: r.created_at,
+    person_name: r.person_name || r.report_json?.person?.full_name || "Member",
+    user_email: r.user_email || "",
+    style_code: r.style_code || r.report_json?.scoring?.combinedCode || "DISC",
+    scores_text: formatScoresTextFromReport(r.report_json),
+    report_type: r.report_json?.reportType === "disc-match" ? "match" : "disc",
+    focus: r.focus || "work",
+    language: r.language || "ar"
+  }));
+}
+
+export async function getReportByIdAdmin(id) {
+  if (!id) return null;
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin.from("disc_saved_reports").select("*").eq("id", id).maybeSingle();
+    if (data) return data;
+  }
+  return readJson(LOCAL_REPORTS, []).find((r) => String(r.id) === String(id)) || null;
+}
+
 // SEO Articles
 export async function listSeoArticles(limit = 50) {
   if (supabaseAdmin) {

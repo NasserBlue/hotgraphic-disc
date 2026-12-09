@@ -324,6 +324,30 @@ export async function sendGiftInviteEmail({ to, code, credits = 1, recipientName
 }
 
 /**
+ * Synchronous/awaitable Executive PDF generation & email delivery (used by Admin Resend / Send to Email).
+ */
+export async function sendReportEmailNow({ to, report }) {
+  const recipient = String(to || "").trim();
+  if (!recipient || !recipient.includes("@")) throw new Error("Please enter a valid recipient email.");
+  if (!isMailerConfigured()) throw new Error("Email service is not configured.");
+  if (!report || typeof report !== "object") throw new Error("Missing report data.");
+
+  const { buffer, pages } = await generateExecutivePdfBuffer(report);
+  const { subject, filename, html } = buildEmailContent(report);
+  if (process.env.ZEPTOMAIL_TOKEN?.trim()) {
+    await sendViaZeptoMail({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+  } else if (process.env.BREVO_API_KEY?.trim()) {
+    await sendViaBrevo({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+  } else if (process.env.RESEND_API_KEY?.trim()) {
+    await sendViaResend({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+  } else {
+    await sendViaSmtp({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+  }
+  lastEmailStatus = { ok: true, at: new Date().toISOString(), to: recipient, filename, type: "admin-resend" };
+  return { ok: true, to: recipient, filename, pages };
+}
+
+/**
  * Fire-and-forget async PDF generation & delivery to user's email.
  * Never throws into the HTTP response path.
  */

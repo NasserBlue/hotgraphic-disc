@@ -1,5 +1,6 @@
 /**
  * HotGraphic DISC — Owner Analytics & Usage Tracker (`disc_usage_logs` + local fallback)
+ * Supports time-range filtering (24h, 7d, 30d, all), timeline buckets, and DISC style distribution.
  */
 
 import fs from "fs";
@@ -15,7 +16,7 @@ function appendLocal(row) {
     fs.mkdirSync(path.dirname(LOCAL_LOG), { recursive: true });
     const list = fs.existsSync(LOCAL_LOG) ? JSON.parse(fs.readFileSync(LOCAL_LOG, "utf8")) : [];
     list.unshift({ ...row, created_at: new Date().toISOString() });
-    fs.writeFileSync(LOCAL_LOG, JSON.stringify(list.slice(0, 2000), null, 2));
+    fs.writeFileSync(LOCAL_LOG, JSON.stringify(list.slice(0, 5000), null, 2));
   } catch {}
 }
 
@@ -52,29 +53,121 @@ export function trackPayment({ provider = "paypal", revenueUsd = 0, credits = 1,
   logEvent("payment", { mode: provider, revenueUsd, user, meta: { credits } });
 }
 
-export async function getAnalyticsSummary() {
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function toKsaDate(ts) {
+  // Shift +3h so buckets align with Saudi Arabia (UTC+3) wall-clock days/hours
+  return new Date(ts + 3 * 3600 * 1000);
+}
+
+function dayKeyKsa(ts) {
+  const d = toKsaDate(ts);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+function hourKeyKsa(ts) {
+  const d = toKsaDate(ts);
+  return `${dayKeyKsa(ts)} ${pad2(d.getUTCHours())}:00`;
+}
+
+export async function getAnalyticsSummary({ range = "7d" } = {}) {
+  const cleanRange = ["24h", "7d", "30d", "all"].includes(String(range)) ? String(range) : "7d";
+  const now = Date.now();
+  const rangeMs =
+    cleanRange === "24h"
+      ? 24 * 3600 * 1000
+      : cleanRange === "7d"
+        ? 7 * 24 * 3600 * 1000
+        : cleanRange === "30d"
+          ? 30 * 24 * 3600 * 1000
+          : null;
+  const cutoffIso = rangeMs ? new Date(now - rangeMs).toISOString() : null;
+
   let rows = [];
   if (supabaseAdmin) {
-    const { data } = await supabaseAdmin.from("disc_usage_logs").select("*").order("created_at", { ascending: false }).limit(2000);
+    let q = supabaseAdmin.from("disc_usage_logs").select("*").order("created_at", { ascending: false }).limit(5000);
+    if (cutoffIso) q = q.gte("created_at", cutoffIso);
+    const { data } = await q;
     rows = data || [];
   } else if (fs.existsSync(LOCAL_LOG)) {
-    try { rows = JSON.parse(fs.readFileSync(LOCAL_LOG, "utf8")); } catch {}
+    try {
+      const all = JSON.parse(fs.readFileSync(LOCAL_LOG, "utf8"));
+      rows = cutoffIso ? all.filter((r) => new Date(r.created_at).getTime() >= now - rangeMs) : all;
+    } catch {}
   }
 
   let visits = 0, reports = 0, chats = 0, revenueUsd = 0;
   const styleCounts = {};
-  for (const r of rows) {
-    if (r.event_type === "visit") visits++;
-    if (r.event_type === "report") {
-      reports++;
-      if (r.style_code) styleCounts[r.style_code] = (styleCounts[r.style_code] || 0) + 1;
+  const discPrimaryCounts = { D: 0, I: 0, S: 0, C: 0 };
+
+  // Pre-build contiguous timeline buckets so charts have smooth, gap-free X-axes
+  const buckets = new Map();
+  if (cleanRange === "24h") {
+    for (let i = 23; i >= 0; i--) {
+      const ts = now - i * 3600 * 1000;
+      const k = hourKeyKsa(ts);
+      const d = toKsaDate(ts);
+      buckets.set(k, { key: k, label: `${pad2(d.getUTCHours())}:00`, visits: 0, reports: 0, chats: 0, revenueUsd: 0 });
     }
-    if (r.event_type === "chat") chats++;
-    revenueUsd += Number(r.revenue_usd || 0);
+  } else if (cleanRange === "7d" || cleanRange === "30d") {
+    const days = cleanRange === "7d" ? 7 : 30;
+    for (let i = days - 1; i >= 0; i--) {
+      const ts = now - i * 24 * 3600 * 1000;
+      const k = dayKeyKsa(ts);
+      buckets.set(k, { key: k, label: k.slice(5), visits: 0, reports: 0, chats: 0, revenueUsd: 0 });
+    }
   }
+
+  for (const r of rows) {
+    const ts = new Date(r.created_at || now).getTime();
+    const bKey = cleanRange === "24h" ? hourKeyKsa(ts) : dayKeyKsa(ts);
+    if (!buckets.has(bKey) && cleanRange === "all") {
+      buckets.set(bKey, { key: bKey, label: bKey.slice(5), visits: 0, reports: 0, chats: 0, revenueUsd: 0 });
+    }
+    const b = buckets.get(bKey);
+
+    if (r.event_type === "visit") {
+      visits++;
+      if (b) b.visits++;
+    } else if (r.event_type === "report") {
+      reports++;
+      if (b) b.reports++;
+      const sc = String(r.style_code || "").trim();
+      if (sc) {
+        styleCounts[sc] = (styleCounts[sc] || 0) + 1;
+        const m = sc.match(/^([DISC])/i);
+        if (m) discPrimaryCounts[m[1].toUpperCase()]++;
+      }
+    } else if (r.event_type === "chat") {
+      chats++;
+      if (b) b.chats++;
+    }
+
+    const rev = Number(r.revenue_usd || 0);
+    if (rev > 0) {
+      revenueUsd += rev;
+      if (b) b.revenueUsd = Number((b.revenueUsd + rev).toFixed(2));
+    }
+  }
+
+  let timeline = Array.from(buckets.values());
+  if (cleanRange === "all") {
+    timeline.sort((a, b) => a.key.localeCompare(b.key));
+    if (timeline.length > 60) timeline = timeline.slice(-60);
+    if (timeline.length === 0) {
+      const k = dayKeyKsa(now);
+      timeline = [{ key: k, label: k.slice(5), visits: 0, reports: 0, chats: 0, revenueUsd: 0 }];
+    }
+  }
+
   return {
+    range: cleanRange,
     totals: { visits, reports, chats, revenueUsd: Number(revenueUsd.toFixed(2)) },
-    topStyles: Object.entries(styleCounts).sort((a, b) => b[1] - a[1]).slice(0, 8),
+    timeline,
+    discPrimaryCounts,
+    topStyles: Object.entries(styleCounts).sort((a, b) => b[1] - a[1]).slice(0, 10),
     recent: rows.slice(0, 30)
   };
 }

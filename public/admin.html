@@ -5,23 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HotGraphic DISC — Owner Control Panel</title>
   <link rel="icon" href="/favicon.ico" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root { --navy:#1e293b; --orange:#F24F26; --bg:#f4f6fa; --border:#e2e8f0; --muted:#64748b; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--navy); }
     .top { background:var(--navy); color:#fff; border-bottom:4px solid var(--orange); padding:14px 22px; display:flex; justify-content:space-between; align-items:center; }
-    .wrap { max-width:1100px; margin:24px auto; padding:0 16px 50px; }
+    .wrap { max-width:1180px; margin:24px auto; padding:0 16px 50px; }
     .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:18px; box-shadow:0 3px 12px rgba(15,23,42,0.05); }
     .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
     .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; }
     .kpi strong { display:block; font-size:1.6rem; color:var(--orange); }
+    .charts-grid { display:grid; grid-template-columns:1.6fr 1fr; gap:16px; margin-top:12px; }
+    @media (max-width:860px) { .charts-grid { grid-template-columns:1fr; } }
+    .chart-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .chart-box h4 { margin:0 0 10px; font-size:0.9rem; color:var(--navy); }
+    .range-pills { display:flex; gap:6px; flex-wrap:wrap; }
+    .range-btn { border:1px solid #cbd5e1; background:#fff; color:var(--navy); border-radius:999px; padding:5px 13px; font-weight:700; font-size:0.8rem; cursor:pointer; }
+    .range-btn.active { background:var(--orange); color:#fff; border-color:var(--orange); }
+    .style-pill { display:inline-block; padding:2px 9px; border-radius:999px; font-weight:800; font-size:0.8rem; color:#fff; }
+    .score-mono { font-family:Consolas,monospace; font-size:0.8rem; background:#f1f5f9; padding:3px 7px; border-radius:6px; display:inline-block; color:#0f172a; }
     .btn { border:none; border-radius:8px; padding:7px 13px; font-weight:700; cursor:pointer; font-size:0.84rem; }
+    .btn:disabled { opacity:0.55; cursor:not-allowed; }
     .btn-orange { background:var(--orange); color:#fff; }
     .btn-navy { background:var(--navy); color:#fff; }
     .btn-outline { background:#fff; color:var(--navy); border:1px solid #cbd5e1; }
     input, select { padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; }
-    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
-    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); vertical-align:middle; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
   </style>
 </head>
@@ -41,7 +52,56 @@
     </div>
 
     <div id="dash" style="display:none;">
-      <div class="kpis" id="kpis"></div>
+      <!-- Interactive Analytics & Graphs with Time Range Filter -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="margin:0;">📈 Analytics &amp; Performance Graphs</h3>
+          <div class="range-pills" id="range-pills">
+            <button class="range-btn" data-range="24h" onclick="setAnalyticsRange('24h')">Last 24 Hours</button>
+            <button class="range-btn active" data-range="7d" onclick="setAnalyticsRange('7d')">Last 7 Days</button>
+            <button class="range-btn" data-range="30d" onclick="setAnalyticsRange('30d')">Last 30 Days</button>
+            <button class="range-btn" data-range="all" onclick="setAnalyticsRange('all')">All Time</button>
+          </div>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h4>Visits &amp; DISC Reports Over Time (KSA Time)</h4>
+            <div style="position:relative;height:230px;"><canvas id="activity-chart"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <h4>Primary DISC Style Breakdown (D / I / S / C)</h4>
+            <div style="position:relative;height:185px;"><canvas id="styles-chart"></canvas></div>
+            <div id="top-styles-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:0.78rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generated DISC Reports: Style Code, Exact Numbers (N / A) & Resend PDF -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;">📊 Generated DISC Reports — Styles, Exact Scores &amp; Resend PDF</h3>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="rep-search" placeholder="Search name, email, or style (e.g. C/Sc)..." oninput="renderReportsTable()" style="width:260px;padding:6px 10px;font-size:0.84rem;" />
+            <button class="btn btn-outline" onclick="loadReports()">↻ Refresh</button>
+          </div>
+        </div>
+        <div id="rep-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
+        <div style="overflow-x:auto;max-height:460px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Person &amp; Email</th>
+                <th>Style</th>
+                <th>Exact Numbers (N / A)</th>
+                <th>Resend / Send PDF to Email</th>
+              </tr>
+            </thead>
+            <tbody id="reports-body"></tbody>
+          </table>
+        </div>
+      </div>
 
       <!-- VIP Unlimited, 7-Day Trial & Points Manager -->
       <div class="card">
@@ -103,24 +163,182 @@
 
   <script>
     let key = localStorage.getItem('disc_admin_key') || '';
+    let activeRange = '7d';
+    let activityChartInst = null;
+    let stylesChartInst = null;
+    let cachedReports = [];
     const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const styleBg = (code) => {
+      const ch = String(code || '').trim().toUpperCase()[0];
+      if (ch === 'D') return '#DC2626';
+      if (ch === 'I') return '#CA8A04';
+      if (ch === 'S') return '#16A34A';
+      if (ch === 'C') return '#2563EB';
+      return '#1e293b';
+    };
     if (key) { document.getElementById('admin-key').value = key; unlock(); }
 
     async function unlock() {
       key = document.getElementById('admin-key').value.trim();
-      const res = await fetch('/api/admin/stats', { headers: { 'x-admin-key': key } });
-      if (!res.ok) { document.getElementById('login-err').textContent = 'Invalid ADMIN_KEY'; return; }
+      const ok = await loadStats(activeRange);
+      if (!ok) { document.getElementById('login-err').textContent = 'Invalid ADMIN_KEY'; return; }
       localStorage.setItem('disc_admin_key', key);
       document.getElementById('login-box').style.display = 'none';
       document.getElementById('dash').style.display = 'block';
+      loadReports(); loadUsers(); loadPromos(); loadSupport(); loadArticles();
+    }
+
+    window.setAnalyticsRange = function(range) {
+      activeRange = range;
+      document.querySelectorAll('#range-pills .range-btn').forEach(b => b.classList.toggle('active', b.dataset.range === range));
+      loadStats(range);
+    };
+
+    async function loadStats(range = '7d') {
+      const res = await fetch('/api/admin/stats?range=' + encodeURIComponent(range), { headers: { 'x-admin-key': key } });
+      if (!res.ok) return false;
       const stats = await res.json();
       document.getElementById('kpis').innerHTML = `
-        <div class="kpi"><span>Visits</span><strong>${stats.totals.visits}</strong></div>
-        <div class="kpi"><span>DISC Reports</span><strong>${stats.totals.reports}</strong></div>
-        <div class="kpi"><span>AI Coach Qs</span><strong>${stats.totals.chats}</strong></div>
-        <div class="kpi"><span>Revenue</span><strong>$${stats.totals.revenueUsd}</strong></div>`;
-      loadUsers(); loadPromos(); loadSupport(); loadArticles();
+        <div class="kpi"><span>Visits (${esc(range)})</span><strong>${stats.totals.visits}</strong></div>
+        <div class="kpi"><span>DISC Reports (${esc(range)})</span><strong>${stats.totals.reports}</strong></div>
+        <div class="kpi"><span>AI Coach Qs (${esc(range)})</span><strong>${stats.totals.chats}</strong></div>
+        <div class="kpi"><span>Revenue (${esc(range)})</span><strong>$${stats.totals.revenueUsd}</strong></div>`;
+
+      // Render Charts with Chart.js
+      if (window.Chart) {
+        const tl = stats.timeline || [];
+        const ctx1 = document.getElementById('activity-chart')?.getContext('2d');
+        if (ctx1) {
+          if (activityChartInst) activityChartInst.destroy();
+          activityChartInst = new Chart(ctx1, {
+            type: 'bar',
+            data: {
+              labels: tl.map(t => t.label),
+              datasets: [
+                { label: 'Visits', data: tl.map(t => t.visits), backgroundColor: 'rgba(30,41,59,0.25)', borderColor: '#1e293b', borderWidth: 1.5, borderRadius: 4 },
+                { label: 'DISC Reports', data: tl.map(t => t.reports), type: 'line', borderColor: '#F24F26', backgroundColor: 'rgba(242,79,38,0.14)', borderWidth: 2.5, tension: 0.3, fill: true, pointRadius: 3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+              scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+          });
+        }
+
+        const pc = stats.discPrimaryCounts || { D: 0, I: 0, S: 0, C: 0 };
+        const ctx2 = document.getElementById('styles-chart')?.getContext('2d');
+        if (ctx2) {
+          if (stylesChartInst) stylesChartInst.destroy();
+          stylesChartInst = new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+              labels: ['D (Dominance)', 'I (Influence)', 'S (Steadiness)', 'C (Conscientious)'],
+              datasets: [{
+                data: [pc.D || 0, pc.I || 0, pc.S || 0, pc.C || 0],
+                backgroundColor: ['#DC2626', '#EAB308', '#16A34A', '#2563EB'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
+      }
+
+      const tops = stats.topStyles || [];
+      document.getElementById('top-styles-pills').innerHTML = tops.length
+        ? tops.map(([code, cnt]) => `<span class="style-pill" style="background:${styleBg(code)};">${esc(code)} × ${cnt}</span>`).join('')
+        : '<span style="color:var(--muted);">No style data in this range yet.</span>';
+      return true;
     }
+
+    async function loadReports() {
+      const res = await fetch('/api/admin/reports?limit=150', { headers: { 'x-admin-key': key } });
+      if (!res.ok) return;
+      const d = await res.json();
+      cachedReports = d.reports || [];
+      renderReportsTable();
+    }
+
+    window.renderReportsTable = function() {
+      const q = (document.getElementById('rep-search')?.value || '').trim().toLowerCase();
+      const list = q
+        ? cachedReports.filter(r =>
+            (r.person_name || '').toLowerCase().includes(q) ||
+            (r.user_email || '').toLowerCase().includes(q) ||
+            (r.style_code || '').toLowerCase().includes(q) ||
+            (r.scores_text || '').toLowerCase().includes(q)
+          )
+        : cachedReports;
+      document.getElementById('reports-body').innerHTML = list.map((r, idx) => `
+        <tr>
+          <td style="white-space:nowrap;color:var(--muted);font-size:0.8rem;">${esc(String(r.created_at || '').slice(0, 16).replace('T', ' '))}</td>
+          <td>
+            <strong>${esc(r.person_name)}</strong>
+            <div style="font-size:0.78rem;color:var(--muted);">${esc(r.user_email || 'Guest')} · ${esc(r.focus)}</div>
+          </td>
+          <td><span class="style-pill" style="background:${styleBg(r.style_code)};">${esc(r.style_code)}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="score-mono">${esc(r.scores_text || '—')}</span>
+              ${r.scores_text ? `<button class="btn btn-outline" style="padding:3px 7px;font-size:0.75rem;" onclick="copyReportScores('${esc(r.scores_text)}')">📋</button>` : ''}
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              <input id="rep-em-${idx}" type="email" value="${esc(r.user_email || '')}" placeholder="recipient@email.com" style="min-width:175px;padding:5px 8px;font-size:0.8rem;" />
+              <button class="btn btn-orange" id="rep-send-btn-${idx}" style="padding:5px 10px;font-size:0.78rem;white-space:nowrap;" onclick="resendReportPdf('${esc(r.id)}', ${idx})">📧 Send PDF</button>
+            </div>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted);">No saved reports found yet.</td></tr>';
+    };
+
+    window.copyReportScores = function(txt) {
+      navigator.clipboard?.writeText(txt).then(() => {
+        const msg = document.getElementById('rep-msg');
+        msg.style.color = '#16a34a';
+        msg.textContent = '📋 Copied scores: ' + txt;
+      });
+    };
+
+    window.resendReportPdf = async function(id, idx) {
+      const emailEl = document.getElementById('rep-em-' + idx);
+      const btnEl = document.getElementById('rep-send-btn-' + idx);
+      const msg = document.getElementById('rep-msg');
+      const email = (emailEl?.value || '').trim();
+      if (!email || !email.includes('@')) {
+        msg.style.color = '#dc2626';
+        msg.textContent = '⚠ Enter a valid email address first.';
+        emailEl?.focus();
+        return;
+      }
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ PDF...'; }
+      msg.style.color = '#1e293b';
+      msg.textContent = `Generating Executive PDF (with live QR codes) & sending to ${email} (~8–15s)...`;
+      try {
+        const res = await fetch('/api/admin/reports/' + encodeURIComponent(id) + '/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+          body: JSON.stringify({ email })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed to send PDF');
+        msg.style.color = '#16a34a';
+        msg.textContent = `✅ Sent ${d.filename} (${d.pages || '?'} pages) to ${d.to}!`;
+      } catch (err) {
+        msg.style.color = '#dc2626';
+        msg.textContent = '⚠ ' + err.message;
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '📧 Send PDF'; }
+      }
+    };
 
     let cachedPromos = [];
     const SITE_ORIGIN = window.location.origin;

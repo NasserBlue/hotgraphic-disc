@@ -10,7 +10,7 @@ import { generateDiscReport } from "./disc-engine.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
-import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendGiftInviteEmail, sendTestEmail, verifyMailerConnection } from "./mailer.js";
+import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendGiftInviteEmail, sendReportEmailNow, sendTestEmail, verifyMailerConnection } from "./mailer.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
@@ -21,6 +21,7 @@ import {
   generatePromoCodes,
   getPromoCode,
   getPublicSupabaseConfig,
+  getReportByIdAdmin,
   getSeoAgentState,
   getSeoArticleBySlug,
   getUserBalances,
@@ -28,6 +29,7 @@ import {
   getUserReportById,
   grantUserCredits,
   isSupabaseConfigured,
+  listAllReportsAdmin,
   listPromoCodes,
   listSeoArticles,
   listSupportMessages,
@@ -414,7 +416,28 @@ app.post("/paid/disc-match-chat", async (req, res) => {
 // Admin Dashboard & APIs (Analytics, VIP, 7-Day Trial, Points, Support, SEO + 1-Click Upgrade)
 app.get(["/start", "/landing"], (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "landing.html")));
 app.get("/admin", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
-app.get("/api/admin/stats", requireAdmin, async (_req, res) => res.json({ launchMode: LAUNCH_MODE, ...(await getAnalyticsSummary()) }));
+app.get("/api/admin/stats", requireAdmin, async (req, res) => {
+  const range = String(req.query.range || "7d");
+  res.json({ launchMode: LAUNCH_MODE, ...(await getAnalyticsSummary({ range })) });
+});
+app.get("/api/admin/reports", requireAdmin, async (req, res) => {
+  const limit = Math.max(10, Math.min(300, Number(req.query.limit) || 150));
+  res.json({ reports: await listAllReportsAdmin(limit) });
+});
+app.post("/api/admin/reports/:id/send", requireAdmin, async (req, res) => {
+  try {
+    const row = await getReportByIdAdmin(req.params.id);
+    if (!row || !row.report_json) return res.status(404).json({ error: "Saved report not found." });
+    const targetEmail = String(req.body?.email || row.user_email || "").trim();
+    if (!targetEmail || !targetEmail.includes("@")) {
+      return res.status(400).json({ error: "Please enter a valid recipient email address." });
+    }
+    const result = await sendReportEmailNow({ to: targetEmail, report: row.report_json });
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 app.get("/api/admin/diag", requireAdmin, async (_req, res) => {
   const srk = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
   let keyRole = srk.startsWith("sb_secret_") ? "sb_secret" : "unknown";
