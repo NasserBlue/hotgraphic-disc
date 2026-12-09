@@ -260,7 +260,7 @@
     <!-- Wallet & Top-Up Bar -->
     <div class="wallet-bar no-print" id="wallet-bar">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="wallet-pills">
-        <span class="pill" id="wallet-guest-msg">🎁 سجّل بحساب Google لتحصل على تقريرين DISC + توافق فريق مجاناً!</span>
+        <span class="pill" id="wallet-guest-msg">🎁 سجّل بحساب Google لتحصل على تقرير DISC مجاني + توافق فريق مجاني!</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-outline" id="btn-topup" style="display:none;" onclick="openTopupModal()">⚡ شحن النقاط</button>
@@ -645,7 +645,7 @@
       document.getElementById('auth-btn').textContent = lang === 'ar' ? 'تسجيل الدخول بـ Google' : 'Sign in with Google';
       document.getElementById('btn-topup').style.display = 'none';
       document.getElementById('saved-bar').style.display = 'none';
-      document.getElementById('wallet-pills').innerHTML = `<span class="pill">${lang === 'ar' ? '🎁 سجّل بحساب Google لتحصل على تقريرين DISC + توافق فريق مجاناً!' : '🎁 Sign in with Google for 2 Free DISC Reports + 1 Free Team Match!'}</span>`;
+      document.getElementById('wallet-pills').innerHTML = `<span class="pill">${lang === 'ar' ? '🎁 سجّل بحساب Google لتحصل على تقرير DISC مجاني + توافق فريق مجاني!' : '🎁 Sign in with Google for 1 Free DISC Report + 1 Free Team Match!'}</span>`;
     }
 
     window.handleAuthClick = async function() {
@@ -961,7 +961,10 @@
         activeDiscReport = d.report;
         activeDiscChatToken = d.chatToken || '';
         discHistory = [];
-        st.textContent = '';
+        st.style.color = '#16a34a';
+        st.textContent = d.emailQueued && d.emailedTo
+          ? (lang === 'ar' ? `📧 تم إرسال نسخة PDF من التقرير تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `📧 A ready PDF copy of your report has been emailed to ${d.emailedTo}`)
+          : '';
         renderDiscReport(d.report);
         refreshWalletAndSaved();
       } catch (err) {
@@ -1636,7 +1639,10 @@
         activeMatchReport = d.report;
         activeMatchChatToken = d.chatToken || '';
         matchHistory = [];
-        st.textContent = '';
+        st.style.color = '#16a34a';
+        st.textContent = d.emailQueued && d.emailedTo
+          ? (lang === 'ar' ? `📧 تم إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `📧 A ready PDF copy of your match guide has been emailed to ${d.emailedTo}`)
+          : '';
         renderMatchReport(d.report);
         refreshWalletAndSaved();
       } catch (err) {

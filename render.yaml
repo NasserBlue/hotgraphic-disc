@@ -30,8 +30,12 @@ services:
       - key: PAYPAL_PRICE_USD
         value: "2.50"
       - key: FREE_SIGNUP_CREDITS
-        value: "2"
+        value: "1"
       - key: FREE_MATCH_CREDITS
         value: "1"
+      - key: SMTP_USER
+        value: HotGraphic.KSA@gmail.com
+      - key: SMTP_PASS
+        sync: false
       - key: SOLANA_PAY_TO
         value: 5ckqxZb6Dtm7ioq2tU9xK6KyuU1ZPQBan1V2rg2mFP6w

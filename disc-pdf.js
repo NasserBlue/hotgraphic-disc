@@ -1512,10 +1512,19 @@ export function buildMatchPdfHtml(r) {
 </html>`;
 }
 
+// Serialize Chromium PDF renders 1-at-a-time to keep Render Free Tier RAM safely under 512MB
+let pdfRenderQueue = Promise.resolve();
+
 /**
  * Render an executive A4 PDF Buffer via headless Chromium with 2-pass exact TOC page numbering.
  */
-export async function generateExecutivePdfBuffer(report) {
+export function generateExecutivePdfBuffer(report) {
+  const job = pdfRenderQueue.then(() => renderExecutivePdfInternal(report));
+  pdfRenderQueue = job.catch(() => {});
+  return job;
+}
+
+async function renderExecutivePdfInternal(report) {
   if (!report || typeof report !== "object") {
     throw new Error("Missing report payload for PDF export.");
   }

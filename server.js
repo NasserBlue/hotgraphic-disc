@@ -10,6 +10,7 @@ import { generateDiscReport } from "./disc-engine.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
+import { isMailerConfigured, queueReportEmail } from "./mailer.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
@@ -129,7 +130,7 @@ const chatSessions = new Map();
 
 // Public Config & 24 Questions API
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "hotgraphic-disc", launchMode: LAUNCH_MODE, x402Ready, cloudDb: isSupabaseConfigured, paypalEnabled: isPayPalConfigured() });
+  res.json({ ok: true, service: "hotgraphic-disc", launchMode: LAUNCH_MODE, x402Ready, cloudDb: isSupabaseConfigured, paypalEnabled: isPayPalConfigured(), mailerEnabled: isMailerConfigured() });
 });
 
 app.get("/api/config", (_req, res) => {
@@ -215,7 +216,7 @@ app.post("/api/disc/generate", async (req, res) => {
     const isFreeLaunch = LAUNCH_MODE === "free";
 
     if (!isFreeLaunch) {
-      if (!user) return res.status(401).json({ error: "Please sign in with Google to claim your 2 free DISC reports." });
+      if (!user) return res.status(401).json({ error: "Please sign in with Google to claim your free DISC report." });
       const bal = await getUserBalances(user);
       if (!bal.hasUnlimited && bal.credits <= 0) {
         return res.status(402).json({ error: "No points remaining. Top up a Universal Point Pack to continue.", ...bal });
@@ -239,6 +240,7 @@ app.post("/api/disc/generate", async (req, res) => {
     }
 
     const saved = user ? await saveUserReport(user, report) : null;
+    const emailQueued = user?.email ? queueReportEmail({ to: user.email, report }) : false;
     trackReport({ mode: isFreeLaunch ? "free" : "credit", styleCode: report.scoring.combinedCode, language: report.person.language, user });
 
     const chatToken = `DSC-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -246,6 +248,8 @@ app.post("/api/disc/generate", async (req, res) => {
     res.json({
       ok: true,
       savedId: saved?.id || null,
+      emailQueued,
+      emailedTo: emailQueued ? user.email : null,
       chatToken,
       chatCredits: 10,
       remainingCredits: bal?.credits ?? null,
@@ -288,6 +292,7 @@ app.post("/api/disc/match", async (req, res) => {
     }
 
     const saved = user ? await saveUserReport(user, report) : null;
+    const emailQueued = user?.email ? queueReportEmail({ to: user.email, report }) : false;
     trackReport({ mode: "disc-match", styleCode: `${report.personA.pattern}+${report.personB.pattern}`, language: report.language, user });
 
     const chatToken = `DMT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -295,6 +300,8 @@ app.post("/api/disc/match", async (req, res) => {
     res.json({
       ok: true,
       savedId: saved?.id || null,
+      emailQueued,
+      emailedTo: emailQueued ? user.email : null,
       chatToken,
       chatCredits: 10,
       remainingCredits: bal?.credits ?? null,

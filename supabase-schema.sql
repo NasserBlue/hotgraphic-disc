@@ -18,7 +18,7 @@ CREATE INDEX IF NOT EXISTS idx_disc_saved_reports_user ON disc_saved_reports(use
 CREATE TABLE IF NOT EXISTS disc_user_credits (
   user_id UUID PRIMARY KEY,
   user_email TEXT,
-  credits INTEGER NOT NULL DEFAULT 2,
+  credits INTEGER NOT NULL DEFAULT 1,
   match_credits INTEGER NOT NULL DEFAULT 1,
   is_vip BOOLEAN NOT NULL DEFAULT FALSE,
   trial_until TIMESTAMPTZ,

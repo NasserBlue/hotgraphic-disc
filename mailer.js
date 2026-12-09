@@ -1,0 +1,157 @@
+/**
+ * HotGraphic DISC — Automatic Executive PDF Report Emailer
+ * Supports:
+ *  1) Gmail SMTP (100% Free — 500 emails/day using HotGraphic.KSA@gmail.com + Gmail App Password: SMTP_USER & SMTP_PASS)
+ *  2) Resend REST API (Optional — 3,000 free emails/month via RESEND_API_KEY)
+ * Runs asynchronously in the background so users see their report instantly without waiting!
+ */
+
+import nodemailer from "nodemailer";
+import { generateExecutivePdfBuffer } from "./disc-pdf.js";
+
+function esc(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function isMailerConfigured() {
+  const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+  const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
+  return hasSmtp || hasResend;
+}
+
+function getFromAddress() {
+  const addr = process.env.EMAIL_FROM?.trim() || process.env.SMTP_USER?.trim() || "HotGraphic.KSA@gmail.com";
+  return addr.includes("<") ? addr : `HotGraphic DISC <${addr}>`;
+}
+
+function buildEmailContent(report) {
+  const isMatch = report.reportType === "disc-match";
+  const ar = (report.person?.language || report.language || "ar") !== "en";
+
+  if (isMatch) {
+    const aName = report.personA?.full_name || "Person A";
+    const bName = report.personB?.full_name || "Person B";
+    const pairCode = `${report.personA?.pattern || "A"} + ${report.personB?.pattern || "B"}`;
+    const subject = ar
+      ? `تقرير توافق DISC التنفيذي: ${aName} و ${bName} (${pairCode}) — HotGraphic DISC`
+      : `Your Executive DISC Match Guide: ${aName} & ${bName} (${pairCode}) — HotGraphic DISC`;
+    const filename = `HotGraphic-DISC-Match-${report.personA?.pattern || "A"}-${report.personB?.pattern || "B"}.pdf`;
+    const html = `
+      <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.7;">
+        <div style="background:#0f172a;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0;border-bottom:4px solid #F24F26;">
+          <strong style="font-size:18px;">HotGraphic DISC</strong>
+          <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">${ar ? "دليل التوافق السلوكي بين شخصين" : "Two-Person DISC Compatibility Guide"}</div>
+        </div>
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:22px 24px;border-radius:0 0 12px 12px;">
+          <h2 style="margin:0 0 8px;color:#0f172a;">${esc(aName)} &amp; ${esc(bName)} (${esc(pairCode)})</h2>
+          <p style="margin:0 0 12px;color:#334155;">${esc(report.guide?.synergyOverview || "")}</p>
+          <p style="margin:0 0 16px;">${ar ? "📎 تجد مرفقاً بهذه الرسالة نسخة <strong>PDF تنفيذية جاهزة</strong> لحفظها أو طباعتها أو مشاركتها." : "📎 Attached is your ready-made <strong>Executive PDF Guide</strong> to save, print, or share."}</p>
+          <a href="https://disc.hotgraphicksa.com" style="display:inline-block;background:#F24F26;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:8px;">${ar ? "العودة إلى منصة HotGraphic DISC" : "Open HotGraphic DISC"}</a>
+          <p style="margin:18px 0 0;font-size:12px;color:#64748b;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
+        </div>
+      </div>`;
+    return { subject, filename, html };
+  }
+
+  const name = report.person?.full_name || "Member";
+  const code = report.scoring?.combinedCode || "DISC";
+  const arch = ar ? report.scoring?.archetype?.ar : report.scoring?.archetype?.en;
+  const subject = ar
+    ? `تقريرك التنفيذي المعتمد DISC Self — ${name} (${code}) | HotGraphic DISC`
+    : `Your Executive DISC Self Report — ${name} (${code}) | HotGraphic DISC`;
+  const filename = `HotGraphic-DISC-${code.replace(/[^a-zA-Z0-9_-]/g, "-")}.pdf`;
+  const html = `
+    <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.7;">
+      <div style="background:#0f172a;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0;border-bottom:4px solid #F24F26;">
+        <strong style="font-size:18px;">HotGraphic DISC</strong>
+        <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Certified Executive Behavioral Styles Profile"}</div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:22px 24px;border-radius:0 0 12px 12px;">
+        <h2 style="margin:0 0 8px;color:#0f172a;">${ar ? `مرحباً ${esc(name)} 👋` : `Hello ${esc(name)} 👋`}</h2>
+        <p style="margin:0 0 10px;">
+          ${ar
+            ? `شكراً لإتمامك تقييم <strong>DISC</strong> عبر منصة <strong>HotGraphic DISC</strong>. نمطك السلوكي المعتمد هو: <strong style="color:#F24F26;">${esc(code)} — ${esc(arch)}</strong>.`
+            : `Thank you for completing your executive <strong>DISC</strong> evaluation on <strong>HotGraphic DISC</strong>. Your behavioral profile is <strong style="color:#F24F26;">${esc(code)} — ${esc(arch)}</strong>.`}
+        </p>
+        <p style="margin:0 0 12px;color:#334155;">${esc(report.narrative?.executiveSummary || "")}</p>
+        <p style="margin:0 0 16px;">${ar ? "📎 تجد مرفقاً بهذه الرسالة <strong>تقريرك الكامل بصيغة PDF</strong> (شاملاً الفهرس التفاعلي، الرسوم البيانية، الميول الـ12، خطة الإنتاجية، ودفتر التمارين)." : "📎 Attached is your full <strong>Executive PDF Report</strong> (including clickable TOC, Dual Graphs, 12 Behavioral Tendencies, Productivity Playbook & Printable Workbook)."}</p>
+        <a href="https://disc.hotgraphicksa.com/?tab=match" style="display:inline-block;background:#F24F26;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:8px;">${ar ? "🤝 جرّب اختبار التوافق مع فريقك أو شريكك" : "🤝 Try 2-Person Team or Partner Match"}</a>
+        <p style="margin:18px 0 0;font-size:12px;color:#64748b;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
+      </div>
+    </div>`;
+  return { subject, filename, html };
+}
+
+async function sendViaResend({ to, subject, html, filename, pdfBuffer }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: getFromAddress(),
+      to: [to],
+      subject,
+      html,
+      attachments: [{ filename, content: pdfBuffer.toString("base64") }]
+    })
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Resend HTTP ${res.status}: ${txt.slice(0, 200)}`);
+  }
+}
+
+async function sendViaSmtp({ to, subject, html, filename, pdfBuffer }) {
+  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: {
+      user: process.env.SMTP_USER.trim(),
+      pass: process.env.SMTP_PASS.trim()
+    }
+  });
+
+  await transporter.sendMail({
+    from: getFromAddress(),
+    to,
+    subject,
+    html,
+    attachments: [{ filename, content: pdfBuffer, contentType: "application/pdf" }]
+  });
+}
+
+/**
+ * Fire-and-forget async PDF generation & delivery to user's email.
+ * Never throws into the HTTP response path.
+ */
+export function queueReportEmail({ to, report }) {
+  const recipient = String(to || "").trim();
+  if (!recipient || !isMailerConfigured()) return false;
+
+  setImmediate(async () => {
+    try {
+      const { buffer } = await generateExecutivePdfBuffer(report);
+      const { subject, filename, html } = buildEmailContent(report);
+      if (process.env.RESEND_API_KEY?.trim()) {
+        await sendViaResend({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+      } else {
+        await sendViaSmtp({ to: recipient, subject, html, filename, pdfBuffer: buffer });
+      }
+      console.log(`[mailer] Sent executive PDF (${filename}) to ${recipient}`);
+    } catch (err) {
+      console.error(`[mailer] Failed to email PDF to ${recipient}:`, err.message);
+    }
+  });
+  return true;
+}
