@@ -488,6 +488,25 @@ export async function redeemPromoCode({ user, code }) {
   return { ok: true, code: item.code, creditsGranted: item.credits || 1, ...bal };
 }
 
+export async function getPromoCode(code) {
+  const normalized = String(code || "").trim().toUpperCase();
+  if (!normalized) return null;
+  const codes = await readPromoStore();
+  return codes.find((c) => c.code === normalized) || null;
+}
+
+export async function markPromoCodeSent({ code, sentTo, recipientName = "" }) {
+  const normalized = String(code || "").trim().toUpperCase();
+  const codes = await readPromoStore();
+  const item = codes.find((c) => c.code === normalized);
+  if (!item) throw new Error("Gift code not found.");
+  item.sentTo = String(sentTo || "").trim();
+  if (recipientName) item.recipientName = String(recipientName).trim().slice(0, 80);
+  item.sentAt = new Date().toISOString();
+  await writePromoStore(codes);
+  return item;
+}
+
 export async function deletePromoCode(code) {
   const normalized = String(code || "").trim().toUpperCase();
   const codes = await readPromoStore();

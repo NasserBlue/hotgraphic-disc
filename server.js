@@ -10,7 +10,7 @@ import { generateDiscReport } from "./disc-engine.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
-import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendTestEmail, verifyMailerConnection } from "./mailer.js";
+import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendGiftInviteEmail, sendTestEmail, verifyMailerConnection } from "./mailer.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
@@ -19,6 +19,7 @@ import {
   deleteSeoArticle,
   deleteUserReport,
   generatePromoCodes,
+  getPromoCode,
   getPublicSupabaseConfig,
   getSeoAgentState,
   getSeoArticleBySlug,
@@ -32,6 +33,7 @@ import {
   listSupportMessages,
   listUserCreditsAdmin,
   listUserReports,
+  markPromoCodeSent,
   recordPaymentOrder,
   redeemPromoCode,
   saveSeoAgentState,
@@ -452,6 +454,30 @@ app.post("/api/admin/promos/generate", requireAdmin, async (req, res) => {
   try {
     const created = await generatePromoCodes(req.body || {});
     res.json({ ok: true, count: created.length, created });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.post("/api/admin/promos/send", requireAdmin, async (req, res) => {
+  try {
+    const { code, email, recipientName = "" } = req.body || {};
+    const cleanEmail = String(email || "").trim();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      return res.status(400).json({ error: "Please enter a valid email address." });
+    }
+    const item = await getPromoCode(code);
+    if (!item) return res.status(404).json({ error: "Gift code not found." });
+    if (item.used) return res.status(400).json({ error: `Code ${item.code} was already redeemed by ${item.usedByEmail || "a user"}.` });
+
+    const sent = await sendGiftInviteEmail({
+      to: cleanEmail,
+      code: item.code,
+      credits: item.credits || 1,
+      recipientName,
+      baseUrl: getBaseUrl(req)
+    });
+    const updated = await markPromoCodeSent({ code: item.code, sentTo: cleanEmail, recipientName });
+    res.json({ ok: true, code: item.code, sentTo: cleanEmail, link: sent.link, promo: updated });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

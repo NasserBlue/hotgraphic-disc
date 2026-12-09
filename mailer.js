@@ -243,6 +243,86 @@ export async function sendTestEmail(to) {
   throw new Error("ZEPTOMAIL_TOKEN is not set.");
 }
 
+export async function sendGiftInviteEmail({ to, code, credits = 1, recipientName = "", baseUrl = "https://disc.hotgraphicksa.com" }) {
+  const recipient = String(to || "").trim();
+  const cleanCode = String(code || "").trim().toUpperCase();
+  if (!recipient || !recipient.includes("@")) throw new Error("Please enter a valid recipient email.");
+  if (!cleanCode) throw new Error("Missing gift code.");
+  if (!isMailerConfigured()) throw new Error("Email service is not configured.");
+
+  const magicLink = `${String(baseUrl || "https://disc.hotgraphicksa.com").replace(/\/+$/, "")}/?code=${encodeURIComponent(cleanCode)}`;
+  const greetAr = recipientName ? `مرحباً ${esc(recipientName)} 👋` : "مرحباً 👋";
+  const greetEn = recipientName ? `Hello ${esc(recipientName)} 👋` : "Hello 👋";
+  const subject = `🎁 هدية خاصة لك: تقرير تحليل الشخصية التنفيذي (DISC) مجاناً — HotGraphic DISC`;
+  const html = `
+    <div style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.75;background:#f8fafc;padding:16px;">
+      <div style="background:#0f172a;color:#fff;padding:22px 24px;border-radius:14px 14px 0 0;border-bottom:4px solid #F24F26;text-align:center;">
+        <div style="font-size:20px;font-weight:800;letter-spacing:0.3px;">HotGraphic DISC</div>
+        <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">التقرير التنفيذي لتحليل الأنماط السلوكية · Executive Behavioral Profile</div>
+      </div>
+      <div dir="rtl" style="background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:26px 24px;border-radius:0 0 14px 14px;">
+        <h2 style="margin:0 0 8px;color:#0f172a;font-size:20px;">${greetAr}</h2>
+        <p style="margin:0 0 14px;color:#334155;font-size:15px;">
+          يسعدنا إهداؤك <strong>تقرير تحليل الشخصية المهني والقيادي (DISC)</strong> بقيمة <strong>150 ريال سعودي مجاناً</strong> (صالح لـ ${Number(credits) || 1} تقرير تنفيذي كامل بصيغة PDF + مستشار ذكاء اصطناعي).
+        </p>
+
+        <div style="background:#fff7ed;border:2px dashed #F24F26;border-radius:12px;padding:16px;text-align:center;margin:18px 0;">
+          <div style="font-size:12px;color:#9a3412;font-weight:700;margin-bottom:4px;">كود الهدية الخاص بك (صالح لاستخدام واحد فقط)</div>
+          <div style="font-family:monospace;font-size:24px;font-weight:900;letter-spacing:2px;color:#0f172a;">${esc(cleanCode)}</div>
+        </div>
+
+        <div style="text-align:center;margin:22px 0;">
+          <a href="${esc(magicLink)}" style="display:inline-block;background:#F24F26;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:14px 28px;border-radius:10px;">
+            🎁 افتح الرابط وفعّل هديتك تلقائياً
+          </a>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:13.5px;color:#334155;margin-bottom:18px;">
+          <strong style="color:#0f172a;">طريقة الاستخدام السريعة:</strong><br/>
+          1️⃣ اضغط على الزر البرتقالي أعلاه (الكود مدمج داخل الرابط تلقائياً).<br/>
+          2️⃣ سجّل الدخول بحساب Google، وسيُضاف الرصيد المجاني فوراً.<br/>
+          3️⃣ أجب عن الـ24 سؤالاً (5 دقائق) وسيصلك تقريرك الكامل PDF على بريدك الإلكتروني مباشرة.
+        </div>
+
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0;" />
+
+        <div dir="ltr" style="font-size:13px;color:#475569;text-align:left;">
+          <strong>${greetEn}</strong> You've been gifted a complimentary <strong>HotGraphic Executive DISC Report</strong> (150 SAR / $40 value).<br/>
+          Use your built-in gift link: <a href="${esc(magicLink)}" style="color:#F24F26;font-weight:700;">${esc(magicLink)}</a><br/>
+          Or enter single-use code <strong>${esc(cleanCode)}</strong> after signing in with Google.
+        </div>
+
+        <p style="margin:18px 0 0;font-size:11.5px;color:#94a3b8;text-align:center;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
+      </div>
+    </div>`;
+
+  if (process.env.ZEPTOMAIL_TOKEN?.trim()) {
+    const resp = await sendViaZeptoMail({ to: recipient, subject, html, filename: null, pdfBuffer: null });
+    lastEmailStatus = { ok: true, at: new Date().toISOString(), to: recipient, type: "gift-invite", code: cleanCode, provider: "zeptomail", response: resp.slice(0, 160) };
+    return { ok: true, link: magicLink, status: lastEmailStatus };
+  }
+  if (process.env.BREVO_API_KEY?.trim()) {
+    const senderEmail = (process.env.EMAIL_FROM?.trim() || "disc_report@hotgraphicksa.com").replace(/^.*<([^>]+)>$/, "$1");
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": process.env.BREVO_API_KEY.trim(), "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "HotGraphic DISC", email: senderEmail }, to: [{ email: recipient }], subject, htmlContent: html })
+    });
+    if (!res.ok) throw new Error(`Brevo HTTP ${res.status}`);
+    return { ok: true, link: magicLink };
+  }
+  if (process.env.RESEND_API_KEY?.trim()) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: getFromAddress(), to: [recipient], subject, html })
+    });
+    if (!res.ok) throw new Error(`Resend HTTP ${res.status}`);
+    return { ok: true, link: magicLink };
+  }
+  throw new Error("ZEPTOMAIL_TOKEN is not configured.");
+}
+
 /**
  * Fire-and-forget async PDF generation & delivery to user's email.
  * Never throws into the HTTP response path.
