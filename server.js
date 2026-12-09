@@ -15,8 +15,10 @@ import {
   adminSetUserBalances,
   consumeMatchCredit,
   consumeUserCredit,
+  deletePromoCode,
   deleteSeoArticle,
   deleteUserReport,
+  generatePromoCodes,
   getPublicSupabaseConfig,
   getSeoAgentState,
   getSeoArticleBySlug,
@@ -25,11 +27,13 @@ import {
   getUserReportById,
   grantUserCredits,
   isSupabaseConfigured,
+  listPromoCodes,
   listSeoArticles,
   listSupportMessages,
   listUserCreditsAdmin,
   listUserReports,
   recordPaymentOrder,
+  redeemPromoCode,
   saveSeoAgentState,
   saveSeoArticle,
   saveSupportMessage,
@@ -183,6 +187,18 @@ app.delete("/api/reports/:id", async (req, res) => {
   res.json({ deleted: await deleteUserReport(user.id, req.params.id) });
 });
 
+// Redeem Single-Use Gift / Promo Code
+app.post("/api/promo/redeem", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return res.status(401).json({ error: "Please sign in with Google first to redeem your gift code." });
+    const out = await redeemPromoCode({ user, code: req.body?.code });
+    res.json(out);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 // PayPal Universal Point Packs
 app.post("/api/paypal/create-order", async (req, res) => {
   try {
@@ -262,39 +278,22 @@ app.post("/api/disc/generate", async (req, res) => {
   }
 });
 
-// Generate 2-Person Team/Partner DISC Match (Zero-Charge Protection!)
+// Generate 2-Person Team/Partner DISC Match (100% FREE for all users — saves & emails PDF if signed in!)
 app.post("/api/disc/match", async (req, res) => {
   try {
     const user = await getUserFromRequest(req);
-    const isFreeLaunch = LAUNCH_MODE === "free";
-
-    if (!isFreeLaunch) {
-      if (!user) return res.status(401).json({ error: "Please sign in with Google to claim your free Team/Partner DISC Match." });
-      const bal = await getUserBalances(user);
-      if (!bal.hasUnlimited && bal.matchCredits <= 0 && bal.credits <= 0) {
-        return res.status(402).json({ error: "No points remaining. Top up a Universal Point Pack to unlock another Team Match.", ...bal });
-      }
-    }
-
     const report = await generateDiscMatchReport(req.body || {});
     if (!report.aiLive && process.env.GEMINI_API_KEY?.trim()) {
       const ar = String(req.body?.language || "ar") !== "en";
       return res.status(503).json({
         retryable: true,
-        error: ar ? "خادم الذكاء الاصطناعي مزدحم للحظات — لم يُخصم من رصيدك أي شيء! اضغط إعادة المحاولة." : "AI Coach is momentarily busy — zero points charged! Please click Retry."
+        error: ar ? "خادم الذكاء الاصطناعي مزدحم للحظات — اضغط إعادة المحاولة." : "AI Coach is momentarily busy — please click Retry."
       });
-    }
-
-    let bal = null;
-    if (!isFreeLaunch && user) {
-      const spent = await consumeMatchCredit(user);
-      if (!spent.ok) return res.status(402).json({ error: "No points remaining.", ...spent });
-      bal = spent;
     }
 
     const saved = user ? await saveUserReport(user, report) : null;
     const emailQueued = user?.email ? queueReportEmail({ to: user.email, report }) : false;
-    trackReport({ mode: "disc-match", styleCode: `${report.personA.pattern}+${report.personB.pattern}`, language: report.language, user });
+    trackReport({ mode: "disc-match-free", styleCode: `${report.personA.pattern}+${report.personB.pattern}`, language: report.language, user });
 
     const chatToken = `DMT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     chatSessions.set(chatToken, { remaining: 10 });
@@ -305,8 +304,8 @@ app.post("/api/disc/match", async (req, res) => {
       emailedTo: emailQueued ? user.email : null,
       chatToken,
       chatCredits: 10,
-      remainingCredits: bal?.credits ?? null,
-      remainingMatchCredits: bal?.matchCredits ?? null,
+      remainingCredits: null,
+      remainingMatchCredits: null,
       report
     });
   } catch (err) {
@@ -448,6 +447,18 @@ app.post("/api/admin/users/update", requireAdmin, async (req, res) => {
   }
 });
 app.get("/api/admin/support", requireAdmin, async (_req, res) => res.json({ messages: await listSupportMessages(100) }));
+app.get("/api/admin/promos", requireAdmin, async (_req, res) => res.json({ codes: await listPromoCodes() }));
+app.post("/api/admin/promos/generate", requireAdmin, async (req, res) => {
+  try {
+    const created = await generatePromoCodes(req.body || {});
+    res.json({ ok: true, count: created.length, created });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.delete("/api/admin/promos/:code", requireAdmin, async (req, res) => {
+  res.json({ deleted: await deletePromoCode(req.params.code) });
+});
 app.post("/api/admin/support/:id/status", requireAdmin, async (req, res) => {
   res.json({ ok: await updateSupportMessageStatus(req.params.id, req.body?.status || "resolved") });
 });

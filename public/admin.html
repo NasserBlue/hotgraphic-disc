@@ -55,6 +55,28 @@
         </div>
       </div>
 
+      <!-- Single-Use Gift / Promo Code Generator (e.g. 50 Unique One-Use Codes for Relatives) -->
+      <div class="card">
+        <h3 style="margin-top:0;">🎟️ Single-Use Gift / Promo Codes (أكواد هدايا لمرة واحدة)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <input id="promo-count" type="number" value="50" min="1" max="200" style="width:90px;" title="How many codes" />
+          <input id="promo-credits" type="number" value="1" min="1" max="20" style="width:85px;" title="Credits per code" />
+          <input id="promo-label" value="Relatives" placeholder="Batch label (e.g. Relatives)" style="width:180px;" />
+          <input id="promo-prefix" value="HG" placeholder="Prefix" style="width:80px;" />
+          <button class="btn btn-orange" onclick="genPromos()">✨ Generate Unique Codes</button>
+          <button class="btn btn-navy" onclick="copyUnusedPromos()">📋 Copy All Unused</button>
+          <button class="btn btn-outline" onclick="copyWhatsAppInvite()">💬 Copy WhatsApp Msg</button>
+        </div>
+        <div id="promo-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
+        <div id="promo-summary" style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;"></div>
+        <div style="overflow-x:auto;max-height:340px;overflow-y:auto;">
+          <table>
+            <thead><tr><th>Code</th><th>Batch</th><th>Credits</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="promos-body"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Support Inbox -->
       <div class="card">
         <h3 style="margin-top:0;">💬 Client Support Inbox (HotGraphic.KSA@gmail.com)</h3>
@@ -94,8 +116,69 @@
         <div class="kpi"><span>DISC Reports</span><strong>${stats.totals.reports}</strong></div>
         <div class="kpi"><span>AI Coach Qs</span><strong>${stats.totals.chats}</strong></div>
         <div class="kpi"><span>Revenue</span><strong>$${stats.totals.revenueUsd}</strong></div>`;
-      loadUsers(); loadSupport(); loadArticles();
+      loadUsers(); loadPromos(); loadSupport(); loadArticles();
     }
+
+    let cachedPromos = [];
+    async function loadPromos() {
+      const res = await fetch('/api/admin/promos', { headers: { 'x-admin-key': key } });
+      const d = await res.json();
+      cachedPromos = d.codes || [];
+      const unused = cachedPromos.filter(c => !c.used).length;
+      const used = cachedPromos.length - unused;
+      document.getElementById('promo-summary').textContent = `Total: ${cachedPromos.length} · Available: ${unused} · Redeemed: ${used}`;
+      document.getElementById('promos-body').innerHTML = cachedPromos.map(c => `
+        <tr>
+          <td><strong style="font-family:monospace;font-size:0.94rem;">${esc(c.code)}</strong></td>
+          <td>${esc(c.label || '')}</td>
+          <td>+${c.credits || 1}</td>
+          <td>${c.used ? `<span style="color:#64748b;">✔ Used by ${esc(c.usedByEmail || 'user')} (${String(c.usedAt||'').slice(0,10)})</span>` : `<span style="color:#16a34a;font-weight:700;">✅ Available</span>`}</td>
+          <td>
+            ${!c.used ? `<button class="btn btn-outline" onclick="navigator.clipboard?.writeText('${esc(c.code)}')">Copy</button>` : ''}
+            <button class="btn btn-outline" style="color:#dc2626;" onclick="delPromo('${esc(c.code)}')">✕</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted);">No gift codes generated yet. Click "Generate Unique Codes" to create 50 one-use codes!</td></tr>';
+    }
+    window.genPromos = async function() {
+      const msg = document.getElementById('promo-msg');
+      msg.style.color = '#1e293b';
+      msg.textContent = 'Generating unique one-use codes...';
+      const res = await fetch('/api/admin/promos/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+        body: JSON.stringify({
+          count: +document.getElementById('promo-count').value || 50,
+          credits: +document.getElementById('promo-credits').value || 1,
+          label: document.getElementById('promo-label').value || 'Relatives',
+          prefix: document.getElementById('promo-prefix').value || 'HG'
+        })
+      });
+      const d = await res.json();
+      msg.style.color = res.ok ? '#16a34a' : '#dc2626';
+      msg.textContent = res.ok ? `✔ Generated ${d.count} unique single-use codes!` : ('Error: ' + d.error);
+      loadPromos();
+    };
+    window.copyUnusedPromos = function() {
+      const list = cachedPromos.filter(c => !c.used).map((c, i) => `${i + 1}. ${c.code}`).join('\n');
+      if (!list) { alert('No unused codes to copy.'); return; }
+      navigator.clipboard?.writeText(list).then(() => {
+        document.getElementById('promo-msg').style.color = '#16a34a';
+        document.getElementById('promo-msg').textContent = `📋 Copied ${cachedPromos.filter(c=>!c.used).length} unused codes to clipboard!`;
+      });
+    };
+    window.copyWhatsAppInvite = function() {
+      const first = cachedPromos.find(c => !c.used);
+      if (!first) { alert('Generate codes first.'); return; }
+      const txt = `🎁 هدية خاصة لك — تقرير تحليل الشخصية المهني والقيادي (DISC) بقيمة 150 ريال مجاناً!\n\n1️⃣ افتح الرابط وسجّل الدخول بحساب Google:\nhttps://disc.hotgraphicksa.com\n2️⃣ اضغط على زر (🎟️ كود هدية) وأدخل كودك الخاص (صالح لاستخدام واحد فقط):\n${first.code}\n\nبمجرد إكمال الـ24 سؤالاً سيصلك تقريرك التنفيذي الكامل (PDF) على بريدك الإلكتروني مباشرة ✨`;
+      navigator.clipboard?.writeText(txt).then(() => {
+        document.getElementById('promo-msg').style.color = '#16a34a';
+        document.getElementById('promo-msg').textContent = `💬 Copied ready WhatsApp invitation with code ${first.code}!`;
+      });
+    };
+    window.delPromo = async (code) => {
+      await fetch('/api/admin/promos/' + encodeURIComponent(code), { method: 'DELETE', headers: { 'x-admin-key': key } });
+      loadPromos();
+    };
 
     async function loadUsers() {
       const res = await fetch('/api/admin/users', { headers: { 'x-admin-key': key } });

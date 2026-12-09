@@ -28,7 +28,9 @@ services:
       - key: PAYPAL_MODE
         value: live
       - key: PAYPAL_PRICE_USD
-        value: "2.50"
+        value: "40.00"
+      - key: DISC_REPORT_PRICE_USD
+        value: "40.00"
       - key: FREE_SIGNUP_CREDITS
         value: "1"
       - key: FREE_MATCH_CREDITS

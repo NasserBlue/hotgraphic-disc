@@ -263,7 +263,8 @@
         <span class="pill" id="wallet-guest-msg">🎁 سجّل بحساب Google لتحصل على تقرير DISC مجاني + توافق فريق مجاني!</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-outline" id="btn-topup" style="display:none;" onclick="openTopupModal()">⚡ شحن النقاط</button>
+        <button class="btn btn-outline" id="btn-redeem" onclick="openRedeemModal()">🎟️ كود هدية</button>
+        <button class="btn btn-outline" id="btn-topup" style="display:none;" onclick="openTopupModal()">⚡ شراء رصيد (150 ر.س)</button>
       </div>
     </div>
 
@@ -276,7 +277,7 @@
     <!-- Main Feature Tabs -->
     <div class="tabs no-print">
       <button class="tab-btn active" id="tab-disc" onclick="switchTab('disc')">📊 اختبار DISC التنفيذي (24 سؤالاً)</button>
-      <button class="tab-btn" id="tab-match" onclick="switchTab('match')">🤝 توافق فريق العمل والقيادة (شخصان)</button>
+      <button class="tab-btn" id="tab-match" onclick="switchTab('match')">🤝 توافق فريق العمل والقيادة (مجاني)</button>
     </div>
 
     <!-- TAB 1: 24-Question DISC Assessment -->
@@ -438,7 +439,7 @@
 
         <div id="match-status" style="margin-top:12px;font-weight:700;font-size:0.9rem;"></div>
         <button class="btn btn-orange" style="width:100%;padding:14px;font-size:1.02rem;margin-top:12px;" id="btn-gen-match" onclick="submitMatch()">
-          🤝 استخراج دليل التوافق والتكيّف المهني
+          🤝 استخراج دليل التوافق والتكيّف المهني (مجاني)
         </button>
       </div>
 
@@ -453,10 +454,29 @@
         <h3 style="margin:0;" id="topup-title">⚡ شحن رصيد النقاط الشامل (Universal Points)</h3>
         <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeTopupModal()">✕</button>
       </div>
-      <p style="font-size:0.86rem;color:var(--muted);" id="topup-desc">استخدم النقاط لتقارير DISC التنفيذية أو تقارير توافق فرق العمل في أي وقت.</p>
+      <p style="font-size:0.86rem;color:var(--muted);" id="topup-desc">التقرير التنفيذي الكامل (150 ر.س / $40) يشمل ملف PDF تفاعلي + المستشار الذكي. توافق الشخصين مجاني دائماً!</p>
       <div class="pack-grid" id="pack-grid"></div>
       <div id="paypal-btn-slot" style="margin-top:16px;"></div>
       <div id="topup-msg" style="margin-top:10px;font-weight:700;font-size:0.88rem;"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+        <button class="btn btn-outline" style="width:100%;" onclick="closeTopupModal();openRedeemModal();" id="topup-gift-link">🎟️ لديك كود هدية؟ فعّله هنا مجاناً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gift / Promo Code Redeem Modal -->
+  <div class="modal-bg" id="redeem-modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;" id="redeem-title">🎟️ تفعيل كود هدية (استخدام واحد)</h3>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeRedeemModal()">✕</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--muted);" id="redeem-desc">أدخل كود الهدية الخاص بك لإضافة رصيد تقرير DISC التنفيذي مباشرة إلى حسابك.</p>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <input id="redeem-code-in" placeholder="HG-XXXX-XXXX" style="flex:1;direction:ltr;text-transform:uppercase;font-weight:800;letter-spacing:1px;" onkeydown="if(event.key==='Enter')submitRedeemCode()" />
+        <button class="btn btn-orange" id="redeem-btn" onclick="submitRedeemCode()">تفعيل</button>
+      </div>
+      <div id="redeem-msg" style="margin-top:10px;font-weight:700;font-size:0.88rem;"></div>
     </div>
   </div>
 
@@ -498,7 +518,7 @@
     let activeMatchReport = null;
     let activeMatchChatToken = '';
     let matchHistory = [];
-    let selectedPackId = 'pack_5';
+    let selectedPackId = 'pack_1';
     let paypalLoaded = false;
 
     const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -666,8 +686,8 @@
         let html = '';
         if (b.isVip) html += `<span class="pill pill-vip">👑 VIP Unlimited</span>`;
         else if (b.isTrialActive) html += `<span class="pill pill-vip">🎁 7-Day Free Trial</span>`;
-        html += `<span class="pill">⚡ ${lang === 'ar' ? 'نقاط شاملة:' : 'Universal Points:'} ${b.credits}</span>`;
-        html += `<span class="pill">🤝 ${lang === 'ar' ? 'توافق مجاني:' : 'Free Match:'} ${b.matchCredits}</span>`;
+        html += `<span class="pill">⚡ ${lang === 'ar' ? 'رصيد التقارير:' : 'Report Credits:'} ${b.credits}</span>`;
+        html += `<span class="pill" style="background:#dcfce7;color:#166534;">🤝 ${lang === 'ar' ? 'توافق شخصين: مجاني' : '2-Person Match: FREE'}</span>`;
         document.getElementById('wallet-pills').innerHTML = html;
       }
       if (rRes.ok) {
@@ -733,7 +753,8 @@
       document.getElementById('lang-btn').textContent = ar ? 'English' : 'العربية';
       document.getElementById('nav-guides').textContent = ar ? 'الأدلة والمقالات' : 'Guides';
       document.getElementById('nav-support').textContent = ar ? 'الدعم' : 'Support';
-      document.getElementById('btn-topup').textContent = ar ? '⚡ شحن النقاط' : '⚡ Top Up Points';
+      document.getElementById('btn-redeem').textContent = ar ? '🎟️ كود هدية' : '🎟️ Gift Code';
+      document.getElementById('btn-topup').textContent = ar ? '⚡ شراء رصيد (150 ر.س)' : '⚡ Buy Credits (150 SAR)';
       if (currentUser) {
         document.getElementById('auth-btn').textContent = (ar ? 'خروج (' : 'Sign Out (') + (currentUser.email || '').split('@')[0] + ')';
       } else {
@@ -742,7 +763,7 @@
 
       // Main Tabs
       document.getElementById('tab-disc').textContent = ar ? '📊 اختبار DISC التنفيذي (24 سؤالاً)' : '📊 24-Question Executive DISC Test';
-      document.getElementById('tab-match').textContent = ar ? '🤝 توافق فريق العمل والقيادة (شخصان)' : '🤝 2-Person Team & Partner Match';
+      document.getElementById('tab-match').textContent = ar ? '🤝 توافق فريق العمل والقيادة (مجاني)' : '🤝 2-Person Team & Partner Match (FREE)';
 
       // Tab 1: Individual Assessment
       document.getElementById('t-hero-h').textContent = ar ? 'تحليل الشخصية المهني والقيادي (DISC)' : 'Executive DISC Behavioral Assessment';
@@ -800,13 +821,19 @@
         : [['D','D — Commander (Dominant)'],['Di','Di — Trailblazer'],['Dc','Dc — Strategist'],['I','I — Energizer (Influencing)'],['Id','Id — Catalyst'],['Is','Is — Harmonizer'],['S','S — Anchor (Steady)'],['Si','Si — Supporter'],['Sc','Sc — Planner'],['C','C — Analyst (Conscientious)'],['Cd','Cd — Architect'],['Cs','Cs — Specialist']];
       setSelectOptions('ma-style', styleOpts);
       setSelectOptions('mb-style', styleOpts);
-      document.getElementById('btn-gen-match').textContent = ar ? '🤝 استخراج دليل التوافق والتكيّف المهني' : '🤝 Generate Team & Partner Compatibility Guide';
+      document.getElementById('btn-gen-match').textContent = ar ? '🤝 استخراج دليل التوافق والتكيّف المهني (مجاني)' : '🤝 Generate Team & Partner Compatibility Guide (FREE)';
 
       // Modals
-      document.getElementById('topup-title').textContent = ar ? '⚡ شحن رصيد النقاط الشامل (Universal Points)' : '⚡ Top Up Universal Points';
+      document.getElementById('topup-title').textContent = ar ? '⚡ باقات تقارير DISC التنفيذية' : '⚡ Executive DISC Report Packs';
       document.getElementById('topup-desc').textContent = ar
-        ? 'استخدم النقاط لتقارير DISC التنفيذية أو تقارير توافق فرق العمل في أي وقت.'
-        : 'Use Universal Points anytime for Executive DISC Reports or 2-Person Team/Partner Compatibility Guides.';
+        ? 'التقرير التنفيذي الكامل (150 ر.س / $40) يشمل ملف PDF تفاعلي + المستشار الذكي. توافق الشخصين مجاني دائماً!'
+        : 'Full Executive DISC Report (150 SAR / $40) includes clickable PDF + Live AI Coach. 2-Person Match is always FREE!';
+      document.getElementById('topup-gift-link').textContent = ar ? '🎟️ لديك كود هدية؟ فعّله هنا مجاناً' : '🎟️ Have a Gift Code? Redeem it here';
+      document.getElementById('redeem-title').textContent = ar ? '🎟️ تفعيل كود هدية (استخدام واحد)' : '🎟️ Redeem Single-Use Gift Code';
+      document.getElementById('redeem-desc').textContent = ar
+        ? 'أدخل كود الهدية الخاص بك لإضافة رصيد تقرير DISC التنفيذي مباشرة إلى حسابك.'
+        : 'Enter your single-use gift code to add an Executive DISC Report credit instantly to your account.';
+      document.getElementById('redeem-btn').textContent = ar ? 'تفعيل' : 'Redeem';
       document.getElementById('sup-title').textContent = ar ? '💬 الدعم والتواصل (HotGraphic.KSA@gmail.com)' : '💬 Support & Contact (HotGraphic.KSA@gmail.com)';
       setSelectOptions('sup-cat', ar
         ? [['general', 'استفسار عام'], ['payment', 'مشكلة دفع أو نقاط'], ['feedback', 'اقتراح تطوير']]
@@ -1789,14 +1816,54 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
     };
 
-    // PayPal Top-Up Modal
+    // PayPal Top-Up Modal & Gift Code Redemption
+    window.openRedeemModal = function() {
+      document.getElementById('redeem-msg').textContent = '';
+      document.getElementById('redeem-modal').classList.add('open');
+      setTimeout(() => document.getElementById('redeem-code-in')?.focus(), 60);
+    };
+    window.closeRedeemModal = function() { document.getElementById('redeem-modal').classList.remove('open'); };
+    window.submitRedeemCode = async function() {
+      const msg = document.getElementById('redeem-msg');
+      const code = document.getElementById('redeem-code-in').value.trim();
+      if (!currentUser || !sessionToken) {
+        msg.style.color = '#1e293b';
+        msg.textContent = lang === 'ar' ? '🔐 يرجى تسجيل الدخول بـ Google أولاً لتفعيل كود الهدية...' : '🔐 Please sign in with Google first to redeem your code...';
+        setTimeout(() => handleAuthClick(), 600);
+        return;
+      }
+      if (!code) { msg.style.color = '#dc2626'; msg.textContent = lang === 'ar' ? 'يرجى إدخال الكود.' : 'Please enter your code.'; return; }
+      msg.style.color = '#1e293b';
+      msg.textContent = lang === 'ar' ? '⏳ جاري التحقق من الكود...' : '⏳ Verifying code...';
+      try {
+        const res = await fetch('/api/promo/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionToken },
+          body: JSON.stringify({ code })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed');
+        msg.style.color = '#16a34a';
+        msg.textContent = lang === 'ar'
+          ? `🎉 تم التفعيل بنجاح! أُضيف +${d.creditsGranted} رصيد تقرير إلى حسابك (الرصيد الحالي: ${d.credits}).`
+          : `🎉 Redeemed! Added +${d.creditsGranted} report credit (New Balance: ${d.credits}).`;
+        document.getElementById('redeem-code-in').value = '';
+        refreshWalletAndSaved();
+        setTimeout(closeRedeemModal, 1800);
+      } catch (err) {
+        msg.style.color = '#dc2626';
+        msg.textContent = '⚠ ' + err.message;
+      }
+    };
+
     window.openTopupModal = function() {
       const packs = cfg.paypal?.packs || [];
       document.getElementById('pack-grid').innerHTML = packs.map(p => `
         <div class="pack-card ${p.id === selectedPackId ? 'selected' : ''}" onclick="selectPack('${p.id}')">
           ${p.badgeAr ? `<div class="pill" style="background:#F24F26;color:#fff;margin-bottom:4px;">${lang==='ar'?p.badgeAr:p.badgeEn}</div>` : ''}
-          <div style="font-weight:800;font-size:1rem;">${lang==='ar'?p.labelAr:p.labelEn}</div>
-          <div style="font-size:1.25rem;font-weight:900;color:var(--orange);">$${p.priceUsd}</div>
+          <div style="font-weight:800;font-size:0.98rem;">${lang==='ar'?p.labelAr:p.labelEn}</div>
+          <div style="font-size:1.2rem;font-weight:900;color:var(--orange);margin-top:4px;">${p.priceSar ? (lang==='ar' ? `${p.priceSar} ر.س` : `${p.priceSar} SAR`) : `$${p.priceUsd}`}</div>
+          <div style="font-size:0.78rem;color:var(--muted);font-weight:700;">($${p.priceUsd} USD)</div>
         </div>`).join('');
       document.getElementById('topup-modal').classList.add('open');
       mountPayPalButtons();

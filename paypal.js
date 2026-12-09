@@ -13,11 +13,11 @@ export function isPayPalConfigured() {
 }
 
 export function getCreditPacks() {
-  const singleUsd = Number(process.env.PAYPAL_PRICE_USD || "2.50") || 2.50;
+  const singleUsd = Number(process.env.DISC_REPORT_PRICE_USD || "40.00") || 40.0;
   return [
-    { id: "pack_1",  credits: 1,  priceUsd: singleUsd.toFixed(2), labelEn: "1 Point",  labelAr: "نقطة واحدة", badgeEn: "",          badgeAr: "" },
-    { id: "pack_5",  credits: 5,  priceUsd: "9.00",               labelEn: "5 Points", labelAr: "5 نقاط",     badgeEn: "Save 28%",  badgeAr: "وفر 28%" },
-    { id: "pack_12", credits: 12, priceUsd: "18.00",              labelEn: "12 Points",labelAr: "12 نقطة",    badgeEn: "Best Value",badgeAr: "الأكثر توفيراً" }
+    { id: "pack_1",  credits: 1,  priceUsd: singleUsd.toFixed(2), priceSar: "150",   labelEn: "1 Executive Report", labelAr: "تقرير تنفيذي واحد", badgeEn: "",          badgeAr: "" },
+    { id: "pack_3",  credits: 3,  priceUsd: "100.00",             priceSar: "375",   labelEn: "3 Reports Pack",     labelAr: "باقة 3 تقارير",     badgeEn: "Save 17%",  badgeAr: "وفر 17%" },
+    { id: "pack_10", credits: 10, priceUsd: "267.00",             priceSar: "1,000", labelEn: "10 Team Reports",    labelAr: "باقة 10 تقارير",    badgeEn: "Save 33%",  badgeAr: "وفر 33%" }
   ];
 }
 

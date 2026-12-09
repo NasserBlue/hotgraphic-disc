@@ -4,6 +4,7 @@
  */
 
 import fs from "fs";
+import crypto from "crypto";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createClient } from "@supabase/supabase-js";
@@ -44,6 +45,7 @@ const LOCAL_REPORTS = path.join(DATA_DIR, "disc_saved_reports.json");
 const LOCAL_ARTICLES = path.join(DATA_DIR, "disc_seo_articles.json");
 const LOCAL_AGENT = path.join(DATA_DIR, "disc_seo_agent_state.json");
 const LOCAL_SUPPORT = path.join(DATA_DIR, "disc_support_messages.json");
+const LOCAL_PROMOS = path.join(DATA_DIR, "disc_promo_codes.json");
 
 export async function getUserFromRequest(req) {
   if (!supabaseAdmin) return null;
@@ -396,4 +398,101 @@ export async function updateSupportMessageStatus(id, status = "resolved") {
   const row = list.find((m) => m.id === id);
   if (row) { row.status = status; writeJson(LOCAL_SUPPORT, list); return true; }
   return false;
+}
+
+// Single-Use Gift / Promo Codes (Stored in Supabase `disc_seo_agent_state` row `promo_codes_v1` — zero extra SQL needed!)
+const PROMO_ROW_ID = "promo_codes_v1";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes confusing 0/O/1/I
+
+function makeRandomPromoCode(prefix = "HG") {
+  const bytes = crypto.randomBytes(8);
+  let s = "";
+  for (let i = 0; i < 8; i++) s += CODE_CHARS[bytes[i] % CODE_CHARS.length];
+  const cleanPrefix = String(prefix || "HG").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "HG";
+  return `${cleanPrefix}-${s.slice(0, 4)}-${s.slice(4, 8)}`;
+}
+
+async function readPromoStore() {
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin.from("disc_seo_agent_state").select("state_json").eq("id", PROMO_ROW_ID).maybeSingle();
+    if (data?.state_json && Array.isArray(data.state_json.codes)) {
+      return data.state_json.codes;
+    }
+    return [];
+  }
+  return readJson(LOCAL_PROMOS, []);
+}
+
+async function writePromoStore(codes) {
+  if (supabaseAdmin) {
+    const { error } = await supabaseAdmin
+      .from("disc_seo_agent_state")
+      .upsert({ id: PROMO_ROW_ID, state_json: { codes }, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+    return;
+  }
+  writeJson(LOCAL_PROMOS, codes);
+}
+
+export async function listPromoCodes() {
+  return await readPromoStore();
+}
+
+export async function generatePromoCodes({ count = 50, credits = 1, label = "Relatives", prefix = "HG" } = {}) {
+  const safeCount = Math.max(1, Math.min(200, Math.floor(Number(count) || 50)));
+  const safeCredits = Math.max(1, Math.min(20, Math.floor(Number(credits) || 1)));
+  const cleanLabel = String(label || "Gift Batch").trim().slice(0, 60);
+  const existing = await readPromoStore();
+  const seen = new Set(existing.map((c) => c.code));
+  const created = [];
+  const now = new Date().toISOString();
+
+  while (created.length < safeCount) {
+    const code = makeRandomPromoCode(prefix);
+    if (seen.has(code)) continue;
+    seen.add(code);
+    created.push({
+      code,
+      credits: safeCredits,
+      label: cleanLabel,
+      used: false,
+      usedByEmail: null,
+      usedByUserId: null,
+      usedAt: null,
+      createdAt: now
+    });
+  }
+
+  const next = [...created, ...existing];
+  await writePromoStore(next);
+  return created;
+}
+
+export async function redeemPromoCode({ user, code }) {
+  if (!user?.id) throw new Error("Sign in with Google first to redeem a gift code.");
+  const normalized = String(code || "").trim().toUpperCase();
+  if (!normalized) throw new Error("Please enter your gift code.");
+
+  const codes = await readPromoStore();
+  const item = codes.find((c) => c.code === normalized);
+  if (!item) throw new Error("Invalid gift code. Please check the letters and try again.");
+  if (item.used) throw new Error("This single-use gift code has already been redeemed.");
+
+  item.used = true;
+  item.usedByEmail = user.email || "";
+  item.usedByUserId = user.id;
+  item.usedAt = new Date().toISOString();
+  await writePromoStore(codes);
+
+  const bal = await grantUserCredits(user, item.credits || 1);
+  return { ok: true, code: item.code, creditsGranted: item.credits || 1, ...bal };
+}
+
+export async function deletePromoCode(code) {
+  const normalized = String(code || "").trim().toUpperCase();
+  const codes = await readPromoStore();
+  const next = codes.filter((c) => c.code !== normalized);
+  if (next.length === codes.length) return false;
+  await writePromoStore(next);
+  return true;
 }
