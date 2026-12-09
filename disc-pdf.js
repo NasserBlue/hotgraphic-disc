@@ -99,14 +99,18 @@ async function resolveBrowserLaunchOptions() {
     }
   }
 
-  // Linux / Render Free Tier fallback via @sparticuz/chromium
+  // Linux / Render Free Tier fallback via @sparticuz/chromium (512MB RAM optimized!)
   const chromiumMod = await import("@sparticuz/chromium");
   const chromium = chromiumMod.default || chromiumMod;
+  chromium.setGraphicsMode = false;
   const executablePath = await chromium.executablePath();
   return {
     executablePath,
-    headless: chromium.headless ?? true,
-    args: [...(chromium.args || []), "--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"]
+    headless: "shell",
+    args: puppeteer.defaultArgs({
+      args: [...(chromium.args || []), "--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"],
+      headless: "shell"
+    })
   };
 }
 
