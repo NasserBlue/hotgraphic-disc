@@ -107,10 +107,7 @@ async function resolveBrowserLaunchOptions() {
   return {
     executablePath,
     headless: "shell",
-    args: puppeteer.defaultArgs({
-      args: [...(chromium.args || []), "--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"],
-      headless: "shell"
-    })
+    args: [...(chromium.args || []), "--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"]
   };
 }
 
@@ -1358,11 +1355,11 @@ export function buildDiscPdfHtml(r) {
     <tbody>
       <tr>
         <td><strong>${ar ? "نقاط القوة" : "Strengths"}</strong></td>
-        ${["D", "I", "S", "C"].map((k) => `<td>${(ar ? p3.powerTeamTable?.[k]?.arStrengths : p3.powerTeamTable?.[k]?.enStrengths || []).map((x) => `• ${esc(x)}`).join("<br>")}</td>`).join("")}
+        ${["D", "I", "S", "C"].map((k) => `<td>${((ar ? p3.powerTeamTable?.[k]?.arStrengths : p3.powerTeamTable?.[k]?.enStrengths) || []).map((x) => `• ${esc(x)}`).join("<br>")}</td>`).join("")}
       </tr>
       <tr>
         <td><strong>${ar ? "سلوك العمل" : "Workplace Behaviors"}</strong></td>
-        ${["D", "I", "S", "C"].map((k) => `<td>${(ar ? p3.powerTeamTable?.[k]?.arBehaviors : p3.powerTeamTable?.[k]?.enBehaviors || []).map((x) => `• ${esc(x)}`).join("<br>")}</td>`).join("")}
+        ${["D", "I", "S", "C"].map((k) => `<td>${((ar ? p3.powerTeamTable?.[k]?.arBehaviors : p3.powerTeamTable?.[k]?.enBehaviors) || []).map((x) => `• ${esc(x)}`).join("<br>")}</td>`).join("")}
       </tr>
       <tr>
         <td><strong>${ar ? "اسم عضو الفريق ودوره" : "Team Member & Role"}</strong></td>
