@@ -1,12 +1,25 @@
 /**
- * HotGraphic DISC — Executive Individual DISC Report Engine
- * Combines exact psychometric dual-graph scoring (Adapted + Natural + 12 Tendencies + SVGs)
- * with fast 3-pool Gemini 3.5 Flash executive coaching narrative (AR/EN, Male/Female, Work/Social/Family).
+ * HotGraphic DISC — Comprehensive 3-Part Executive Individual DISC Report Engine
+ * Mirrors the depth and richness of a 30–40 page certified executive DISC report (100% original bilingual AR/EN):
+ * - PART I: Understanding ALL 4 DISC Styles (Descriptors, 16-Row Deeper Look Matrix incl. Conflict, 4 Communication Guides)
+ * - PART II: Understanding Yourself (6-Paragraph Profile, 8-Point Style Overview, Full 6-Level Highlighted Word Sketch Tables
+ *            for Adapted & Natural, Dual eGraphs, 8-Zone Wheel, Communication DO/DON'T, Motivations/Needs, Org Value,
+ *            Stress & Conflict, Growth Areas, Concrete Actionable Productivity & Home/Work System Plan,
+ *            Full 12 Behavioral Tendencies Summary + Detailed Dual-Bar Cards, Summary Worksheet)
+ * - PART III: Understanding Others & Adaptability (2 Power Questions, Pace & Priority Tension Map, Direct/Open & Pace/Priority
+ *            Modification Tables, Full 4-Arena Adaptability Playbook, DISC Power Team Builder)
  */
 
 import { scoreDiscAssessment } from "./disc-scoring.js";
-import { CORE_STYLES } from "./disc-data.js";
+import { CORE_STYLES, WORD_SKETCH } from "./disc-data.js";
 import { buildDualBarChartSvg, buildTendencyBarSvg, buildWheelSvg } from "./disc-svg.js";
+import {
+  ADAPT_MODIFY_GUIDES,
+  COMMUNICATING_WITH_STYLES,
+  DEEPER_LOOK_MATRIX,
+  POWER_TEAM_TABLE,
+  buildTendencyNarrative
+} from "./disc-reference-data.js";
 
 const GEMINI_POOLS = [
   { model: "gemini-3.5-flash", disableThinking: true },
@@ -14,7 +27,7 @@ const GEMINI_POOLS = [
   { model: "gemini-3.1-flash-lite", disableThinking: false }
 ];
 
-async function callGeminiJson(prompt, timeoutMs = 45000) {
+async function callGeminiJson(prompt, timeoutMs = 55000) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return { ok: false, error: "GEMINI_API_KEY missing" };
 
@@ -26,7 +39,7 @@ async function callGeminiJson(prompt, timeoutMs = 45000) {
       const generationConfig = {
         temperature: 0.55,
         responseMimeType: "application/json",
-        maxOutputTokens: 4096
+        maxOutputTokens: 6500
       };
       if (pool.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
@@ -60,141 +73,147 @@ async function callGeminiJson(prompt, timeoutMs = 45000) {
   return { ok: false, error: lastErr };
 }
 
-function buildFallbackNarrative({ name, gender, lang, scoring }) {
+function buildFullWordSketchMatrix(lang = "ar") {
   const ar = lang !== "en";
-  const natStyle = scoring.primaryNatural[ar ? "ar" : "en"];
-  const adpStyle = scoring.primaryAdapted[ar ? "ar" : "en"];
+  const headerRows = {
+    focus: {
+      label: ar ? "التركيز (DISC Focus)" : "DISC Focus",
+      D: CORE_STYLES.D[ar ? "ar" : "en"].focus,
+      I: CORE_STYLES.I[ar ? "ar" : "en"].focus,
+      S: CORE_STYLES.S[ar ? "ar" : "en"].focus,
+      C: CORE_STYLES.C[ar ? "ar" : "en"].focus
+    },
+    needs: {
+      label: ar ? "الاحتياجات (Needs)" : "Needs",
+      D: CORE_STYLES.D[ar ? "ar" : "en"].needs,
+      I: CORE_STYLES.I[ar ? "ar" : "en"].needs,
+      S: CORE_STYLES.S[ar ? "ar" : "en"].needs,
+      C: CORE_STYLES.C[ar ? "ar" : "en"].needs
+    },
+    emotions: {
+      label: ar ? "المشاعر (Emotions)" : "Emotions",
+      D: CORE_STYLES.D[ar ? "ar" : "en"].emotions,
+      I: CORE_STYLES.I[ar ? "ar" : "en"].emotions,
+      S: CORE_STYLES.S[ar ? "ar" : "en"].emotions,
+      C: CORE_STYLES.C[ar ? "ar" : "en"].emotions
+    },
+    fears: {
+      label: ar ? "المخاوف (Fears)" : "Fears",
+      D: CORE_STYLES.D[ar ? "ar" : "en"].fears,
+      I: CORE_STYLES.I[ar ? "ar" : "en"].fears,
+      S: CORE_STYLES.S[ar ? "ar" : "en"].fears,
+      C: CORE_STYLES.C[ar ? "ar" : "en"].fears
+    }
+  };
+
+  const levels = [6, 5, 4, 3, 2, 1].map((lvl) => ({
+    level: lvl,
+    D: WORD_SKETCH.D[lvl][ar ? "ar" : "en"],
+    I: WORD_SKETCH.I[lvl][ar ? "ar" : "en"],
+    S: WORD_SKETCH.S[lvl][ar ? "ar" : "en"],
+    C: WORD_SKETCH.C[lvl][ar ? "ar" : "en"]
+  }));
+
+  return { headerRows, levels };
+}
+
+function buildFallbackNarrative({ name, lang, scoring }) {
+  const ar = lang !== "en";
+  const nat = scoring.primaryNatural[ar ? "ar" : "en"];
+  const adp = scoring.primaryAdapted[ar ? "ar" : "en"];
   const arch = ar ? scoring.archetype.ar : scoring.archetype.en;
 
   if (!ar) {
     return {
-      executiveSummary: `${name}'s DISC profile combines an Adapted ${scoring.adaptedPattern} style (${scoring.adaptedCode4}) with a Natural ${scoring.naturalPattern} core (${scoring.naturalCode4}) — the ${arch} pattern. In ${scoring.focus} settings, ${name} leans toward ${adpStyle.focus.toLowerCase()}, while naturally operating with ${natStyle.pace.toLowerCase()} ${natStyle.priority.toLowerCase()} energy.`,
+      executiveSummary: `${name}'s DISC profile blends Adapted ${scoring.adaptedPattern} (${scoring.adaptedCode4}) with Natural ${scoring.naturalPattern} (${scoring.naturalCode4}) — the ${arch} archetype.`,
       generalCharacteristics: [
-        `${name} approaches challenges through ${natStyle.strength.toLowerCase()}, bringing reliable consistency and clear behavioral rhythm.`,
-        `When adapting to ${scoring.focus} demands, ${name} emphasizes ${adpStyle.needs.toLowerCase()} while protecting quality and momentum.`,
-        scoring.significantShifts.length
-          ? `Noticeable energy adaptation appears between Natural and Adapted graphs (${scoring.significantShifts.map((s) => `${s.trait}: ${s.natural}→${s.adapted}`).join(", ")}), showing conscious effort to meet environmental expectations.`
-          : `Adapted and Natural scores align closely, allowing ${name} to operate comfortably with minimal role-stretch fatigue.`
+        `${name} naturally relies on ${nat.strength.toLowerCase()}, approaching responsibilities with ${nat.pace.toLowerCase()} ${nat.priority.toLowerCase()} clarity.`,
+        `In ${scoring.focus} environments, ${name} emphasizes ${adp.focus.toLowerCase()} to maintain dependable standards.`
       ],
+      styleOverview: {
+        emotionalCharacteristic: nat.emotions,
+        goals: adp.needs,
+        howOthersValued: nat.strength,
+        influencesGroup: adp.strength,
+        valueToOrganization: nat.strength,
+        cautions: nat.overextended,
+        underPressure: adp.overextended,
+        fears: nat.fears
+      },
       energyStretchNote: scoring.significantShifts.length
-        ? `Significant adaptation detected (${scoring.significantShifts.map((s) => `${s.trait} ${s.natural}→${s.adapted}`).join(", ")}). Schedule regular recharge blocks so prolonged flexing doesn't cause burnout.`
-        : `Low energy stretch: your work behavior aligns naturally with your core instincts.`,
-      communicationDo: [
-        `Respect ${name}'s preference for ${natStyle.pace.toLowerCase()} and ${natStyle.priority.toLowerCase()} discussions.`,
-        `Provide clear expectations aligned with ${adpStyle.focus.toLowerCase()}.`,
-        `Acknowledge ${name}'s strengths in ${natStyle.strength.toLowerCase()}.`,
-        `Allow space for thoughtful feedback before rushing major decisions.`,
-        `Follow through reliably on agreed timelines and commitments.`
-      ],
-      communicationDont: [
-        `Trigger unnecessary stress around ${natStyle.fears.toLowerCase()}.`,
-        `Force sudden last-minute changes without explaining the logic and impact.`,
-        `Dismiss ${name}'s carefully considered observations or push aggressively.`,
-        `Make vague promises without clear backup plans.`
-      ],
-      motivationsWants: [
-        `Recognition for ${natStyle.strength.toLowerCase()} over the long term.`,
-        `Access to ${adpStyle.needs.toLowerCase()}.`,
-        `Working with trustworthy, competent colleagues.`
-      ],
-      coreNeeds: [
-        `Clarity on goals, roles, and expectations.`,
-        `Protection from chaotic surprises around ${natStyle.fears.toLowerCase()}.`,
-        `Constructive, respectful feedback.`
-      ],
-      organizationStrengths: [
-        `Brings ${natStyle.strength.toLowerCase()} to critical projects.`,
-        `Balances ${scoring.adaptedPattern} execution with ${scoring.naturalPattern} instincts.`,
-        `Maintains steady standards and practical reliability.`
-      ],
-      workStyleTendencies: [
-        `Natural pace: ${natStyle.pace}; primary focus: ${natStyle.priority}.`,
-        `Tends to evaluate situations through ${adpStyle.focus.toLowerCase()}.`,
-        `Prefers structured clarity and predictable follow-through.`
-      ],
-      idealEnvironment: [
-        `Clear standards and genuine mutual respect.`,
-        `Room to leverage ${natStyle.strength.toLowerCase()}.`,
-        `Low politics and transparent communication.`
-      ],
-      underStressSelfView: [natStyle.descriptors[0], natStyle.descriptors[1], natStyle.descriptors[2], natStyle.descriptors[3]],
-      underStressOthersView: [`Over-extending ${natStyle.overextended.toLowerCase()}`, `Becoming overly guarded or tense under pressure`, `Pulling back when expectations feel unclear`],
-      underStressNeeds: [`Space to reset pace`, `Clear priorities without chaos`, `Calm, respectful communication`],
-      conflictStrategies: [
-        `State expectations and boundaries early before frustration builds.`,
-        `Separate process disagreements from personal relationships.`,
-        `Clarify timelines and desired outcomes directly.`
-      ],
-      growthAreas: [
-        `Watch for overextending strength: ${natStyle.overextended}.`,
-        `Practice flexing pace and openness when collaborating with opposite DISC styles.`,
-        `Set clear boundaries so you stay focused on highest-impact priorities.`
+        ? `Adaptation stretch detected (${scoring.significantShifts.map((s) => `${s.trait}: ${s.natural}→${s.adapted}`).join(", ")}).`
+        : `Natural and Adapted styles align comfortably.`,
+      communicationDo: [`Respect ${name}'s ${nat.pace.toLowerCase()} pace`, `Focus on ${adp.focus.toLowerCase()}`],
+      communicationDont: [`Do not trigger stress around ${nat.fears.toLowerCase()}`],
+      motivationsWants: [adp.needs, nat.needs],
+      coreNeeds: [nat.needs, `Clear expectations`],
+      organizationStrengths: [nat.strength, adp.strength],
+      workStyleTendencies: [nat.pace, nat.priority],
+      idealEnvironment: [`Clear standards`, `Mutual respect`],
+      underStressSelfView: nat.descriptors.slice(0, 4),
+      underStressOthersView: [nat.overextended, adp.overextended],
+      underStressNeeds: [`Structured calm`, `Clear priorities`],
+      conflictPatterns: [`Tends to protect ${nat.focus.toLowerCase()} when pressure escalates.`],
+      conflictStrategies: [`Clarify expectations early`, `Separate process critique from personal worth`],
+      growthAreas: [`Balance ${nat.overextended.toLowerCase()}`],
+      actionableProductivityPlan: [
+        {
+          title: "Unified Home-and-Work Project Command Center",
+          why: "Prevents mental friction and protects continuity across locations.",
+          steps: "Set up a single cloud workspace (Notion, Trello, or synced desktop folders) accessible from both home and office so projects never stall when you switch environments."
+        },
+        {
+          title: "80% Decision & Shipping Rule",
+          why: "Protects momentum without sacrificing your core standards.",
+          steps: "Assign a hard timer on non-critical decisions so perfectionism only goes to top-20% high-impact tasks."
+        }
       ]
     };
   }
 
   return {
-    executiveSummary: `يجمع ملف DISC الخاص بـ ${name} بين النمط المتكيّف (${scoring.adaptedPattern} — ${scoring.adaptedCode4}) والنمط الفطري (${scoring.naturalPattern} — ${scoring.naturalCode4}) ضمن شخصية "${arch}". في بيئة ${scoring.focus === "work" ? "العمل" : scoring.focus === "social" ? "الحياة الاجتماعية" : "الأسرة"}، يميل أسلوبه نحو ${adpStyle.focus} بينما تنبع طاقته الفطرية من ${natStyle.pace} و${natStyle.priority}.`,
+    executiveSummary: `يجمع ملف DISC التنفيذي لـ ${name} بين النمط المتكيّف (${scoring.adaptedPattern} — ${scoring.adaptedCode4}) والنمط الفطري (${scoring.naturalPattern} — ${scoring.naturalCode4}) ضمن شخصية "${arch}".`,
     generalCharacteristics: [
-      `يتعامل ${name} مع المواقف بأسلوب ${natStyle.strength}، مما يمنح المحيطين به وضوحاً وثقة وموثوقية عملية.`,
-      `في بيئة ${scoring.focus === "work" ? "العمل" : "التعامل اليومي"}، يركّز على ${adpStyle.needs} مع الحفاظ على جودة الأداء واتزان الخطوات.`,
-      scoring.significantShifts.length
-        ? `يظهر تكيّف ملحوظ بين النمط الفطري والمتكيّف (${scoring.significantShifts.map((s) => `${s.trait}: ${s.natural}←${s.adapted}`).join("، ")})، ما يعكس وعياً بمتطلبات الدور الحالي وضرورة تجديد الطاقة بانتظام.`
-        : `تنسجم درجات النمط المتكيّف والفطري بتقارب مريح، مما يقلل إجهاد التكيّف ويدعم الأداء المستدام.`
+      `يميل ${name} بفطرته إلى ${nat.strength}، مما يمنح المحيطين به وضوحاً وموثوقية عالية في إنجاز المهام.`,
+      `في بيئة العمل الحالية، يركّز على ${adp.focus} مع الحفاظ على المعايير والاستقرار.`
     ],
+    styleOverview: {
+      emotionalCharacteristic: nat.emotions,
+      goals: adp.needs,
+      howOthersValued: nat.strength,
+      influencesGroup: adp.strength,
+      valueToOrganization: nat.strength,
+      cautions: nat.overextended,
+      underPressure: adp.overextended,
+      fears: nat.fears
+    },
     energyStretchNote: scoring.significantShifts.length
-      ? `يوجد فارق تكيّف واضح (${scoring.significantShifts.map((s) => `${s.trait}: ${s.natural}←${s.adapted}`).join("، ")}). احرص على أوقات راحة متوازنة حتى لا يسبب بذل هذا الجهد الإضافي إرهاقاً على المدى الطويل.`
-      : `تكيّف مريح ومتوازن: أسلوبك الحالي منسجم بدرجة عالية مع طبيعتك الفطرية.`,
-    communicationDo: [
-      `احترم تفضيل ${name} لأسلوب ${natStyle.pace} و${natStyle.priority}.`,
-      `قدّم له توقعات واضحة ومتسقة مع ${adpStyle.focus}.`,
-      `قدّر بصدق ما يقدمه من ${natStyle.strength}.`,
-      `امنحه وقتاً كافياً للمناقشة المدروسة قبل القرارات الكبرى.`,
-      `التزم بالوعود والمواعيد المتفق عليها بمصداقية.`
-    ],
-    communicationDont: [
-      `إثارة التوتر المرتبط بـ ${natStyle.fears}.`,
-      `فرض تغييرات مفاجئة دون توضيح المنطق والسبب.`,
-      `التقليل من ملاحظاته الدقيقة أو الضغط عليه بأسلوب هجومي.`,
-      `تقديم وعود عامة دون خطة تنفيذ واقعية.`
-    ],
-    motivationsWants: [
-      `التقدير الصادق لـ ${natStyle.strength} على المدى الطويل.`,
-      `توفر بيئة تدعم ${adpStyle.needs}.`,
-      `العمل مع زملاء أكفاء وصادقين.`
-    ],
-    coreNeeds: [
-      `وضوح الأهداف والأدوار والمعايير.`,
-      `الحماية من الفوضى المفاجئة المرتبطة بـ ${natStyle.fears}.`,
-      `ملاحظات تطويرية هادئة وموضوعية.`
-    ],
-    organizationStrengths: [
-      `يقدّم للمؤسسة قوة واضحة في ${natStyle.strength}.`,
-      `يجمع بذكاء بين أداء ${scoring.adaptedPattern} وطبيعة ${scoring.naturalPattern}.`,
-      `يحافظ على جودة ثابتة والتزام يمكن الاعتماد عليه.`
-    ],
-    workStyleTendencies: [
-      `الوتيرة الفطرية: ${natStyle.pace}، والأولوية الأساسية: ${natStyle.priority}.`,
-      `يميل لتقييم المواقف من زاوية ${adpStyle.focus}.`,
-      `يفضّل الوضوح المنهجي والمتابعة المنضبطة.`
-    ],
-    idealEnvironment: [
-      `معايير واضحة واحترام متبادل بين أعضاء الفريق.`,
-      `مساحة للاستفادة من مهارته في ${natStyle.strength}.`,
-      `تواصل شفاف وبيئة خالية من التوتر غير المبرر.`
-    ],
-    underStressSelfView: [natStyle.descriptors[0], natStyle.descriptors[1], natStyle.descriptors[2], natStyle.descriptors[3]],
-    underStressOthersView: [`المبالغة في ${natStyle.overextended}`, `التحفظ الزائد أو التصلّب المؤقت تحت الضغط`, `الانسحاب الهادئ عند غياب الوضوح`],
-    underStressNeeds: [`تهدئة الوتيرة لاستعادة التوازن`, `ترتيب الأولويات بوضوح دون فوضى`, `تواصل محترم وداعم`],
-    conflictStrategies: [
-      `التعبير المبكر عن الاحتياجات والحدود قبل تراكم الضغوط.`,
-      `فصل الاختلاف حول إجراءات العمل عن العلاقة الشخصية.`,
-      `توضيح التوقعات والمواعيد بدقة ومنطق.`
-    ],
-    growthAreas: [
-      `الانتباه لعدم المبالغة في نقطة القوة: ${natStyle.overextended}.`,
-      `التدرب على مرونة الوتيرة والانفتاح مع الأنماط المختلفة عنه.`,
-      `تحديد أولويات واضحة وتجنب تشتيت الطاقة في التزامات زائدة.`
+      ? `يوجد فارق تكيّف ملحوظ (${scoring.significantShifts.map((s) => `${s.trait}: ${s.natural}←${s.adapted}`).join("، ")}).`
+      : `تكيّف مريح ومنسجم مع الطبيعة الفطرية.`,
+    communicationDo: [`احترم أسلوب ${name} في ${nat.pace}`, `ركز على ${adp.focus}`],
+    communicationDont: [`تجنب إثارة التوتر المرتبط بـ ${nat.fears}`],
+    motivationsWants: [adp.needs, nat.needs],
+    coreNeeds: [nat.needs, "وضوح التوقعات والأدوار"],
+    organizationStrengths: [nat.strength, adp.strength],
+    workStyleTendencies: [nat.pace, nat.priority],
+    idealEnvironment: ["معايير واضحة", "احترام متبادل"],
+    underStressSelfView: nat.descriptors.slice(0, 4),
+    underStressOthersView: [nat.overextended, adp.overextended],
+    underStressNeeds: ["تهدئة الوتيرة", "ترتيب الأولويات بوضوح"],
+    conflictPatterns: [`يميل لحماية ${nat.focus} عند تصاعد الضغط.`],
+    conflictStrategies: ["التعبير المبكر عن التوقعات", "فصل نقد الإجراءات عن العلاقة الشخصية"],
+    growthAreas: [`موازنة ${nat.overextended}`],
+    actionableProductivityPlan: [
+      {
+        title: "تجهيز محطة عمل ومشاريع موحّدة بين البيت والمكتب",
+        why: "تمنحك هدوءاً وتحكماً وتقلل ضغط التكيّف وتسمح بمتابعة مشاريعك بسلاسة من أي مكان.",
+        steps: "رتّب جهاز الكمبيوتر الشخصي وملفاتك السحابية (Google Drive / Notion / مجلدات موحدة) بحيث يمكنك إدارة ومتابعة مشاريعك من المنزل بنفس كفاءة المكتب دون تشتيت."
+      },
+      {
+        title: "قاعدة الـ 80% لحسم القرارات وتفادي التأخير",
+        why: "تحافظ على الجودة العالية في الأولويات القصوى دون تعطيل المهام اليومية.",
+        steps: "حدّد سقفاً زمنياً واضحاً للتحليل في المهام الروتينية، وخصّص التدقيق العميق للمشاريع ذات الأثر الاستراتيجي فقط."
+      }
     ]
   };
 }
@@ -217,87 +236,117 @@ export async function generateDiscReport(payload = {}) {
 
   const ar = lang !== "en";
   const topTendenciesSummary = scoring.tendencies
-    .slice(0, 8)
+    .slice(0, 10)
     .map((t) => `${ar ? t.arName : t.enName}: Natural=${t.natural.band}(${ar ? t.natural.labelAr : t.natural.labelEn}), Adapted=${t.adapted.band}(${ar ? t.adapted.labelAr : t.adapted.labelEn})`)
     .join("; ");
 
   const prompt = ar
-    ? `أنت مستشار معتمد في علم النفس السلوكي وتحليل أنماط DISC التنفيذي (بأسلوب احترافي عملي وإيجابي ودقيق جداً يشبه تقارير القيادة التنفيذية).
-اكتب تقريراً شخصياً مخصصاً بالكامل لـ:
+    ? `أنت مستشار معتمد رفيع المستوى في علم النفس السلوكي وتحليل DISC التنفيذي.
+اكتب تقريراً شخصياً سخياً ومفصّلاً جداً ومليئاً بالأفكار العملية القابلة للتطبيق الفوري (بمستوى تقارير الكوتشينغ التنفيذي ذات الـ40 صفحة!) لـ:
 - الاسم: ${fullName}
-- الجنس: ${gender === "female" ? "أنثى (استخدم صيغة المؤنث بالكامل بدقة)" : "ذكر (استخدم صيغة المذكر بالكامل بدقة)"}
-- مجال التركيز: ${focus === "work" ? "العمل والقيادة" : focus === "social" ? "العلاقات الاجتماعية" : "الأسرة"}
+- الجنس: ${gender === "female" ? "أنثى (صيغة المؤنث بدقة تامة في كل جملة)" : "ذكر (صيغة المذكر بدقة تامة في كل جملة)"}
+- مجال التركيز: ${focus === "work" ? "العمل والقيادة" : focus === "social" ? "الحياة الاجتماعية" : "الأسرة"}
 - النمط المتكيّف (Graph I - في العمل): ${scoring.adaptedPattern} (${scoring.adaptedCode4}) — D:${scoring.adapted.D}, I:${scoring.adapted.I}, S:${scoring.adapted.S}, C:${scoring.adapted.C}
 - النمط الفطري (Graph II - الطبيعة التلقائية): ${scoring.naturalPattern} (${scoring.naturalCode4}) — D:${scoring.natural.D}, I:${scoring.natural.I}, S:${scoring.natural.S}, C:${scoring.natural.C}
 - الشخصية المركّبة: ${scoring.combinedCode} (${scoring.archetype.ar} / ${scoring.archetype.en})
-- فجوات التكيّف الملحوظة: ${scoring.significantShifts.length ? scoring.significantShifts.map((s) => `${s.trait}: فطري ${s.natural} -> متكيّف ${s.adapted}`).join(" | ") : "توافق مريح بدون ضغط تكيّف عالٍ"}
-- أبرز الميول السلوكية الـ12: ${topTendenciesSummary}
+- فجوات التكيّف: ${scoring.significantShifts.length ? scoring.significantShifts.map((s) => `${s.trait}: فطري ${s.natural} -> متكيّف ${s.adapted}`).join(" | ") : "توافق مريح"}
+- الميول السلوكية: ${topTendenciesSummary}
 
 قواعد صارمة:
-- استخدم لغة عربية فصحى سلسة، مهنية، محترمة، إيجابية ومحددة جداً (اذكر اسم ${fullName} بشكل طبيعي).
-- لا تستخدم عبارات عامة أو مكررة، بل اربط كل نقطة بأرقام ${fullName} الفعلية والفارق بين النمط الفطري والمتكيّف.
-- أرجع JSON فقط مطابقاً تماماً للمفاتيح التالية:
+- كن سخياً جداً بالمعلومات والعمق العملي! اذكر اسم ${fullName} بشكل طبيعي في الفقرات والنصائح.
+- في قسم actionableProductivityPlan: اكتب 6 مهام عملية ملموسة ومحددة جداً لرفع إنتاجية ${fullName} وتنظيم حياته/عمله فوراً (مثل تجهيز بيئة الكمبيوتر وإدارة المشاريع السحابية بين البيت والعمل، أو نظام ترتيب الأولويات، أو تفويض المهام، أو روتين أسبوعي لتجديد الطاقة وتفادي الاحتراق الوظيفي، أو قواعد التواصل مع المدراء والزملاء — بحيث يقرأها ${fullName} ويطبقها اليوم عملياً!).
+- أرجع JSON فقط مطابقاً تماماً لهذه المفاتيح:
 {
-  "executiveSummary": "فقرة تنفيذية قوية (3-4 جمل) تلخص نمط ${fullName} الفطري والمتكيّف وأبرز قيمته.",
-  "generalCharacteristics": ["فقرة وصفية عميقة 1 (3 جمل)", "فقرة وصفية عميقة 2 (3 جمل)", "فقرة وصفية عميقة 3 (3 جمل)", "فقرة وصفية عميقة 4 (3 جمل)"],
-  "energyStretchNote": "تحليل عملي ذكي للفارق بين النمط الفطري والمتكيّف وكيف يحافظ على طاقته دون احتراق وظيفي.",
-  "communicationDo": ["نصيحة عملية 1 للتعامل مع ${fullName}", "نصيحة 2", "نصيحة 3", "نصيحة 4", "نصيحة 5", "نصيحة 6"],
-  "communicationDont": ["تصرف يجب تجنبه 1 مع ${fullName}", "تصرف 2", "تصرف 3", "تصرف 4", "تصرف 5"],
-  "motivationsWants": ["دافع ومحفّز 1", "دافع 2", "دافع 3", "دافع 4", "دافع 5"],
-  "coreNeeds": ["احتياج أساسي 1", "احتياج 2", "احتياج 3", "احتياج 4", "احتياج 5"],
-  "organizationStrengths": ["نقطة قوة مهنية 1", "نقطة قوة 2", "نقطة قوة 3", "نقطة قوة 4", "نقطة قوة 5"],
-  "workStyleTendencies": ["سمة أسلوب عمل 1", "سمة 2", "سمة 3", "سمة 4", "سمة 5"],
-  "idealEnvironment": ["بيئة عمل مثالية 1", "بيئة 2", "بيئة 3", "بيئة 4", "بيئة 5"],
-  "underStressSelfView": ["كيف يرى نفسه تحت الضغط 1", "2", "3", "4"],
-  "underStressOthersView": ["كيف قد يراه الآخرون تحت الضغط 1", "2", "3", "4"],
-  "underStressNeeds": ["ما يحتاجه تحت الضغط 1", "2", "3"],
-  "conflictStrategies": ["استراتيجية عملية 1 لتقليل التوتر ورفع الانسجام", "استراتيجية 2", "استراتيجية 3"],
-  "growthAreas": ["مجال تطوير إيجابي 1 (كقوة مبالغ فيها وكيفية موازنتها)", "مجال 2", "مجال 3", "مجال 4", "مجال 5"]
+  "executiveSummary": "فقرة تنفيذية قوية (4 جمل) تلخص نمط ${fullName} الفطري والمتكيّف وقيمته القيادية.",
+  "generalCharacteristics": ["فقرة عميقة ومفصّلة 1 (3-4 جمل)", "فقرة 2", "فقرة 3", "فقرة 4", "فقرة 5", "فقرة 6"],
+  "styleOverview": {
+    "emotionalCharacteristic": "السمة العاطفية الغالبة في التعامل",
+    "goals": "الأهداف الأساسية التي يسعى لها",
+    "howOthersValued": "كيف يقيّم الآخرين ويقدّرهم",
+    "influencesGroup": "كيف يؤثر في الفريق والمجموعة",
+    "valueToOrganization": "القيمة الجوهرية التي يضيفها للمؤسسة",
+    "cautions": "نقاط الحذر والانتباه",
+    "underPressure": "تصرفه التلقائي تحت الضغط",
+    "fears": "أبرز المخاوف السلوكية"
+  },
+  "energyStretchNote": "تحليل مفصّل (3-4 جمل) لفجوة التكيّف بين النمط الفطري والمتكيّف وكيفية حماية طاقته.",
+  "communicationDo": ["نصيحة 1", "نصيحة 2", "نصيحة 3", "نصيحة 4", "نصيحة 5", "نصيحة 6", "نصيحة 7"],
+  "communicationDont": ["تجنب 1", "تجنب 2", "تجنب 3", "تجنب 4", "تجنب 5", "تجنب 6", "تجنب 7"],
+  "motivationsWants": ["محفّز 1", "محفّز 2", "محفّز 3", "محفّز 4", "محفّز 5", "محفّز 6", "محفّز 7"],
+  "coreNeeds": ["احتياج 1", "احتياج 2", "احتياج 3", "احتياج 4", "احتياج 5", "احتياج 6", "احتياج 7"],
+  "organizationStrengths": ["قوة 1", "قوة 2", "قوة 3", "قوة 4", "قوة 5", "قوة 6", "قوة 7"],
+  "workStyleTendencies": ["سمة عمل 1", "سمة 2", "سمة 3", "سمة 4", "سمة 5", "سمة 6", "سمة 7"],
+  "idealEnvironment": ["بيئة مثالية 1", "بيئة 2", "بيئة 3", "بيئة 4", "بيئة 5", "بيئة 6", "بيئة 7"],
+  "underStressSelfView": ["نظرة ذاتية 1", "2", "3", "4"],
+  "underStressOthersView": ["نظرة الآخرين تحت الضغط 1", "2", "3", "4"],
+  "underStressNeeds": ["احتياج تحت الضغط 1", "2", "3", "4"],
+  "conflictPatterns": ["نمط تصرف واقعي في الخلاف 1 (جملتان)", "نمط 2 (جملتان)", "نمط 3 (جملتان)"],
+  "conflictStrategies": ["استراتيجية عملية 1 لتقليل الصراع", "استراتيجية 2", "استراتيجية 3", "استراتيجية 4"],
+  "growthAreas": ["مجال تطوير عملي 1", "مجال 2", "مجال 3", "مجال 4", "مجال 5", "مجال 6", "مجال 7"],
+  "actionableProductivityPlan": [
+    {"title": "عنوان خطوة عملية ملموسة 1 (مثل تجهيز نظام إدارة مشاريع يعمل من البيت والعمل)", "why": "لماذا ترفع هذه الخطوة إنتاجية ${fullName} تحديداً وفق نمطه؟", "steps": "خطوات التطبيق العملي اليوم (2-3 جمل واضحة)"},
+    {"title": "خطوة 2", "why": "...", "steps": "..."},
+    {"title": "خطوة 3", "why": "...", "steps": "..."},
+    {"title": "خطوة 4", "why": "...", "steps": "..."},
+    {"title": "خطوة 5", "why": "...", "steps": "..."},
+    {"title": "خطوة 6", "why": "...", "steps": "..."}
+  ]
 }`
-    : `You are a senior executive DISC behavioral psychologist writing a deeply personalized, practical, corporate-grade behavioral report.
+    : `You are a senior executive DISC behavioral psychologist writing a generous, comprehensive 30-page-caliber personal DISC report.
 Subject details:
-- Name: ${fullName} (${gender})
-- Focus context: ${focus}
-- Adapted Style (Graph I - Public): ${scoring.adaptedPattern} (${scoring.adaptedCode4}) — D:${scoring.adapted.D}, I:${scoring.adapted.I}, S:${scoring.adapted.S}, C:${scoring.adapted.C}
-- Natural Style (Graph II - Core): ${scoring.naturalPattern} (${scoring.naturalCode4}) — D:${scoring.natural.D}, I:${scoring.natural.I}, S:${scoring.natural.S}, C:${scoring.natural.C}
+- Name: ${fullName} (${gender}), Focus: ${focus}
+- Adapted (Graph I): ${scoring.adaptedPattern} (${scoring.adaptedCode4}) — D:${scoring.adapted.D}, I:${scoring.adapted.I}, S:${scoring.adapted.S}, C:${scoring.adapted.C}
+- Natural (Graph II): ${scoring.naturalPattern} (${scoring.naturalCode4}) — D:${scoring.natural.D}, I:${scoring.natural.I}, S:${scoring.natural.S}, C:${scoring.natural.C}
 - Combined Style: ${scoring.combinedCode} (${scoring.archetype.en})
-- Energy Stretch Shifts: ${scoring.significantShifts.length ? scoring.significantShifts.map((s) => `${s.trait}: Natural ${s.natural} -> Adapted ${s.adapted}`).join(" | ") : "Close alignment / low stretch"}
-- Top 12 Behavioral Tendencies: ${topTendenciesSummary}
+- Energy Stretch: ${scoring.significantShifts.length ? scoring.significantShifts.map((s) => `${s.trait}: Natural ${s.natural} -> Adapted ${s.adapted}`).join(" | ") : "Low stretch"}
+- Top Tendencies: ${topTendenciesSummary}
 
 Rules:
-- Be specific, warm, constructive, and actionable. Refer to ${fullName} naturally.
-- Tie insights directly to the exact Adapted vs Natural numbers and shifts.
-- Return ONLY strict JSON matching these exact keys:
+- Be generous, detailed, specific, and practical! Mention ${fullName} naturally.
+- In actionableProductivityPlan: write 6 concrete, immediately applicable productivity & workspace/life-work tasks tailored to ${fullName}'s exact DISC graph (such as setting up a synced computer/cloud project workflow accessible from both home and office, decision cutoff timers, delegation checklists, energy recharge rituals, boundary scripts, etc.).
+- Return ONLY strict JSON matching these keys:
 {
-  "executiveSummary": "3-4 sentence executive overview of ${fullName}'s Adapted vs Natural style and core value.",
-  "generalCharacteristics": ["Deep 3-sentence behavioral paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"],
-  "energyStretchNote": "Practical explanation of the gap between Natural and Adapted graphs and how to sustain energy.",
-  "communicationDo": ["Actionable DO tip 1 when communicating with ${fullName}", "Tip 2", "Tip 3", "Tip 4", "Tip 5", "Tip 6"],
-  "communicationDont": ["Actionable DON'T 1 with ${fullName}", "DON'T 2", "DON'T 3", "DON'T 4", "DON'T 5"],
-  "motivationsWants": ["Motivation 1", "Motivation 2", "Motivation 3", "Motivation 4", "Motivation 5"],
-  "coreNeeds": ["Core need 1", "Need 2", "Need 3", "Need 4", "Need 5"],
-  "organizationStrengths": ["Strength 1", "Strength 2", "Strength 3", "Strength 4", "Strength 5"],
-  "workStyleTendencies": ["Work tendency 1", "Tendency 2", "Tendency 3", "Tendency 4", "Tendency 5"],
-  "idealEnvironment": ["Ideal environment factor 1", "Factor 2", "Factor 3", "Factor 4", "Factor 5"],
-  "underStressSelfView": ["Self-perception 1", "2", "3", "4"],
-  "underStressOthersView": ["How others may perceive them under stress 1", "2", "3", "4"],
-  "underStressNeeds": ["Under stress need 1", "2", "3"],
-  "conflictStrategies": ["Conflict reduction strategy 1", "Strategy 2", "Strategy 3"],
-  "growthAreas": ["Constructive growth area 1 (framed as overextended strength + practical tip)", "Area 2", "Area 3", "Area 4", "Area 5"]
+  "executiveSummary": "4-sentence executive overview.",
+  "generalCharacteristics": ["Detailed 3-4 sentence paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4", "Paragraph 5", "Paragraph 6"],
+  "styleOverview": {
+    "emotionalCharacteristic": "...", "goals": "...", "howOthersValued": "...", "influencesGroup": "...",
+    "valueToOrganization": "...", "cautions": "...", "underPressure": "...", "fears": "..."
+  },
+  "energyStretchNote": "3-4 sentence practical explanation of Adapted vs Natural energy load.",
+  "communicationDo": ["7 specific DO tips for communicating with ${fullName}"],
+  "communicationDont": ["7 specific DON'T tips"],
+  "motivationsWants": ["7 motivations"],
+  "coreNeeds": ["7 core needs"],
+  "organizationStrengths": ["7 strengths"],
+  "workStyleTendencies": ["7 work style tendencies"],
+  "idealEnvironment": ["7 ideal environment factors"],
+  "underStressSelfView": ["4 items"],
+  "underStressOthersView": ["4 items"],
+  "underStressNeeds": ["4 items"],
+  "conflictPatterns": ["3 detailed 2-sentence conflict behaviors"],
+  "conflictStrategies": ["4 practical harmony strategies"],
+  "growthAreas": ["7 constructive improvement areas"],
+  "actionableProductivityPlan": [
+    {"title": "Concrete Action Task 1", "why": "Why it fits ${fullName}'s exact DISC profile", "steps": "Clear 2-3 sentence steps to apply today"},
+    {"title": "Task 2", "why": "...", "steps": "..."},
+    {"title": "Task 3", "why": "...", "steps": "..."},
+    {"title": "Task 4", "why": "...", "steps": "..."},
+    {"title": "Task 5", "why": "...", "steps": "..."},
+    {"title": "Task 6", "why": "...", "steps": "..."}
+  ]
 }`;
 
   const aiRes = await callGeminiJson(prompt);
-  const narrative = aiRes.ok ? aiRes.data : buildFallbackNarrative({ name: fullName, gender, lang, scoring });
+  const narrative = aiRes.ok ? aiRes.data : buildFallbackNarrative({ name: fullName, lang, scoring });
 
-  // Attach crisp SVGs for all charts & 12 tendencies
   const dualBarSvg = buildDualBarChartSvg(scoring, lang);
   const wheelSvg = buildWheelSvg(scoring, lang);
-  const tendenciesWithSvg = scoring.tendencies.map((t) => ({
+  const tendenciesWithDetails = scoring.tendencies.map((t) => ({
     ...t,
+    ...buildTendencyNarrative(t, lang),
     barSvg: buildTendencyBarSvg(t, lang)
   }));
 
-  // Adaptability Playbook (4 Core Styles across Work, Sales/Service, Social, Learning)
   const adaptabilityPlaybook = ["D", "I", "S", "C"].map((k) => ({
     style: k,
     color: CORE_STYLES[k].color,
@@ -309,21 +358,20 @@ Rules:
     generatedAt: new Date().toISOString(),
     aiLive: Boolean(aiRes.ok),
     aiModel: aiRes.model || "fallback",
-    person: {
-      full_name: fullName,
-      gender,
-      focus,
-      language: lang
-    },
-    scoring: {
-      ...scoring,
-      tendencies: tendenciesWithSvg
-    },
+    person: { full_name: fullName, gender, focus, language: lang },
+    scoring: { ...scoring, tendencies: tendenciesWithDetails },
     narrative,
+    wordSketchFullMatrix: buildFullWordSketchMatrix(lang),
+    part1Reference: {
+      coreStyles: adaptabilityPlaybook,
+      deeperLookMatrix: DEEPER_LOOK_MATRIX,
+      communicatingWithStyles: COMMUNICATING_WITH_STYLES
+    },
+    part3Reference: {
+      adaptModifyGuides: ADAPT_MODIFY_GUIDES,
+      powerTeamTable: POWER_TEAM_TABLE
+    },
     adaptabilityPlaybook,
-    visuals: {
-      dualBarSvg,
-      wheelSvg
-    }
+    visuals: { dualBarSvg, wheelSvg }
   };
 }
