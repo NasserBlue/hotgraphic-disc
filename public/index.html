@@ -112,6 +112,37 @@
     .q-dot.done { background: #dcfce7; border-color: #16a34a; color: #166534; }
     .q-dot.current { background: var(--navy); border-color: var(--navy); color: #fff; }
     .q-card { border: 2px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #fafcff; }
+    .q-head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .q-title { font-size: 1.08rem; font-weight: 800; color: var(--navy-dark); flex: 1; min-width: 180px; }
+    .q-num-badge { background: var(--orange-soft); color: var(--orange); border: 1px solid #fed7aa; padding: 3px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+    .q-pick-status { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.78rem; font-weight: 800; }
+    .q-st-pill { padding: 3px 10px; border-radius: 999px; border: 1.5px dashed #cbd5e1; color: #64748b; background: #fff; }
+    .q-st-pill.ok-m { background: #dcfce7; border: 1.5px solid #16a34a; color: #166534; }
+    .q-st-pill.ok-l { background: #fee2e2; border: 1.5px solid #dc2626; color: #991b1b; }
+
+    /* Animated How-To-Answer Visual Example */
+    .howto-box { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 13px; padding: 12px 15px; margin-bottom: 14px; }
+    .howto-box summary { cursor: pointer; font-weight: 800; color: #92400e; font-size: 0.9rem; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .howto-box summary::-webkit-details-marker { display: none; }
+    .demo-stage { margin-top: 10px; background: #fff; border: 1px solid #fde68a; border-radius: 11px; padding: 11px 12px; }
+    .demo-caption { font-size: 0.84rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px; min-height: 22px; transition: 0.2s; }
+    .demo-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; margin: 5px 0; border-radius: 9px; border: 1.5px solid #e2e8f0; background: #f8fafc; font-size: 0.84rem; font-weight: 600; transition: all 0.25s ease; }
+    .demo-row.d-most { border-color: #16a34a; background: #f0fdf4; transform: scale(1.01); box-shadow: 0 2px 10px rgba(22,163,74,0.14); }
+    .demo-row.d-least { border-color: #dc2626; background: #fef2f2; transform: scale(1.01); box-shadow: 0 2px 10px rgba(220,38,38,0.14); }
+    .demo-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .demo-pill { padding: 3px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.74rem; font-weight: 800; color: #475569; transition: 0.2s; }
+    .demo-pill.on-m { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .demo-pill.on-l { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+    /* Sign-In & Balance Gate Before Answering */
+    .gate-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #fff7ed 100%);
+      border: 2px solid #fed7aa; border-radius: 16px; padding: 26px 22px; text-align: center;
+      margin: 10px 0 4px;
+    }
+    .gate-box h3 { margin: 0 0 8px; font-size: 1.18rem; font-weight: 900; color: var(--navy-dark); }
+    .gate-box p { margin: 0 auto 16px; max-width: 600px; color: #475569; font-size: 0.94rem; line-height: 1.7; }
+    .gate-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .opt-row {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       padding: 12px 14px; margin: 9px 0; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
@@ -346,6 +377,11 @@
           اختبار سلوكي مؤهل من 24 سؤالاً (5 دقائق) يكشف نمطك المتكيّف في العمل ونمطك الفطري تحت الضغط، مع 12 ميلاً سلوكياً، عجلة الأنماط، ومستشار مهني ذكي.
         </p>
 
+        <!-- Mandatory Sign-In & Credit Gate (Shown BEFORE the 24 Questions so nobody wastes time or loses answers) -->
+        <div id="disc-access-gate" class="gate-box" style="display:none;"></div>
+
+        <!-- Unlocked Assessment Form Body -->
+        <div id="disc-form-body">
         <div class="grid-3" style="margin-bottom:14px;">
           <div>
             <label class="field" id="lbl-name">الاسم الكامل</label>
@@ -375,6 +411,12 @@
 
         <!-- 24-Question Guided Wizard -->
         <div id="box-q24">
+          <!-- Animated Quick How-To-Answer Visual Demo -->
+          <details class="howto-box" id="howto-details" open>
+            <summary id="howto-summary">💡 كيف تجيب بشكل صحيح؟ (مثال متحرك سريع — لكل سؤال: اختر 1 الأكثر ✔ و 1 الأقل ✖) <span>▾</span></summary>
+            <div class="demo-stage" id="howto-demo-stage"></div>
+          </details>
+
           <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
             <span id="q-progress-txt">0 / 24 مكتمل</span>
             <span style="color:var(--muted);" id="q-rule-txt">اختر (الأكثر شبهاً ✔) و(الأقل شبهاً ✖) لكل بطاقة</span>
@@ -424,6 +466,7 @@
             ✨ استخراج تقرير DISC التنفيذي الكامل
           </button>
         </div>
+        </div><!-- /#disc-form-body -->
       </div>
 
       <!-- Individual Report Output -->
@@ -765,6 +808,8 @@
 
       const res = await fetch('/api/config');
       cfg = await res.json();
+      updateAccessGate();
+      startHowtoDemoAnimation();
       await loadQuestions();
       fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ referrer: document.referrer }) }).catch(()=>{});
 
@@ -772,6 +817,7 @@
         sb = window.supabase.createClient(cfg.supabase.url, cfg.supabase.anonKey);
         const { data } = await sb.auth.getSession();
         if (data?.session) await onSignedIn(data.session);
+        else updateAccessGate();
         sb.auth.onAuthStateChange((_ev, s) => {
           if (s) onSignedIn(s);
           else onSignedOut();
@@ -781,13 +827,137 @@
       if (p.get('redeem') === '1') openRedeemModal();
     }
 
+    let currentUserBalance = null;
+    let howtoDemoTimer = null;
+    let howtoStep = 0;
+
+    function updateAccessGate() {
+      const gate = document.getElementById('disc-access-gate');
+      const body = document.getElementById('disc-form-body');
+      if (!gate || !body) return;
+      const ar = lang === 'ar';
+
+      if (cfg?.launchMode === 'free') {
+        gate.style.display = 'none';
+        body.style.display = 'block';
+        return;
+      }
+
+      if (!currentUser) {
+        body.style.display = 'none';
+        gate.style.display = 'block';
+        const pCode = getPendingGiftCode();
+        const codeNote = pCode
+          ? `<div style="display:inline-block;background:#dcfce7;border:1px solid #16a34a;color:#166534;padding:6px 14px;border-radius:10px;font-weight:800;font-size:0.86rem;margin-bottom:14px;">${ar ? `🎁 كود هديتك (${esc(pCode)}) جاهز وسيتفعّل تلقائياً فور تسجيل الدخول!` : `🎁 Your gift code (${esc(pCode)}) is ready and will activate automatically on Sign-In!`}</div>`
+          : '';
+        gate.innerHTML = ar
+          ? `${codeNote}
+             <h3>🔐 سجّل الدخول بحساب Google قبل بدء الـ24 سؤالاً</h3>
+             <p>لحماية وقتك وضمان حفظ إجاباتك والتحقق من رصيدك وإرسال تقريرك التنفيذي الكامل (PDF) إلى بريدك الإلكتروني مباشرة، يرجى تسجيل الدخول أولاً.</p>
+             <div class="gate-actions">
+               <button class="btn btn-orange" style="padding:12px 24px;font-size:0.98rem;" onclick="handleAuthClick()">🔐 تسجيل الدخول بـ Google للبدء</button>
+               <button class="btn btn-outline" style="padding:12px 18px;" onclick="openRedeemModal()">🎟️ لدي كود هدية</button>
+               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 توافق شخصين (مجاني)</button>
+             </div>`
+          : `${codeNote}
+             <h3>🔐 Sign In With Google Before Starting the 24 Questions</h3>
+             <p>To protect your time, save your answers safely, verify your report credit, and auto-email your finished Executive PDF, please sign in first.</p>
+             <div class="gate-actions">
+               <button class="btn btn-orange" style="padding:12px 24px;font-size:0.98rem;" onclick="handleAuthClick()">🔐 Sign in with Google to Start</button>
+               <button class="btn btn-outline" style="padding:12px 18px;" onclick="openRedeemModal()">🎟️ I Have a Gift Code</button>
+               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 2-Person Match (FREE)</button>
+             </div>`;
+        return;
+      }
+
+      if (!currentUserBalance) {
+        body.style.display = 'none';
+        gate.style.display = 'block';
+        gate.innerHTML = `<div style="font-weight:700;color:var(--navy);padding:12px 0;">⏳ ${ar ? 'جاري التحقق من رصيد حسابك...' : 'Checking your account balance...'}</div>`;
+        return;
+      }
+
+      if (!currentUserBalance.hasUnlimited && (currentUserBalance.credits || 0) <= 0) {
+        body.style.display = 'none';
+        gate.style.display = 'block';
+        gate.innerHTML = ar
+          ? `<h3>⚡ فعّل رصيد التقرير أولاً قبل بدء الـ24 سؤالاً</h3>
+             <p>أنت مسجّل الدخول بحساب <strong>${esc(currentUser.email || '')}</strong> ورصيد تقاريرك الحالي <strong>0</strong>. فعّل كود الهدية أو أضف رصيد التقرير التنفيذي (<strong>150 ر.س</strong>) أولاً حتى لا يضيع وقتك — وسيُفتح لك الاختبار فوراً!</p>
+             <div class="gate-actions">
+               <button class="btn btn-orange" style="padding:12px 22px;font-size:0.96rem;" onclick="openRedeemModal()">🎟️ تفعيل كود هدية</button>
+               <button class="btn btn-navy" style="padding:12px 22px;font-size:0.96rem;" onclick="openTopupModal()">⚡ شراء رصيد التقرير (150 ر.س / $40)</button>
+               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 جرّب توافق شخصين (مجاني)</button>
+             </div>`
+          : `<h3>⚡ Activate Your Report Credit Before Starting</h3>
+             <p>You are signed in as <strong>${esc(currentUser.email || '')}</strong> with <strong>0</strong> report credits. Redeem your gift code or purchase a report credit (<strong>150 SAR / $40</strong>) first so your time is never wasted — the 24 questions unlock instantly!</p>
+             <div class="gate-actions">
+               <button class="btn btn-orange" style="padding:12px 22px;font-size:0.96rem;" onclick="openRedeemModal()">🎟️ Redeem Gift Code</button>
+               <button class="btn btn-navy" style="padding:12px 22px;font-size:0.96rem;" onclick="openTopupModal()">⚡ Buy Report Credit (150 SAR / $40)</button>
+               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 Try 2-Person Match (FREE)</button>
+             </div>`;
+        return;
+      }
+
+      gate.style.display = 'none';
+      body.style.display = 'block';
+    }
+
+    function renderHowtoDemoFrame() {
+      const stage = document.getElementById('howto-demo-stage');
+      if (!stage) return;
+      const ar = lang === 'ar';
+      const step = howtoStep % 4;
+      const rows = ar
+        ? ['أحسم القرارات بسرعة وثقة', 'أستمتع بالنقاش والحماس مع الآخرين', 'أفضل الهدوء والعمل وفق خطوات واضحة']
+        : ['I make fast, decisive calls', 'I energize people in conversations', 'I prefer calm, structured routines'];
+      const captions = ar
+        ? [
+            'اقرأ العبارات داخل البطاقة واختر إجابتين فقط:',
+            '1️⃣ اضغط (✔ الأكثر) على العبارة الأكثر شبهاً بك فقط',
+            '2️⃣ ثم اضغط (✖ الأقل) على العبارة الأقل شبهاً بك فقط',
+            '✅ ممتاز! هكذا اكتمل السؤال (1 الأكثر + 1 الأقل) وينتقل تلقائياً للتالي!'
+          ]
+        : [
+            'Read the statements in each card and make 2 picks:',
+            '1️⃣ Tap (✔ Most) on the ONE statement MOST like you',
+            '2️⃣ Then tap (✖ Least) on the ONE statement LEAST like you',
+            '✅ Done! Each question needs 1 Most + 1 Least — then it advances automatically!'
+          ];
+      const mostOn = step >= 1;
+      const leastOn = step >= 2;
+      stage.innerHTML = `
+        <div class="demo-caption" style="color:${step === 3 ? '#166534' : '#0f172a'};">${captions[step]}</div>
+        ${rows.map((txt, i) => {
+          const isM = mostOn && i === 0;
+          const isL = leastOn && i === 2;
+          return `<div class="demo-row ${isM ? 'd-most' : isL ? 'd-least' : ''}">
+            <span>${txt}</span>
+            <div class="demo-btns">
+              <span class="demo-pill ${isM ? 'on-m' : ''}">✔ ${ar ? 'الأكثر' : 'Most'}</span>
+              <span class="demo-pill ${isL ? 'on-l' : ''}">✖ ${ar ? 'الأقل' : 'Least'}</span>
+            </div>
+          </div>`;
+        }).join('')}`;
+    }
+
+    function startHowtoDemoAnimation() {
+      renderHowtoDemoFrame();
+      if (howtoDemoTimer) clearInterval(howtoDemoTimer);
+      howtoDemoTimer = setInterval(() => {
+        howtoStep = (howtoStep + 1) % 4;
+        renderHowtoDemoFrame();
+      }, 1700);
+    }
+
     async function onSignedIn(session) {
       sessionToken = session.access_token;
       currentUser = session.user;
       document.getElementById('auth-btn').textContent = (lang === 'ar' ? 'خروج (' : 'Sign Out (') + (currentUser.email || '').split('@')[0] + ')';
       document.getElementById('btn-topup').style.display = cfg.paypal?.enabled ? 'inline-block' : 'none';
+      updateAccessGate();
       await refreshWalletAndSaved();
       await tryAutoRedeemPendingCode();
+      updateAccessGate();
 
       // Resume seamlessly if the user clicked Generate right before Google sign-in!
       if (pendingAutoSubmit && !autoSubmitFired && questions.length) {
@@ -808,11 +978,13 @@
     function onSignedOut() {
       sessionToken = '';
       currentUser = null;
+      currentUserBalance = null;
       document.getElementById('auth-btn').textContent = lang === 'ar' ? 'تسجيل الدخول بـ Google' : 'Sign in with Google';
       document.getElementById('btn-topup').style.display = 'none';
       document.getElementById('saved-bar').style.display = 'none';
       document.getElementById('wallet-pills').innerHTML = `<span class="pill">${lang === 'ar' ? '🎯 التقرير التنفيذي الكامل: 150 ر.س (أو بكود هدية) · 🤝 توافق شخصين: مجاني 100%' : '🎯 Executive DISC Report: 150 SAR ($40) or Gift Code · 🤝 2-Person Match: 100% FREE'}</span>`;
       renderGiftBanner();
+      updateAccessGate();
     }
 
     window.handleAuthClick = async function() {
@@ -830,12 +1002,14 @@
       ]);
       if (cRes.ok) {
         const b = await cRes.json();
+        currentUserBalance = b;
         let html = '';
         if (b.isVip) html += `<span class="pill pill-vip">👑 VIP Unlimited</span>`;
         else if (b.isTrialActive) html += `<span class="pill pill-vip">🎁 7-Day Free Trial</span>`;
         html += `<span class="pill">⚡ ${lang === 'ar' ? 'رصيد التقارير:' : 'Report Credits:'} ${b.credits}</span>`;
         html += `<span class="pill" style="background:#dcfce7;color:#166534;">🤝 ${lang === 'ar' ? 'توافق شخصين: مجاني' : '2-Person Match: FREE'}</span>`;
         document.getElementById('wallet-pills').innerHTML = html;
+        updateAccessGate();
       }
       if (rRes.ok) {
         const d = await rRes.json();
@@ -949,6 +1123,12 @@
 
       document.getElementById('mode-q24').textContent = ar ? '📝 اختبار الـ24 سؤالاً (موصى به)' : '📝 24-Question Test (Recommended)';
       document.getElementById('mode-direct').textContent = ar ? '⚡ لديّ درجات DISC مسبقة' : '⚡ I Have Existing DISC Scores';
+      const htSum = document.getElementById('howto-summary');
+      if (htSum) htSum.innerHTML = ar
+        ? '💡 كيف تجيب بشكل صحيح؟ (مثال متحرك سريع — لكل سؤال: اختر 1 الأكثر ✔ و 1 الأقل ✖) <span>▾</span>'
+        : '💡 How to Answer (Quick Animated Example — Pick 1 MOST ✔ and 1 LEAST ✖ per Card) <span>▾</span>';
+      renderHowtoDemoFrame();
+      updateAccessGate();
       document.getElementById('q-rule-txt').textContent = ar ? 'اختر (الأكثر شبهاً ✔) و(الأقل شبهاً ✖) لكل بطاقة' : 'Pick MOST like you (✔) and LEAST like you (✖) for each card';
       document.getElementById('btn-prev-q').textContent = ar ? 'السابق' : 'Previous';
       document.getElementById('btn-next-q').textContent = ar ? 'التالي' : 'Next';
@@ -1052,10 +1232,15 @@
 
       const q = questions[currentQIdx];
       const cur = answers[q.id] || {};
+      const ar = lang === 'ar';
       document.getElementById('q-stage').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="color:var(--orange);">${lang === 'ar' ? `السؤال ${q.id} من 24` : `Question ${q.id} of 24`}</strong>
-          <span class="pill">${esc(q.context)}</span>
+        <div class="q-head-row">
+          <div class="q-title">${esc(q.context)}</div>
+          <span class="q-num-badge">${ar ? `السؤال ${q.id} من 24` : `Question ${q.id} of 24`}</span>
+        </div>
+        <div class="q-pick-status">
+          <span class="q-st-pill ${cur.most ? 'ok-m' : ''}">${cur.most ? (ar ? '✔ تم اختيار الأكثر' : '✔ Most Picked') : (ar ? '⬜ اختر 1 عبارة (الأكثر ✔)' : '⬜ Pick 1 MOST (✔)')}</span>
+          <span class="q-st-pill ${cur.least ? 'ok-l' : ''}">${cur.least ? (ar ? '✖ تم اختيار الأقل' : '✖ Least Picked') : (ar ? '⬜ اختر 1 عبارة (الأقل ✖)' : '⬜ Pick 1 LEAST (✖)')}</span>
         </div>
         ${q.options.map(opt => {
           const isM = cur.most === opt.code;
