@@ -25,6 +25,12 @@
   }
   </script>
   <link rel="icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HotGraphic DISC" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -279,6 +285,7 @@
       <span id="brand-title">HotGraphic DISC</span>
     </a>
     <div class="top-actions">
+      <button class="btn btn-ghost" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;border-color:#F24F26;color:#ffb8a3;">📲 تثبيت التطبيق</button>
       <a class="btn btn-ghost" href="/start" style="text-decoration:none;" id="nav-about">عن التقرير</a>
       <a class="btn btn-ghost" href="/articles" style="text-decoration:none;" id="nav-guides">الأدلة والمقالات</a>
       <button class="btn btn-ghost" onclick="toggleLang()" id="lang-btn">English</button>
@@ -891,6 +898,8 @@
 
       // Header & Wallet
       document.getElementById('lang-btn').textContent = ar ? 'English' : 'العربية';
+      const instBtn = document.getElementById('btn-install-app');
+      if (instBtn) instBtn.textContent = ar ? '📲 تثبيت التطبيق' : '📲 Install App';
       const navAbout = document.getElementById('nav-about');
       if (navAbout) navAbout.textContent = ar ? 'عن التقرير' : 'Overview';
       const thTitle = document.getElementById('tool-hero-title');
@@ -2091,6 +2100,40 @@
       st.style.color = res.ok ? '#16a34a' : '#dc2626';
       st.textContent = res.ok ? (lang === 'ar' ? '✔ تم استلام رسالتك بنجاح!' : '✔ Message received! We will reply shortly.') : (d.error || 'Error');
       if (res.ok) { document.getElementById('sup-msg').value = ''; setTimeout(closeSupport, 1200); }
+    };
+
+    // PWA Service Worker & Native Install Prompt (Android Chrome + iOS Safari)
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+    const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const b = document.getElementById('btn-install-app');
+      if (b && !isStandaloneApp) b.style.display = 'inline-block';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const b = document.getElementById('btn-install-app');
+      if (b) b.style.display = 'none';
+    });
+    if (isIosDevice && !isStandaloneApp) {
+      const b = document.getElementById('btn-install-app');
+      if (b) b.style.display = 'inline-block';
+    }
+    window.triggerInstallApp = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        return;
+      }
+      alert(lang === 'ar'
+        ? '📲 لتثبيت تطبيق HotGraphic DISC على جوالك (iPhone/iPad):\n\n1️⃣ اضغط على زر المشاركة (⬆️) في أسفل متصفح Safari\n2️⃣ اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen ➕)\n3️⃣ اضغط "إضافة" وسيظهر التطبيق بأيقونته الكاملة على شاشتك!'
+        : '📲 Install HotGraphic DISC on your iPhone/iPad:\n\n1️⃣ Tap the Share button (⬆️) at the bottom of Safari\n2️⃣ Select "Add to Home Screen" (➕)\n3️⃣ Tap Add — it will open full-screen like a native app!');
     };
 
     init();
