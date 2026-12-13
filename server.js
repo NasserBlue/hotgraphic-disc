@@ -549,49 +549,75 @@ app.delete("/api/admin/seo/articles/:id", requireAdmin, async (req, res) => res.
 app.post("/api/admin/seo/autopilot-step", requireAdmin, async (_req, res) => {
   try {
     const SEO_GEO_TOPICS = [
-      { lang: "ar", topic: "لماذا تشعر بالإرهاق في العمل رغم كفاءتك؟ سر الفجوة بين النمط المتكيّف والفطري في DISC", keywords: "النمط المتكيف والفطري DISC, الاحتراق الوظيفي, تحليل الشخصية المهني" },
-      { lang: "en", topic: "Adapted vs Natural DISC Style: Why High Performers Burn Out Without Realizing It", keywords: "Adapted vs Natural DISC, workplace burnout, executive DISC assessment" },
-      { lang: "ar", topic: "الفرق بين أنماط DISC الأربعة (D, I, S, C) وكيف تتعامل مع كل مدير وموظف بذكاء", keywords: "انماط DISC الاربعة, التعامل مع المدير, قيادة فرق العمل" },
-      { lang: "en", topic: "How Executives & HR Teams Use Dual-Graph DISC Profiling to Eliminate Team Friction", keywords: "executive DISC profiling, team dynamics, HR behavioral assessment" },
-      { lang: "ar", topic: "دليل المبيعات والإقناع باستخدام تحليل DISC: كيف تغلق الصفقة مع كل نوع عميل؟", keywords: "المبيعات بتحليل DISC, اقناع العملاء, مهارات البيع" },
-      { lang: "en", topic: "DISC Sales Playbook: How to Persuade D, I, S, and C Buyers Without Friction", keywords: "DISC sales persuasion, B2B communication, buyer styles" },
-      { lang: "ar", topic: "لماذا تفشل اختبارات الشخصية المجانية القصيرة مقارنة بتقرير DISC التنفيذي ذي المخططين؟", keywords: "اختبار DISC المعتمد, تقرير تحليل الشخصية التنفيذي, مقارنة اختبارات الشخصية" },
-      { lang: "en", topic: "Integrating Behavioral Intelligence Into AI Agents via x402 DISC APIs", keywords: "AI agent DISC API, x402 behavioral profiling, LLM personalization" },
-      { lang: "ar", topic: "النمط C والنمط S في بيئة العمل السعودية: كيف تحوّل الدقة والهدوء إلى قوة قيادية؟", keywords: "النمط C في العمل, النمط S في القيادة, تحليل DISC السعودية" },
-      { lang: "en", topic: "12 Behavioral Tendencies in DISC: The Hidden Metrics Behind Decision-Making Under Pressure", keywords: "12 behavioral tendencies DISC, decision making under stress, leadership blind spots" },
-      { lang: "ar", topic: "كيف يتجنب المدراء صراع الوتيرة والأولوية داخل الفريق باستخدام أداة توافق DISC المجانية؟", keywords: "توافق فرق العمل DISC, حل نزاعات الفريق, الوتيرة والأولوية" },
-      { lang: "en", topic: "Managing Opposite DISC Styles (High D + High S, High C + High I): A Practical Manager's Matrix", keywords: "managing opposite DISC styles, pace and priority tension, team compatibility" },
-      { lang: "ar", topic: "دليل الاستعداد للترقية القيادية: كيف تكشف نقاطك العمياء قبل المقابلة عبر تحليل DISC؟", keywords: "الترقية الوظيفية, نقاط العمياء القيادية, اختبار DISC للقياديين" },
-      { lang: "en", topic: "How to Feed Your DISC Behavioral Profile (.md) Into ChatGPT, Claude, or Gemini for Personalized AI Coaching", keywords: "DISC AI agent file, personalized AI coach, behavioral prompt engineering" }
+      { id: "t01", slug: "disc-adapted-vs-natural-style-burnout", lang: "ar", topic: "لماذا تشعر بالإرهاق في العمل رغم كفاءتك؟ سر الفجوة بين النمط المتكيّف والفطري في DISC", keywords: "النمط المتكيف والفطري DISC, الاحتراق الوظيفي, تحليل الشخصية المهني" },
+      { id: "t02", slug: "adapted-vs-natural-disc-workplace-burnout-en", lang: "en", topic: "Adapted vs Natural DISC Style: Why High Performers Burn Out Without Realizing It", keywords: "Adapted vs Natural DISC, workplace burnout, executive DISC assessment" },
+      { id: "t03", slug: "four-disc-styles-manager-employee-guide-ar", lang: "ar", topic: "الفرق بين أنماط DISC الأربعة (D, I, S, C) وكيف تتعامل مع كل مدير وموظف بذكاء", keywords: "انماط DISC الاربعة, التعامل مع المدير, قيادة فرق العمل" },
+      { id: "t04", slug: "executives-hr-dual-graph-disc-team-friction", lang: "en", topic: "How Executives & HR Teams Use Dual-Graph DISC Profiling to Eliminate Team Friction", keywords: "executive DISC profiling, team dynamics, HR behavioral assessment" },
+      { id: "t05", slug: "disc-sales-persuasion-guide-arabic", lang: "ar", topic: "دليل المبيعات والإقناع باستخدام تحليل DISC: كيف تغلق الصفقة مع كل نوع عميل؟", keywords: "المبيعات بتحليل DISC, اقناع العملاء, مهارات البيع" },
+      { id: "t06", slug: "disc-sales-playbook-persuade-buyers-en", lang: "en", topic: "DISC Sales Playbook: How to Persuade D, I, S, and C Buyers Without Friction", keywords: "DISC sales persuasion, B2B communication, buyer styles" },
+      { id: "t07", slug: "why-free-personality-quizzes-fail-vs-dual-graph-disc", lang: "ar", topic: "لماذا تفشل اختبارات الشخصية المجانية القصيرة مقارنة بتقرير DISC التنفيذي ذي المخططين؟", keywords: "اختبار DISC المعتمد, تقرير تحليل الشخصية التنفيذي, مقارنة اختبارات الشخصية" },
+      { id: "t08", slug: "ai-agents-x402-disc-behavioral-api-guide", lang: "en", topic: "Integrating Behavioral Intelligence Into AI Agents via x402 DISC APIs", keywords: "AI agent DISC API, x402 behavioral profiling, LLM personalization" },
+      { id: "t09", slug: "style-c-and-style-s-leadership-saudi-workplace", lang: "ar", topic: "النمط C والنمط S في بيئة العمل السعودية: كيف تحوّل الدقة والهدوء إلى قوة قيادية؟", keywords: "النمط C في العمل, النمط S في القيادة, تحليل DISC السعودية" },
+      { id: "t10", slug: "12-behavioral-tendencies-disc-under-pressure", lang: "en", topic: "12 Behavioral Tendencies in DISC: The Hidden Metrics Behind Decision-Making Under Pressure", keywords: "12 behavioral tendencies DISC, decision making under stress, leadership blind spots" },
+      { id: "t11", slug: "resolve-pace-priority-team-conflict-disc-match", lang: "ar", topic: "كيف يتجنب المدراء صراع الوتيرة والأولوية داخل الفريق باستخدام أداة توافق DISC المجانية؟", keywords: "توافق فرق العمل DISC, حل نزاعات الفريق, الوتيرة والأولوية" },
+      { id: "t12", slug: "managing-opposite-disc-styles-matrix-en", lang: "en", topic: "Managing Opposite DISC Styles (High D + High S, High C + High I): A Practical Manager's Matrix", keywords: "managing opposite DISC styles, pace and priority tension, team compatibility" },
+      { id: "t13", slug: "leadership-promotion-blind-spots-disc-arabic", lang: "ar", topic: "دليل الاستعداد للترقية القيادية: كيف تكشف نقاطك العمياء قبل المقابلة عبر تحليل DISC؟", keywords: "الترقية الوظيفية, نقاط العمياء القيادية, اختبار DISC للقياديين" },
+      { id: "t14", slug: "disc-profile-md-file-chatgpt-claude-gemini-coaching", lang: "en", topic: "How to Feed Your DISC Behavioral Profile (.md) Into ChatGPT, Claude, or Gemini for Personalized AI Coaching", keywords: "DISC AI agent file, personalized AI coach, behavioral prompt engineering" },
+      { id: "t15", slug: "disc-family-marriage-communication-guide-ar", lang: "ar", topic: "تحليل DISC في الأسرة والزواج: كيف تفهم اختلاف الطباع وتبني انسجاماً هادئاً في البيت؟", keywords: "تحليل DISC للزوجين, التوافق الاسري, فهم الشخصيات في العائلة" },
+      { id: "t16", slug: "high-d-leadership-delegation-without-micromanaging", lang: "en", topic: "High D Leadership Playbook: How to Delegate Fast Without Burning Out Your S and C Team", keywords: "High D leader, delegation DISC, executive leadership style" },
+      { id: "t17", slug: "how-to-read-disc-graphs-levels-word-sketch-ar", lang: "ar", topic: "كيف تقرأ مخططات DISC ومصفوفة الكلمات السلوكية (المستويات 1 إلى 6) باحترافية؟", keywords: "قراءة مخطط DISC, تفسير نتائج DISC, النمط المتكيف والفطري" },
+      { id: "t18", slug: "disc-hiring-interview-questions-by-behavioral-style", lang: "en", topic: "Behavioral Hiring With DISC: Role-Fit Benchmarks for Sales, Operations, Engineering & Leadership", keywords: "DISC hiring guide, behavioral role fit, HR recruitment DISC" },
+      { id: "t19", slug: "high-i-focus-productivity-system-disc-ar", lang: "ar", topic: "النمط I المؤثر في العمل: كيف تحافظ على حماسك وإلهامك دون فقدان التركيز والوقت؟", keywords: "النمط I في DISC, تنظيم الوقت للمؤثر, انتاجية العمل" },
+      { id: "t20", slug: "disc-conflict-resolution-under-attack-reactions", lang: "en", topic: "How Each DISC Style Reacts Under Attack or Sudden Deadlines (and How to De-Escalate Fast)", keywords: "DISC under stress, conflict resolution DISC, workplace communication" }
     ];
+
     const { state } = await getSeoAgentState();
-    const existing = await listSeoArticles(80);
-    const existingTitles = new Set(existing.map((a) => String(a.title || "").trim().toLowerCase()));
+    const existing = await listSeoArticles(150);
+    const existingSlugs = new Set(existing.map((a) => String(a.slug || "").trim().toLowerCase()));
+    const usedIds = new Set(Array.isArray(state.usedTopicIds) ? state.usedTopicIds : []);
+    // Also mark any topic whose slug (or history slug) already exists in DB as used
+    for (const h of state.runHistory || []) {
+      if (h?.topicId) usedIds.add(h.topicId);
+      if (h?.slug) existingSlugs.add(String(h.slug).trim().toLowerCase());
+    }
     const runCount = Array.isArray(state.runHistory) ? state.runHistory.length : 0;
     const queued = (state.topicQueue || []).shift();
     let chosen;
     if (queued) {
-      chosen = typeof queued === "string" ? { lang: /[\u0600-\u06FF]/.test(queued) ? "ar" : "en", topic: queued, keywords: queued } : queued;
+      chosen = typeof queued === "string"
+        ? { id: `q-${Date.now().toString(36)}`, slug: "", lang: /[\u0600-\u06FF]/.test(queued) ? "ar" : "en", topic: queued, keywords: queued }
+        : queued;
     } else {
-      chosen = SEO_GEO_TOPICS.find((t) => !existingTitles.has(t.topic.toLowerCase()));
+      chosen = SEO_GEO_TOPICS.find((t) => !usedIds.has(t.id) && !existingSlugs.has(t.slug));
       if (!chosen) {
         const nextLang = runCount % 2 === 0 ? "ar" : "en";
+        const stamp = new Date().toISOString().slice(0, 10);
         chosen = nextLang === "ar"
-          ? { lang: "ar", topic: `استراتيجيات القيادة والتواصل الفعال عبر نموذج DISC التنفيذي (${new Date().toISOString().slice(0, 10)})`, keywords: "القيادة بنموذج DISC, تحليل السلوك المهني" }
-          : { lang: "en", topic: `Executive Leadership & Communication Mastery With Dual-Graph DISC (${new Date().toISOString().slice(0, 10)})`, keywords: "executive DISC leadership, dual graph DISC" };
+          ? { id: `auto-ar-${stamp}-${runCount}`, slug: `disc-executive-leadership-guide-ar-${stamp}`, lang: "ar", topic: `استراتيجيات القيادة والتواصل الفعال عبر نموذج DISC التنفيذي (${stamp})`, keywords: "القيادة بنموذج DISC, تحليل السلوك المهني" }
+          : { id: `auto-en-${stamp}-${runCount}`, slug: `disc-executive-leadership-guide-en-${stamp}`, lang: "en", topic: `Executive Leadership & Communication Mastery With Dual-Graph DISC (${stamp})`, keywords: "executive DISC leadership, dual graph DISC" };
       }
     }
+
     const art = await generateDiscSeoArticleWithGemini({
       topic: chosen.topic,
       language: chosen.lang || "ar",
       keywords: chosen.keywords || chosen.topic,
+      preserveSlug: chosen.slug || "",
       existingArticles: existing
     });
+
+    // Guarantee autopilot NEVER overwrites an already-published article
+    if (existingSlugs.has(String(art.slug || "").toLowerCase())) {
+      art.slug = `${art.slug}-${Date.now().toString(36)}`;
+    }
+
     const saved = await saveSeoArticle(art);
     state.lastRunAt = new Date().toISOString();
-    state.runHistory = [{ at: state.lastRunAt, lang: chosen.lang || "ar", slug: saved.article.slug, title: saved.article.title }, ...(state.runHistory || []).slice(0, 40)];
+    if (chosen.id) usedIds.add(chosen.id);
+    state.usedTopicIds = Array.from(usedIds);
+    state.runHistory = [{ at: state.lastRunAt, topicId: chosen.id || null, lang: chosen.lang || "ar", slug: saved.article.slug, title: saved.article.title }, ...(state.runHistory || []).slice(0, 60)];
     await saveSeoAgentState(state);
-    res.json({ ok: true, language: chosen.lang || "ar", url: `/articles/${encodeURIComponent(saved.article.slug)}`, article: saved.article });
+    res.json({ ok: true, topicId: chosen.id || null, language: chosen.lang || "ar", url: `/articles/${encodeURIComponent(saved.article.slug)}`, article: saved.article });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
