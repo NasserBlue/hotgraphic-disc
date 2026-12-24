@@ -144,14 +144,20 @@
     .gate-box p { margin: 0 auto 16px; max-width: 600px; color: #475569; font-size: 0.94rem; line-height: 1.7; }
     .gate-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-    /* Verified Reader Reviews & Star Picker */
+    /* Verified Reader Reviews, RTL/LTR Star Picker & 3-Card Horizontal Slider */
     .rev-form-box { margin-top: 22px; background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%); border: 2px solid #fed7aa; border-radius: 16px; padding: 20px 22px; }
-    .star-row { display: inline-flex; gap: 4px; direction: ltr; }
-    .star-btn { background: none; border: none; padding: 2px 3px; font-size: 1.55rem; cursor: pointer; color: #cbd5e1; line-height: 1; transition: 0.12s; }
+    .star-row { display: inline-flex; gap: 4px; direction: inherit; }
+    .star-btn { background: none; border: none; padding: 2px 3px; font-size: 1.6rem; cursor: pointer; color: #cbd5e1; line-height: 1; transition: 0.12s; }
     .star-btn.on { color: #f59e0b; }
     .rev-summary-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 14px; border-inline-start: 5px solid var(--orange); }
-    .rev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .rev-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .rev-slider-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .rev-slider-nav { display: inline-flex; gap: 6px; align-items: center; }
+    .rev-nav-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; color: var(--navy-dark); font-weight: 900; font-size: 1.05rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .rev-nav-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .rev-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 6px; scrollbar-width: thin; }
+    .rev-card { flex: 0 0 calc((100% - 24px) / 3); min-width: 260px; scroll-snap-align: start; background: #f8fafc; border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    @media (max-width: 860px) { .rev-card { flex: 0 0 calc((100% - 12px) / 2); } }
+    @media (max-width: 600px) { .rev-card { flex: 0 0 88%; } }
     .rev-card.featured { border: 2px solid #f59e0b; background: #fffdf5; }
     .rev-q { font-size: 0.84rem; color: #334155; }
     .rev-q strong { color: var(--navy-dark); }
@@ -2320,21 +2326,22 @@
 
     // Verified Reader Reviews & AI Consensus
     let cachedPublicReviews = { summary: { count: 0 }, reviews: [] };
-    const reviewDraftStars = { disc: { rating: 5, accuracy: 5 }, match: { rating: 5, accuracy: 5 } };
+    const reviewDraftStars = { disc: { rating: 0, accuracy: 0 }, match: { rating: 0, accuracy: 0 } };
 
     function buildReviewFormHtml(kind, badge, defaultName, ar) {
-      const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" class="star-btn on" data-k="${kind}" data-f="${field}" data-v="${n}" onclick="setRevStar('${kind}','${field}',${n})">★</button>`).join('');
+      reviewDraftStars[kind] = { rating: 0, accuracy: 0 };
+      const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" class="star-btn" data-k="${kind}" data-f="${field}" data-v="${n}" onclick="setRevStar('${kind}','${field}',${n})" aria-label="${n} stars">★</button>`).join('');
       return `
-        <div class="rev-form-box no-print" id="rev-form-${kind}">
+        <div class="rev-form-box no-print" id="rev-form-${kind}" dir="${ar ? 'rtl' : 'ltr'}">
           <h3 style="margin:0 0 6px;color:#0f172a;">⭐ ${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Honesty & Share Your Real Experience'}</h3>
-          <p style="margin:0 0 12px;font-size:0.86rem;color:#7c2d12;">${ar ? 'تقييمك الموثّق يساعد الآخرين على معرفة مدى مصداقية التقرير والفائدة العملية منه (يُنشر تلقائياً بعد فحص سريع بالذكاء الاصطناعي).' : 'Your verified feedback helps future readers trust the report and see real takeaways (auto-published after quick AI spam screening).'}</p>
+          <p style="margin:0 0 12px;font-size:0.86rem;color:#7c2d12;">${ar ? 'اختر عدد النجوم وشارك تقييمك الموثّق ليساعد الآخرين على معرفة مصداقية التقرير والفائدة العملية منه (يُنشر تلقائياً بعد فحص سريع بالذكاء الاصطناعي).' : 'Select your star rating and share verified feedback to help future readers trust the report (auto-published after quick AI spam screening).'}</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
-              <label class="field">${ar ? 'التقييم العام (1–5 نجوم)' : 'Overall Rating (1–5 Stars)'}</label>
+              <label class="field">${ar ? 'التقييم العام (اضغط لاختيار النجوم من 1 إلى 5)' : 'Overall Rating (Tap 1 to 5 Stars)'}</label>
               <div class="star-row" id="stars-${kind}-rating">${stars('rating')}</div>
             </div>
             <div>
-              <label class="field">${ar ? 'مدى دقة وصدق التحليل (1–5)' : 'Accuracy & Honesty Score (1–5)'}</label>
+              <label class="field">${ar ? 'مدى دقة وصدق التحليل (اضغط لاختيار النجوم من 1 إلى 5)' : 'Accuracy & Honesty Score (Tap 1 to 5 Stars)'}</label>
               <div class="star-row" id="stars-${kind}-accuracy">${stars('accuracy')}</div>
             </div>
           </div>
@@ -2376,6 +2383,11 @@
       const btn = document.getElementById('rev-submit-' + kind);
       const msg = document.getElementById('rev-msg-' + kind);
       const ar = lang === 'ar';
+      if (!reviewDraftStars[kind].rating || !reviewDraftStars[kind].accuracy) {
+        msg.style.color = '#dc2626';
+        msg.textContent = ar ? '⚠ يرجى اختيار عدد النجوم للتقييم العام ومدى الدقة أولاً.' : '⚠ Please select both your Overall and Accuracy star ratings first.';
+        return;
+      }
       if (btn) btn.disabled = true;
       msg.style.color = '#1e293b';
       msg.textContent = ar ? '🤖 جاري مراجعة ونشر تقييمك...' : '🤖 Reviewing & publishing your feedback...';
@@ -2443,8 +2455,15 @@
         </div>` : '';
 
       const cardsHtml = list.length ? `
-        <div class="rev-grid">
-          ${list.slice(0, 9).map(r => `
+        <div class="rev-slider-head">
+          <span style="font-size:0.84rem;color:var(--muted);font-weight:700;">${ar ? `عرض التقييمات الموثّقة (${list.length}) — مرّر يميناً أو يساراً` : `Showing Verified Reviews (${list.length}) — Slide left or right`}</span>
+          ${list.length > 3 ? `<div class="rev-slider-nav">
+            <button type="button" class="rev-nav-btn" onclick="slideReviews('disc-rev-track', -1)" aria-label="Previous">‹</button>
+            <button type="button" class="rev-nav-btn" onclick="slideReviews('disc-rev-track', 1)" aria-label="Next">›</button>
+          </div>` : ''}
+        </div>
+        <div class="rev-track" id="disc-rev-track">
+          ${list.map(r => `
             <div class="rev-card ${r.featured ? 'featured' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <div>
@@ -2469,11 +2488,19 @@
       el.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <h2 style="margin:0;font-size:1.22rem;">⭐ ${ar ? 'تقييمات القرّاء الموثّقين ومثال التقرير الحقيقي' : 'Verified Reader Reviews & Real Sample Report'}</h2>
-          <a class="btn btn-navy" href="${ar ? '/sample' : '/sample?lang=en'}" style="text-decoration:none;">👁️ ${ar ? 'شاهد مثالاً حقيقياً (تقرير ناصر الجبيلي — C/Sc)' : 'View Real Sample (Nasser Al-Jubaili — C/Sc)'}</a>
+          <a class="btn btn-navy" href="${ar ? '/sample' : '/sample?lang=en'}" style="text-decoration:none;">👁️ ${ar ? 'شاهد التقرير الحقيقي الكامل (ناصر الجبيلي — C/Sc)' : 'View Full Real Sample (Nasser Al-Jubaili — C/Sc)'}</a>
         </div>
         ${summaryHtml}
         ${cardsHtml}`;
     }
+
+    window.slideReviews = function(trackId, dir) {
+      const tr = document.getElementById(trackId);
+      if (!tr) return;
+      const step = Math.max(280, Math.round(tr.clientWidth * 0.85));
+      const isRtl = document.documentElement.dir === 'rtl';
+      tr.scrollBy({ left: (isRtl ? -dir : dir) * step, behavior: 'smooth' });
+    };
 
     // PWA Service Worker & Native Install Prompt (Android Chrome + iOS Safari)
     let deferredInstallPrompt = null;

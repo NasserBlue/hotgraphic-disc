@@ -161,9 +161,10 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
     <a href="/">HotGraphic DISC</a>
     <nav class="nav-links">
       <a href="/">${ar ? "اختبار DISC التنفيذي" : "Executive DISC Test"}</a>
+      <a href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ مثال حقيقي كامل" : "👁️ Full Real Sample"}</a>
       <a href="/?tab=match">${ar ? "توافق شخصين (مجاني)" : "Team Match (FREE)"}</a>
       <a href="/articles">${ar ? "المقالات والأدلة" : "Guides"}</a>
-      <a class="nav-cta" href="/#assessment-app">${ar ? "احصل على تقريرك (150 ر.س)" : "Get Your Report ($40)"}</a>
+      <a class="nav-cta" href="/">${ar ? "احصل على تقريرك (150 ر.س)" : "Get Your Report ($40)"}</a>
     </nav>
   </header>
   <main class="wrap"><article class="card">${bodyHtml}</article></main>
@@ -215,7 +216,8 @@ export function renderStyleGuidePage(styleKey, lang = "ar", baseUrl = "https://d
     <div class="cta-box">
       <h2 style="color:#fff;border:none;margin-top:0;">${ar ? "اكتشف نمطك الفطري والمتكيّف في تقرير تنفيذي متكامل" : "Get Your Complete Adapted & Natural Executive DISC Report"}</h2>
       <p style="color:#cbd5e1;margin:0 0 14px;font-size:0.94rem;">${ar ? "24 سؤالاً (5 دقائق) · تقرير PDF تنفيذي جاهز مع فهرس تفاعلي + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي" : "24 Questions (5 mins) · Ready-Made Clickable PDF + 12 Tendencies + Actionable Playbook + Live AI Coach"}</p>
-      <a class="cta-btn" href="/#assessment-app">${ar ? "ابدأ تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+      <a class="cta-btn" href="/">${ar ? "ابدأ تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+      <a class="cta-btn" style="background:#334155;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
       <a class="cta-btn" style="background:#16a34a;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
     </div>`;
 
@@ -256,7 +258,8 @@ export function renderArticlesHubPage(articles = [], baseUrl = "https://disc.hot
     </div>
     <div class="cta-box">
       <h2 style="color:#fff;border:none;margin-top:0;">جاهز لاكتشاف نمطك السلوكي الحقيقي في العمل وتحت الضغط؟</h2>
-      <a class="cta-btn" href="/#assessment-app">احصل على تقريرك التنفيذي الكامل (150 ر.س)</a>
+      <a class="cta-btn" href="/">احصل على تقريرك التنفيذي الكامل (150 ر.س)</a>
+      <a class="cta-btn" style="background:#334155;" href="/sample">👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)</a>
       <a class="cta-btn" style="background:#16a34a;" href="/?tab=match">🤝 اختبر توافق فريق العمل مجاناً</a>
     </div>`;
   return renderShell({
@@ -282,7 +285,8 @@ export function renderSingleArticlePage(article, baseUrl = "https://disc.hotgrap
     <div class="cta-box">
       <h2 style="color:#fff;border:none;margin-top:0;">${ar ? "اكتشف نمطك السلوكي المتكيّف والفطري بدقة تنفيذية" : "Unlock Your Full Executive DISC Self Profile"}</h2>
       <p style="color:#cbd5e1;margin:0 0 14px;font-size:0.94rem;">${ar ? "تقرير PDF تنفيذي شامل (الرسوم الثنائية + 12 ميلاً سلوكياً + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي) يُرسل مباشرة إلى بريدك الإلكتروني" : "Full Executive PDF (Dual Graphs + 12 Behavioral Tendencies + Productivity Playbook + Printable Workbook + Live AI Coach) emailed instantly."}</p>
-      <a class="cta-btn" href="/#assessment-app">${ar ? "احصل على تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+      <a class="cta-btn" href="/">${ar ? "احصل على تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+      <a class="cta-btn" style="background:#334155;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
       <a class="cta-btn" style="background:#16a34a;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
     </div>`;
   return renderShell({

@@ -96,6 +96,12 @@
     .lp-feat { border-top: 4px solid var(--orange); background: #fff; }
     .lp-feel { border-top: 4px solid #16a34a; background: #f6fef9; }
     .lp-guar { border: 1.5px solid #bbf7d0; background: #f0fdf4; }
+    .lp-rev-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 6px; scrollbar-width: thin; }
+    .lp-rev-card { flex: 0 0 calc((100% - 28px) / 3); min-width: 260px; scroll-snap-align: start; }
+    @media (max-width: 860px) { .lp-rev-card { flex: 0 0 calc((100% - 14px) / 2); } }
+    @media (max-width: 600px) { .lp-rev-card { flex: 0 0 88%; } }
+    .lp-nav-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 900; font-size: 1.05rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .lp-nav-btn:hover { border-color: var(--orange); color: var(--orange); }
 
     .lp-final-cta {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff;
@@ -159,19 +165,29 @@
       const stars = (n) => '★'.repeat(Math.round(n||5)) + '☆'.repeat(Math.max(0, 5 - Math.round(n||5)));
       slot.innerHTML = `
         <div style="background:#0f172a;color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:12px;border-inline-start:5px solid #F24F26;">
-          <div><span style="color:#fbbf24;font-size:1.2rem;">${stars(sum.avgRating)}</span> <strong>${sum.avgRating}/5</strong> · ${sum.count} ${ar?'تقييم موثّق':'verified reviews'} · ${ar?'نسبة الدقة':'Accuracy'} <strong>${sum.accuracyPct}%</strong></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div><span style="color:#fbbf24;font-size:1.2rem;">${stars(sum.avgRating)}</span> <strong>${sum.avgRating}/5</strong> · ${sum.count} ${ar?'تقييم موثّق':'verified reviews'} · ${ar?'نسبة الدقة':'Accuracy'} <strong>${sum.accuracyPct}%</strong></div>
+            ${list.length > 3 ? `<div style="display:inline-flex;gap:6px;"><button type="button" class="lp-nav-btn" onclick="slideLpRev(-1)" aria-label="Previous">‹</button><button type="button" class="lp-nav-btn" onclick="slideLpRev(1)" aria-label="Next">›</button></div>` : ''}
+          </div>
           ${(ar ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:6px 0 0;color:#e2e8f0;font-size:0.9rem;">🤖 ${escHtml(ar ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
         </div>
-        <div class="lp-grid-3">
-          ${list.slice(0, 6).map(r => `
-            <div class="lp-card">
+        <div class="lp-rev-track" id="lp-rev-track">
+          ${list.map(r => `
+            <div class="lp-card lp-rev-card">
               <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${escHtml(r.displayName)}</strong><span style="background:#0f172a;color:#fff;padding:2px 8px;border-radius:999px;font-size:0.74rem;font-weight:800;">${escHtml(r.styleBadge)}</span></div>
               <div style="color:#f59e0b;font-size:0.95rem;">${stars(r.rating)} <span style="color:#64748b;font-size:0.78rem;">(${ar?'الدقة':'Accuracy'} ${r.accuracyRating}/5)</span></div>
               ${r.accuratePoint ? `<p><strong>✔ ${ar?'الأكثر دقة:':'Accurate:'}</strong> ${escHtml(r.accuratePoint)}</p>` : ''}
+              ${r.attentionPoint ? `<p><strong>🔍 ${ar?'لفت انتباهي:':'Worth noting:'}</strong> ${escHtml(r.attentionPoint)}</p>` : ''}
               ${r.actionTaken ? `<p><strong>🚀 ${ar?'الخطوة العملية:':'Action taken:'}</strong> ${escHtml(r.actionTaken)}</p>` : ''}
             </div>`).join('')}
         </div>`;
     }
+    window.slideLpRev = function(dir) {
+      const tr = document.getElementById('lp-rev-track');
+      if (!tr) return;
+      const step = Math.max(280, Math.round(tr.clientWidth * 0.85));
+      tr.scrollBy({ left: (lang === 'ar' ? -dir : dir) * step, behavior: 'smooth' });
+    };
 
     render();
     fetch('/api/reviews').then(r => r.ok ? r.json() : null).then(d => { if (d) { cachedRevData = d; paintLandingReviews(); } }).catch(()=>{});
@@ -539,19 +555,29 @@
       const stars = (n) => '★'.repeat(Math.round(n||5)) + '☆'.repeat(Math.max(0, 5 - Math.round(n||5)));
       slot.innerHTML = `
         <div style="background:#0f172a;color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:12px;border-inline-start:5px solid #F24F26;">
-          <div><span style="color:#fbbf24;font-size:1.2rem;">${stars(sum.avgRating)}</span> <strong>${sum.avgRating}/5</strong> · ${sum.count} ${ar?'تقييم موثّق':'verified reviews'} · ${ar?'نسبة الدقة':'Accuracy'} <strong>${sum.accuracyPct}%</strong></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div><span style="color:#fbbf24;font-size:1.2rem;">${stars(sum.avgRating)}</span> <strong>${sum.avgRating}/5</strong> · ${sum.count} ${ar?'تقييم موثّق':'verified reviews'} · ${ar?'نسبة الدقة':'Accuracy'} <strong>${sum.accuracyPct}%</strong></div>
+            ${list.length > 3 ? `<div style="display:inline-flex;gap:6px;"><button type="button" class="lp-nav-btn" onclick="slideLpRev(-1)" aria-label="Previous">‹</button><button type="button" class="lp-nav-btn" onclick="slideLpRev(1)" aria-label="Next">›</button></div>` : ''}
+          </div>
           ${(ar ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:6px 0 0;color:#e2e8f0;font-size:0.9rem;">🤖 ${escHtml(ar ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
         </div>
-        <div class="lp-grid-3">
-          ${list.slice(0, 6).map(r => `
-            <div class="lp-card">
+        <div class="lp-rev-track" id="lp-rev-track">
+          ${list.map(r => `
+            <div class="lp-card lp-rev-card">
               <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${escHtml(r.displayName)}</strong><span style="background:#0f172a;color:#fff;padding:2px 8px;border-radius:999px;font-size:0.74rem;font-weight:800;">${escHtml(r.styleBadge)}</span></div>
               <div style="color:#f59e0b;font-size:0.95rem;">${stars(r.rating)} <span style="color:#64748b;font-size:0.78rem;">(${ar?'الدقة':'Accuracy'} ${r.accuracyRating}/5)</span></div>
               ${r.accuratePoint ? `<p><strong>✔ ${ar?'الأكثر دقة:':'Accurate:'}</strong> ${escHtml(r.accuratePoint)}</p>` : ''}
+              ${r.attentionPoint ? `<p><strong>🔍 ${ar?'لفت انتباهي:':'Worth noting:'}</strong> ${escHtml(r.attentionPoint)}</p>` : ''}
               ${r.actionTaken ? `<p><strong>🚀 ${ar?'الخطوة العملية:':'Action taken:'}</strong> ${escHtml(r.actionTaken)}</p>` : ''}
             </div>`).join('')}
         </div>`;
     }
+    window.slideLpRev = function(dir) {
+      const tr = document.getElementById('lp-rev-track');
+      if (!tr) return;
+      const step = Math.max(280, Math.round(tr.clientWidth * 0.85));
+      tr.scrollBy({ left: (lang === 'ar' ? -dir : dir) * step, behavior: 'smooth' });
+    };
 
     render();
     fetch('/api/reviews').then(r => r.ok ? r.json() : null).then(d => { if (d) { cachedRevData = d; paintLandingReviews(); } }).catch(()=>{});
