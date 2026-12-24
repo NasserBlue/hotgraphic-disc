@@ -143,6 +143,18 @@
     .gate-box h3 { margin: 0 0 8px; font-size: 1.18rem; font-weight: 900; color: var(--navy-dark); }
     .gate-box p { margin: 0 auto 16px; max-width: 600px; color: #475569; font-size: 0.94rem; line-height: 1.7; }
     .gate-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    /* Verified Reader Reviews & Star Picker */
+    .rev-form-box { margin-top: 22px; background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%); border: 2px solid #fed7aa; border-radius: 16px; padding: 20px 22px; }
+    .star-row { display: inline-flex; gap: 4px; direction: ltr; }
+    .star-btn { background: none; border: none; padding: 2px 3px; font-size: 1.55rem; cursor: pointer; color: #cbd5e1; line-height: 1; transition: 0.12s; }
+    .star-btn.on { color: #f59e0b; }
+    .rev-summary-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 14px; border-inline-start: 5px solid var(--orange); }
+    .rev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .rev-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .rev-card.featured { border: 2px solid #f59e0b; background: #fffdf5; }
+    .rev-q { font-size: 0.84rem; color: #334155; }
+    .rev-q strong { color: var(--navy-dark); }
     .opt-row {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       padding: 12px 14px; margin: 9px 0; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
@@ -343,7 +355,10 @@
           <span class="tool-hero-chip" style="border-color:rgba(134,239,172,0.5);color:#bbf7d0;">🤝 توافق شخصين مجاني</span>
         </div>
       </div>
-      <a class="btn btn-ghost" href="/start" id="tool-hero-more" style="text-decoration:none;white-space:nowrap;">تفاصيل ومميزات التقرير ↗</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-orange" href="/sample" id="tool-hero-sample" style="text-decoration:none;white-space:nowrap;">👁️ شاهد مثالاً حقيقياً</a>
+        <a class="btn btn-ghost" href="/start" id="tool-hero-more" style="text-decoration:none;white-space:nowrap;">تفاصيل ومميزات التقرير ↗</a>
+      </div>
     </section>
 
     <!-- Wallet & Top-Up Bar -->
@@ -546,6 +561,9 @@
 
       <div id="match-report-out" style="display:none;"></div>
     </section>
+
+    <!-- Verified Reader Reviews, AI Consensus & Real Sample Preview -->
+    <section class="card no-print" id="public-reviews-section" style="margin-top:20px;"></section>
   </main>
 
   <!-- PayPal Top-Up Modal -->
@@ -810,6 +828,7 @@
       cfg = await res.json();
       updateAccessGate();
       startHowtoDemoAnimation();
+      loadPublicReviews();
       await loadQuestions();
       fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ referrer: document.referrer }) }).catch(()=>{});
 
@@ -857,6 +876,7 @@
              <div class="gate-actions">
                <button class="btn btn-orange" style="padding:12px 24px;font-size:0.98rem;" onclick="handleAuthClick()">🔐 تسجيل الدخول بـ Google للبدء</button>
                <button class="btn btn-outline" style="padding:12px 18px;" onclick="openRedeemModal()">🎟️ لدي كود هدية</button>
+               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample">👁️ شاهد مثالاً حقيقياً قبل الشراء</a>
                <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 توافق شخصين (مجاني)</button>
              </div>`
           : `${codeNote}
@@ -865,6 +885,7 @@
              <div class="gate-actions">
                <button class="btn btn-orange" style="padding:12px 24px;font-size:0.98rem;" onclick="handleAuthClick()">🔐 Sign in with Google to Start</button>
                <button class="btn btn-outline" style="padding:12px 18px;" onclick="openRedeemModal()">🎟️ I Have a Gift Code</button>
+               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample?lang=en">👁️ View Real Sample Report</a>
                <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 2-Person Match (FREE)</button>
              </div>`;
         return;
@@ -886,6 +907,7 @@
              <div class="gate-actions">
                <button class="btn btn-orange" style="padding:12px 22px;font-size:0.96rem;" onclick="openRedeemModal()">🎟️ تفعيل كود هدية</button>
                <button class="btn btn-navy" style="padding:12px 22px;font-size:0.96rem;" onclick="openTopupModal()">⚡ شراء رصيد التقرير (150 ر.س / $40)</button>
+               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample">👁️ شاهد مثالاً حقيقياً</a>
                <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 جرّب توافق شخصين (مجاني)</button>
              </div>`
           : `<h3>⚡ Activate Your Report Credit Before Starting</h3>
@@ -893,6 +915,7 @@
              <div class="gate-actions">
                <button class="btn btn-orange" style="padding:12px 22px;font-size:0.96rem;" onclick="openRedeemModal()">🎟️ Redeem Gift Code</button>
                <button class="btn btn-navy" style="padding:12px 22px;font-size:0.96rem;" onclick="openTopupModal()">⚡ Buy Report Credit (150 SAR / $40)</button>
+               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample?lang=en">👁️ View Real Sample</a>
                <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 Try 2-Person Match (FREE)</button>
              </div>`;
         return;
@@ -1086,11 +1109,17 @@
       if (thChips) thChips.innerHTML = ar
         ? '<span class="tool-hero-chip">📊 مخططان: متكيّف + فطري</span><span class="tool-hero-chip">📑 PDF تنفيذي + بريد تلقائي</span><span class="tool-hero-chip">💎 150 ر.س للتقرير</span><span class="tool-hero-chip" style="border-color:rgba(134,239,172,0.5);color:#bbf7d0;">🤝 توافق شخصين مجاني</span>'
         : '<span class="tool-hero-chip">📊 Dual Adapted + Natural Graphs</span><span class="tool-hero-chip">📑 Ready PDF + Auto Email</span><span class="tool-hero-chip">💎 150 SAR ($40) / Report</span><span class="tool-hero-chip" style="border-color:rgba(134,239,172,0.5);color:#bbf7d0;">🤝 2-Person Match FREE</span>';
+      const thSample = document.getElementById('tool-hero-sample');
+      if (thSample) {
+        thSample.textContent = ar ? '👁️ شاهد مثالاً حقيقياً' : '👁️ View Real Sample';
+        thSample.href = ar ? '/sample' : '/sample?lang=en';
+      }
       const thMore = document.getElementById('tool-hero-more');
       if (thMore) {
         thMore.textContent = ar ? 'تفاصيل ومميزات التقرير ↗' : 'Full Report Details ↗';
         thMore.href = ar ? '/start' : '/start?lang=en';
       }
+      renderPublicReviews();
       document.getElementById('nav-guides').textContent = ar ? 'الأدلة والمقالات' : 'Guides';
       document.getElementById('nav-support').textContent = ar ? 'الدعم' : 'Support';
       document.getElementById('btn-redeem').textContent = ar ? '🎟️ كود هدية' : '🎟️ Gift Code';
@@ -1970,6 +1999,7 @@
               </div>
             </div>
           </div>
+          ${buildReviewFormHtml('disc', sc.combinedCode, r.person?.full_name || '', ar)}
         </div>
       `;
       out.scrollIntoView({ behavior: 'smooth' });
@@ -2074,6 +2104,7 @@
               </div>
             </div>
           </div>
+          ${buildReviewFormHtml('match', `${r.personA?.pattern || 'A'} ⇄ ${r.personB?.pattern || 'B'}`, r.personA?.full_name || '', ar)}
         </div>`;
       out.scrollIntoView({ behavior: 'smooth' });
     }
@@ -2286,6 +2317,163 @@
       st.textContent = res.ok ? (lang === 'ar' ? '✔ تم استلام رسالتك بنجاح!' : '✔ Message received! We will reply shortly.') : (d.error || 'Error');
       if (res.ok) { document.getElementById('sup-msg').value = ''; setTimeout(closeSupport, 1200); }
     };
+
+    // Verified Reader Reviews & AI Consensus
+    let cachedPublicReviews = { summary: { count: 0 }, reviews: [] };
+    const reviewDraftStars = { disc: { rating: 5, accuracy: 5 }, match: { rating: 5, accuracy: 5 } };
+
+    function buildReviewFormHtml(kind, badge, defaultName, ar) {
+      const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" class="star-btn on" data-k="${kind}" data-f="${field}" data-v="${n}" onclick="setRevStar('${kind}','${field}',${n})">★</button>`).join('');
+      return `
+        <div class="rev-form-box no-print" id="rev-form-${kind}">
+          <h3 style="margin:0 0 6px;color:#0f172a;">⭐ ${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Honesty & Share Your Real Experience'}</h3>
+          <p style="margin:0 0 12px;font-size:0.86rem;color:#7c2d12;">${ar ? 'تقييمك الموثّق يساعد الآخرين على معرفة مدى مصداقية التقرير والفائدة العملية منه (يُنشر تلقائياً بعد فحص سريع بالذكاء الاصطناعي).' : 'Your verified feedback helps future readers trust the report and see real takeaways (auto-published after quick AI spam screening).'}</p>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field">${ar ? 'التقييم العام (1–5 نجوم)' : 'Overall Rating (1–5 Stars)'}</label>
+              <div class="star-row" id="stars-${kind}-rating">${stars('rating')}</div>
+            </div>
+            <div>
+              <label class="field">${ar ? 'مدى دقة وصدق التحليل (1–5)' : 'Accuracy & Honesty Score (1–5)'}</label>
+              <div class="star-row" id="stars-${kind}-accuracy">${stars('accuracy')}</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field">${ar ? 'الاسم المعروض (اختياري — اتركه فارغاً لـ «قارئ موثّق»)' : 'Display Name (optional — leave blank for Verified Reader)'}</label>
+              <input id="rev-name-${kind}" value="${esc(defaultName)}" placeholder="${ar ? 'الاسم الأول أو قارئ موثّق' : 'First name or Verified Reader'}" />
+            </div>
+            <div>
+              <label class="field">${ar ? 'أكثر نقطة كانت دقيقة وواقعية عنك؟' : 'What felt most accurate & honest about you?'}</label>
+              <input id="rev-acc-${kind}" placeholder="${ar ? 'مثال: وصف ردة فعلي تحت الضغط كان مطابقاً 100%...' : 'e.g. How it described my stress style was spot-on...'}" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field">${ar ? 'أمر مهم لفت انتباهك ويستحق التوقف عنده؟' : 'What important insight or blind spot stood out?'}</label>
+              <input id="rev-att-${kind}" placeholder="${ar ? 'مثال: الفجوة بين نمطي الفطري والمتكيّف في العمل...' : 'e.g. The gap between my Natural vs Adapted work style...'}" />
+            </div>
+            <div>
+              <label class="field">${ar ? 'كيف ساعدك التقرير أو ما الخطوة العملية التي اتخذتها؟' : 'How did it help — or what real action did you take?'}</label>
+              <input id="rev-act-${kind}" placeholder="${ar ? 'مثال: رتّبت نظام عملي وتواصلت مع مديري بأسلوب أوضح...' : 'e.g. Adjusted how I run meetings & set up a calmer workflow...'}" />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-orange" id="rev-submit-${kind}" onclick="submitVerifiedReview('${kind}','${esc(badge)}')">✨ ${ar ? 'نشر تقييمي الموثّق' : 'Publish Verified Review'}</button>
+            <span id="rev-msg-${kind}" style="font-size:0.86rem;font-weight:700;"></span>
+          </div>
+        </div>`;
+    }
+
+    window.setRevStar = function(kind, field, val) {
+      reviewDraftStars[kind][field] = val;
+      document.querySelectorAll(`#stars-${kind}-${field} .star-btn`).forEach(btn => {
+        btn.classList.toggle('on', Number(btn.dataset.v) <= val);
+      });
+    };
+
+    window.submitVerifiedReview = async function(kind, styleBadge) {
+      const btn = document.getElementById('rev-submit-' + kind);
+      const msg = document.getElementById('rev-msg-' + kind);
+      const ar = lang === 'ar';
+      if (btn) btn.disabled = true;
+      msg.style.color = '#1e293b';
+      msg.textContent = ar ? '🤖 جاري مراجعة ونشر تقييمك...' : '🤖 Reviewing & publishing your feedback...';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
+        const res = await fetch('/api/reviews', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            reportType: kind,
+            styleBadge,
+            language: lang,
+            chatToken: kind === 'match' ? activeMatchChatToken : activeDiscChatToken,
+            rating: reviewDraftStars[kind].rating,
+            accuracyRating: reviewDraftStars[kind].accuracy,
+            displayName: document.getElementById('rev-name-' + kind)?.value || '',
+            accuratePoint: document.getElementById('rev-acc-' + kind)?.value || '',
+            attentionPoint: document.getElementById('rev-att-' + kind)?.value || '',
+            actionTaken: document.getElementById('rev-act-' + kind)?.value || ''
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed');
+        msg.style.color = '#16a34a';
+        msg.textContent = d.status === 'approved'
+          ? (ar ? '✅ شكراً لك! تم نشر تقييمك الموثّق مباشرة في قسم آراء القرّاء.' : '✅ Thank you! Your verified review is now live.')
+          : (ar ? '⏳ شكراً لك! تم إرسال تقييمك للمراجعة السريعة.' : '⏳ Thank you! Sent for quick admin review.');
+        await loadPublicReviews();
+      } catch (err) {
+        msg.style.color = '#dc2626';
+        msg.textContent = '⚠ ' + err.message;
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    async function loadPublicReviews() {
+      try {
+        const res = await fetch('/api/reviews');
+        if (!res.ok) return;
+        cachedPublicReviews = await res.json();
+        renderPublicReviews();
+      } catch {}
+    }
+
+    function renderPublicReviews() {
+      const el = document.getElementById('public-reviews-section');
+      if (!el) return;
+      const ar = lang === 'ar';
+      const sum = cachedPublicReviews.summary || { count: 0 };
+      const list = cachedPublicReviews.reviews || [];
+      const starsStr = (n) => '★'.repeat(Math.round(n || 5)) + '☆'.repeat(Math.max(0, 5 - Math.round(n || 5)));
+
+      const summaryHtml = sum.count > 0 ? `
+        <div class="rev-summary-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+            <div>
+              <span style="color:#fbbf24;font-size:1.25rem;letter-spacing:1px;">${starsStr(sum.avgRating)}</span>
+              <strong style="font-size:1.15rem;margin-inline-start:6px;">${sum.avgRating} / 5</strong>
+              <span style="color:#cbd5e1;font-size:0.86rem;margin-inline-start:8px;">(${sum.count} ${ar ? 'تقييم موثّق' : 'verified reviews'} · ${ar ? 'نسبة الدقة والصدق' : 'Reported Accuracy'} ${sum.accuracyPct}%)</span>
+            </div>
+            <span class="pill" style="background:rgba(242,79,38,0.2);color:#ffb8a3;">🤖 ${ar ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
+          </div>
+          ${(ar ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:0;color:#e2e8f0;font-size:0.92rem;">${esc(ar ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
+        </div>` : '';
+
+      const cardsHtml = list.length ? `
+        <div class="rev-grid">
+          ${list.slice(0, 9).map(r => `
+            <div class="rev-card ${r.featured ? 'featured' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div>
+                  <strong>${esc(r.displayName)}</strong>
+                  <span style="font-size:0.74rem;color:#16a34a;font-weight:800;margin-inline-start:5px;">✔ ${ar ? 'قارئ موثّق' : 'Verified'}</span>
+                </div>
+                <span class="pill" style="background:#0f172a;color:#fff;font-size:0.74rem;">${esc(r.styleBadge || 'DISC')}</span>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;font-size:0.8rem;">
+                <span style="color:#f59e0b;font-size:0.98rem;">${starsStr(r.rating)}</span>
+                <span style="color:var(--muted);">${ar ? 'الدقة:' : 'Accuracy:'} <strong>${r.accuracyRating}/5</strong></span>
+              </div>
+              ${r.accuratePoint ? `<div class="rev-q"><strong>✔ ${ar ? 'الأكثر دقة:' : 'Most accurate:'}</strong> ${esc(r.accuratePoint)}</div>` : ''}
+              ${r.attentionPoint ? `<div class="rev-q"><strong>🔍 ${ar ? 'لفت انتباهي:' : 'Worth noting:'}</strong> ${esc(r.attentionPoint)}</div>` : ''}
+              ${r.actionTaken ? `<div class="rev-q"><strong>🚀 ${ar ? 'الخطوة العملية:' : 'Real action taken:'}</strong> ${esc(r.actionTaken)}</div>` : ''}
+            </div>`).join('')}
+        </div>` : `
+        <div class="box" style="text-align:center;color:var(--muted);font-size:0.9rem;">
+          ${ar ? 'كن من أوائل القرّاء الموثّقين الذين يشاركون تقييمهم الصادق بعد استخراج التقرير!' : 'Be among the first verified readers to publish an honest review right after generating your report!'}
+        </div>`;
+
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:1.22rem;">⭐ ${ar ? 'تقييمات القرّاء الموثّقين ومثال التقرير الحقيقي' : 'Verified Reader Reviews & Real Sample Report'}</h2>
+          <a class="btn btn-navy" href="${ar ? '/sample' : '/sample?lang=en'}" style="text-decoration:none;">👁️ ${ar ? 'شاهد مثالاً حقيقياً (تقرير ناصر الجبيلي — C/Sc)' : 'View Real Sample (Nasser Al-Jubaili — C/Sc)'}</a>
+        </div>
+        ${summaryHtml}
+        ${cardsHtml}`;
+    }
 
     // PWA Service Worker & Native Install Prompt (Android Chrome + iOS Safari)
     let deferredInstallPrompt = null;

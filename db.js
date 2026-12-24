@@ -46,6 +46,8 @@ const LOCAL_ARTICLES = path.join(DATA_DIR, "disc_seo_articles.json");
 const LOCAL_AGENT = path.join(DATA_DIR, "disc_seo_agent_state.json");
 const LOCAL_SUPPORT = path.join(DATA_DIR, "disc_support_messages.json");
 const LOCAL_PROMOS = path.join(DATA_DIR, "disc_promo_codes.json");
+const LOCAL_REVIEWS = path.join(DATA_DIR, "disc_reviews.json");
+const LOCAL_SAMPLES = path.join(DATA_DIR, "disc_samples.json");
 
 export async function getUserFromRequest(req) {
   if (!supabaseAdmin) return null;
@@ -585,4 +587,56 @@ export async function deletePromoCode(code) {
   if (next.length === codes.length) return false;
   await writePromoStore(next);
   return true;
+}
+
+// ============================================================
+// Verified Reader Reviews & AI Consensus Store (stored in disc_seo_agent_state -> ZERO extra SQL!)
+// ============================================================
+const REVIEWS_ROW_ID = "reviews_v1";
+
+export async function getReviewsStore() {
+  const def = { reviews: [], summary: { count: 0, avgRating: 0, avgAccuracy: 0, accuracyPct: 0, summaryAr: "", summaryEn: "", topThemesAr: [], topThemesEn: [] } };
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin.from("disc_seo_agent_state").select("state_json").eq("id", REVIEWS_ROW_ID).maybeSingle();
+    if (data?.state_json && Array.isArray(data.state_json.reviews)) {
+      return { ...def, ...data.state_json };
+    }
+    return def;
+  }
+  const loc = readJson(LOCAL_REVIEWS, def);
+  return { ...def, ...loc };
+}
+
+export async function saveReviewsStore(store) {
+  if (supabaseAdmin) {
+    const { error } = await supabaseAdmin
+      .from("disc_seo_agent_state")
+      .upsert({ id: REVIEWS_ROW_ID, state_json: store, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+    return;
+  }
+  writeJson(LOCAL_REVIEWS, store);
+}
+
+export async function getCachedSampleReport(lang = "ar") {
+  const rowId = `sample_nasser_${lang === "en" ? "en" : "ar"}_v1`;
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin.from("disc_seo_agent_state").select("state_json").eq("id", rowId).maybeSingle();
+    if (data?.state_json?.report) return data.state_json.report;
+  }
+  const loc = readJson(LOCAL_SAMPLES, {});
+  return loc[rowId] || null;
+}
+
+export async function saveCachedSampleReport(lang = "ar", report) {
+  const rowId = `sample_nasser_${lang === "en" ? "en" : "ar"}_v1`;
+  if (supabaseAdmin) {
+    await supabaseAdmin
+      .from("disc_seo_agent_state")
+      .upsert({ id: rowId, state_json: { report, savedAt: new Date().toISOString() }, updated_at: new Date().toISOString() });
+    return;
+  }
+  const loc = readJson(LOCAL_SAMPLES, {});
+  loc[rowId] = report;
+  writeJson(LOCAL_SAMPLES, loc);
 }

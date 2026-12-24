@@ -369,6 +369,7 @@ export function renderLlmsTxt(articles = [], baseUrl = "https://disc.hotgraphick
 
 ## Core App, Landing Page & Style Guides
 - [Executive DISC Landing Page (Overview & Pricing)](${baseUrl}/start)
+- [Real Full Sample DISC Report (Nasser Al-Jubaili — C/Sc)](${baseUrl}/sample)
 - [Executive 24-Question DISC Assessment Tool](${baseUrl}/)
 - [FREE 2-Person Team & Manager DISC Match](${baseUrl}/?tab=match)
 - [Style D — Dominance (الحازم القيادي)](${baseUrl}/style/d) | [English](${baseUrl}/style/d?lang=en)
@@ -393,6 +394,7 @@ export function renderSitemapXml(articles = [], baseUrl = "https://disc.hotgraph
   const urls = [
     { loc: `${baseUrl}/`, priority: "1.0" },
     { loc: `${baseUrl}/start`, priority: "0.95" },
+    { loc: `${baseUrl}/sample`, priority: "0.92" },
     { loc: `${baseUrl}/articles`, priority: "0.9" },
     ...["d", "i", "s", "c"].flatMap((k) => [
       { loc: `${baseUrl}/style/${k}`, priority: "0.85" },

@@ -137,6 +137,19 @@
         </div>
       </div>
 
+      <!-- Verified Reader Reviews & AI Moderation Agent -->
+      <div class="card">
+        <h3 style="margin-top:0;">⭐ Verified Reader Reviews &amp; AI Moderation Agent</h3>
+        <div id="rev-admin-summary" style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;"></div>
+        <div id="rev-admin-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
+        <div style="overflow-x:auto;max-height:420px;overflow-y:auto;">
+          <table>
+            <thead><tr><th>Status</th><th>Reader &amp; Style</th><th>Scores</th><th>Feedback (Accurate / Attention / Action)</th><th>Moderation</th></tr></thead>
+            <tbody id="reviews-body"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Support Inbox -->
       <div class="card">
         <h3 style="margin-top:0;">💬 Client Support Inbox (HotGraphic.KSA@gmail.com)</h3>
@@ -185,8 +198,55 @@
       localStorage.setItem('disc_admin_key', key);
       document.getElementById('login-box').style.display = 'none';
       document.getElementById('dash').style.display = 'block';
-      loadReports(); loadUsers(); loadPromos(); loadSupport(); loadArticles();
+      loadReports(); loadUsers(); loadPromos(); loadReviewsAdmin(); loadSupport(); loadArticles();
     }
+
+    async function loadReviewsAdmin() {
+      const res = await fetch('/api/admin/reviews', { headers: { 'x-admin-key': key } });
+      if (!res.ok) return;
+      const d = await res.json();
+      const list = (d.reviews || []).slice().sort((a, b) => (a.status === 'flagged' ? -1 : 1) - (b.status === 'flagged' ? -1 : 1));
+      const flagged = list.filter(r => r.status === 'flagged').length;
+      const approved = list.filter(r => r.status === 'approved').length;
+      const sum = d.summary || {};
+      document.getElementById('rev-admin-summary').innerHTML =
+        `Total: <strong>${list.length}</strong> · Approved: <strong style="color:#16a34a;">${approved}</strong> · Flagged for Review: <strong style="color:${flagged?'#dc2626':'#64748b'};">${flagged}</strong> · Avg: <strong>${sum.avgRating||0}/5</strong> (${sum.accuracyPct||0}% accuracy)` +
+        (sum.summaryEn ? `<div style="margin-top:4px;color:#0f172a;">🤖 AI Summary: ${esc(sum.summaryEn)}</div>` : '');
+      document.getElementById('reviews-body').innerHTML = list.map(r => {
+        const badge = r.status === 'flagged'
+          ? `<span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">⚠ Flagged</span><div style="font-size:0.72rem;color:#b91c1c;">${esc(r.flagReason||'')}</div>`
+          : r.status === 'hidden'
+            ? `<span style="background:#e2e8f0;color:#475569;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">Hidden</span>`
+            : `<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">✔ Live${r.featured?' ⭐':''}</span>`;
+        return `<tr style="${r.status==='flagged'?'background:#fff7f7;':''}">
+          <td>${badge}</td>
+          <td><strong>${esc(r.displayName)}</strong><div style="font-size:0.76rem;color:var(--muted);">${esc(r.userEmail||'')} · ${esc(r.styleBadge)}</div></td>
+          <td style="white-space:nowrap;">★ ${r.rating}/5<br/><small>Acc: ${r.accuracyRating}/5</small></td>
+          <td style="font-size:0.8rem;">
+            ${r.accuratePoint ? `<div><b>Accurate:</b> ${esc(r.accuratePoint)}</div>` : ''}
+            ${r.attentionPoint ? `<div><b>Attention:</b> ${esc(r.attentionPoint)}</div>` : ''}
+            ${r.actionTaken ? `<div><b>Action:</b> ${esc(r.actionTaken)}</div>` : ''}
+          </td>
+          <td style="white-space:nowrap;">
+            ${r.status !== 'approved' ? `<button class="btn btn-navy" style="padding:4px 8px;font-size:0.76rem;" onclick="modReview('${esc(r.id)}',{status:'approved'})">✔ Approve</button> ` : ''}
+            ${r.status === 'approved' ? `<button class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" onclick="modReview('${esc(r.id)}',{featured:${!r.featured}})">${r.featured?'Unstar':'⭐ Feature'}</button> ` : ''}
+            ${r.status === 'approved' ? `<button class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" onclick="modReview('${esc(r.id)}',{status:'hidden'})">Hide</button> ` : ''}
+            <button class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;color:#dc2626;" onclick="modReview('${esc(r.id)}',{action:'delete'})">✕</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:var(--muted);">No reader reviews submitted yet.</td></tr>';
+    }
+    window.modReview = async function(id, payload) {
+      const msg = document.getElementById('rev-admin-msg');
+      const res = await fetch('/api/admin/reviews/' + encodeURIComponent(id), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+        body: JSON.stringify(payload)
+      });
+      const d = await res.json();
+      msg.style.color = res.ok ? '#16a34a' : '#dc2626';
+      msg.textContent = res.ok ? '✔ Updated review & refreshed AI summary!' : ('Error: ' + d.error);
+      loadReviewsAdmin();
+    };
 
     window.setAnalyticsRange = function(range) {
       activeRange = range;

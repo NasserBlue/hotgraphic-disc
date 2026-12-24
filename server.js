@@ -10,6 +10,8 @@ import { generateDiscReport } from "./disc-engine.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
+import { getNasserSamplePdfBuffer, getNasserSampleReport, renderNasserSamplePageHtml } from "./disc-sample.js";
+import { computeReviewMetrics, moderateReviewWithAI, summarizeReviewsWithAI } from "./reviews-agent.js";
 import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendGiftInviteEmail, sendReportEmailNow, sendTestEmail, verifyMailerConnection } from "./mailer.js";
 import {
   adminSetUserBalances,
@@ -22,6 +24,7 @@ import {
   getPromoCode,
   getPublicSupabaseConfig,
   getReportByIdAdmin,
+  getReviewsStore,
   getSeoAgentState,
   getSeoArticleBySlug,
   getUserBalances,
@@ -38,6 +41,7 @@ import {
   markPromoCodeSent,
   recordPaymentOrder,
   redeemPromoCode,
+  saveReviewsStore,
   saveSeoAgentState,
   saveSeoArticle,
   saveSupportMessage,
@@ -374,6 +378,132 @@ app.post("/api/support", async (req, res) => {
   }
 });
 
+// Verified Reader Reviews & AI Review Agent (Public Read + Verified Submit + Admin Moderation)
+app.get("/api/reviews", async (_req, res) => {
+  try {
+    const store = await getReviewsStore();
+    const approved = (store.reviews || []).filter((r) => r.status === "approved");
+    approved.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const metrics = computeReviewMetrics(approved);
+    res.json({
+      summary: { ...store.summary, ...metrics },
+      reviews: approved.slice(0, 40).map((r) => ({
+        id: r.id,
+        displayName: r.displayName,
+        styleBadge: r.styleBadge,
+        reportType: r.reportType,
+        rating: r.rating,
+        accuracyRating: r.accuracyRating,
+        accuratePoint: r.accuratePoint,
+        attentionPoint: r.attentionPoint,
+        actionTaken: r.actionTaken,
+        featured: Boolean(r.featured),
+        verified: Boolean(r.verified),
+        createdAt: r.createdAt
+      }))
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/reviews", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const body = req.body || {};
+    const rating = Math.max(1, Math.min(5, Math.round(Number(body.rating) || 0)));
+    const accuracyRating = Math.max(1, Math.min(5, Math.round(Number(body.accuracyRating) || rating)));
+    if (!rating) return res.status(400).json({ error: "Please select a 1–5 star rating." });
+
+    const displayName = String(body.displayName || "").trim().slice(0, 60) || (body.language === "en" ? "Verified Reader" : "قارئ موثّق");
+    const accuratePoint = String(body.accuratePoint || "").trim().slice(0, 700);
+    const attentionPoint = String(body.attentionPoint || "").trim().slice(0, 700);
+    const actionTaken = String(body.actionTaken || "").trim().slice(0, 700);
+    const styleBadge = String(body.styleBadge || "DISC").trim().slice(0, 32);
+    const reportType = body.reportType === "match" ? "match" : "disc";
+    const chatToken = String(body.chatToken || "").trim();
+    const isVerified = Boolean(user?.id || (chatToken && chatSessions.has(chatToken)));
+
+    if (!isVerified) {
+      return res.status(401).json({ error: "Only verified readers who generated a report can submit a review." });
+    }
+
+    const mod = await moderateReviewWithAI({
+      rating,
+      accuracyRating,
+      accuratePoint,
+      attentionPoint,
+      actionTaken,
+      displayName,
+      productName: "HotGraphic DISC"
+    });
+
+    const store = await getReviewsStore();
+    const entry = {
+      id: `rev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      displayName,
+      userEmail: user?.email || "",
+      styleBadge,
+      reportType,
+      rating,
+      accuracyRating,
+      accuratePoint,
+      attentionPoint,
+      actionTaken,
+      verified: true,
+      featured: false,
+      status: mod.status, // "approved" immediately if clean; "flagged" only if spam/abuse
+      flagReason: mod.flagReason || "",
+      createdAt: new Date().toISOString()
+    };
+    store.reviews = [entry, ...(store.reviews || [])].slice(0, 300);
+
+    if (entry.status === "approved") {
+      const approved = store.reviews.filter((r) => r.status === "approved");
+      store.summary = await summarizeReviewsWithAI(approved, "HotGraphic DISC");
+    }
+    await saveReviewsStore(store);
+
+    res.json({
+      ok: true,
+      status: entry.status,
+      review: { id: entry.id, status: entry.status },
+      message:
+        entry.status === "approved"
+          ? "Thank you! Your verified review has been published live."
+          : "Thank you! Your review has been sent for quick admin moderation."
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Real Full Sample Report Preview (Nasser Al-Jubaili — C/Sc) + Downloadable Sample PDF
+app.get("/sample", async (req, res) => {
+  try {
+    const lang = req.query.lang === "en" ? "en" : "ar";
+    const [report, store] = await Promise.all([getNasserSampleReport(lang), getReviewsStore()]);
+    const approved = (store.reviews || []).filter((r) => r.status === "approved");
+    const summary = { ...store.summary, ...computeReviewMetrics(approved) };
+    res.type("html").send(renderNasserSamplePageHtml(report, lang, { summary }));
+  } catch (err) {
+    res.status(500).send("Could not load sample report: " + err.message);
+  }
+});
+
+app.get("/api/disc/sample-pdf", async (req, res) => {
+  try {
+    const lang = req.query.lang === "en" ? "en" : "ar";
+    const { buffer, pages } = await getNasserSamplePdfBuffer(lang);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-DISC-Sample-Nasser-Al-Jubaili-${lang.toUpperCase()}.pdf"`);
+    res.setHeader("X-PDF-Pages", String(pages || 0));
+    res.send(buffer);
+  } catch (err) {
+    res.status(500).json({ error: "Sample PDF failed: " + err.message });
+  }
+});
+
 // Paid AI-Agent Solana x402 Routes (/paid/*)
 app.use("/paid", x402Middleware);
 app.post("/paid/disc-profile", async (req, res) => {
@@ -475,6 +605,31 @@ app.post("/api/admin/users/update", requireAdmin, async (req, res) => {
   }
 });
 app.get("/api/admin/support", requireAdmin, async (_req, res) => res.json({ messages: await listSupportMessages(100) }));
+app.get("/api/admin/reviews", requireAdmin, async (_req, res) => {
+  const store = await getReviewsStore();
+  res.json(store);
+});
+app.post("/api/admin/reviews/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = String(req.params.id || "");
+    const { status, featured, action } = req.body || {};
+    const store = await getReviewsStore();
+    if (action === "delete") {
+      store.reviews = (store.reviews || []).filter((r) => r.id !== id);
+    } else {
+      const item = (store.reviews || []).find((r) => r.id === id);
+      if (!item) return res.status(404).json({ error: "Review not found." });
+      if (["approved", "flagged", "hidden"].includes(status)) item.status = status;
+      if (typeof featured === "boolean") item.featured = featured;
+    }
+    const approved = (store.reviews || []).filter((r) => r.status === "approved");
+    store.summary = await summarizeReviewsWithAI(approved, "HotGraphic DISC");
+    await saveReviewsStore(store);
+    res.json({ ok: true, summary: store.summary });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 app.get("/api/admin/promos", requireAdmin, async (_req, res) => res.json({ codes: await listPromoCodes() }));
 app.post("/api/admin/promos/generate", requireAdmin, async (req, res) => {
   try {
