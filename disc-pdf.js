@@ -827,6 +827,11 @@ function sharedPdfCss(ar, headerLabel = "", { embedFonts = false } = {}) {
     }
     .compact-grid ul { margin: 3px 0 2px; }
     .compact-grid li { margin-bottom: 2px; }
+    .overview-compact { font-size: 9.15pt; line-height: 1.46; }
+    .overview-compact .box { padding: 8px 12px; margin-bottom: 7px; }
+    .overview-compact p { margin-bottom: 4.5px; }
+    .overview-compact ul { margin: 4px 0 2px; }
+    .overview-compact li { margin-bottom: 2px; }
     .org-value-grid .box {
       padding: 13px 14px;
       line-height: 1.6;
@@ -1192,12 +1197,13 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
     </div>
   </div>
 
-  <div class="sec-h page-break" id="sec-2-2">${ar ? "2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك" : "2.2 General Characteristics & Style Overview"}</div>
+  <div class="sec-h page-break sec-h-first" id="sec-2-2">${ar ? "2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك" : "2.2 General Characteristics & Style Overview"}</div>
+  <div class="overview-compact">
   <div class="box">${asList(n.generalCharacteristics).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
   ${
     so.goals
       ? `<div class="box" style="background:#F8F8F8;">
-          <strong style="color:#F26F24;font-size:10.4pt;">⭐ ${ar ? `ملخص شخصيتك السلوكية: ${sc.archetype.ar}` : `Your Behavioral Archetype: ${sc.archetype.en}`}</strong>
+          <strong style="color:#F26F24;font-size:10.2pt;">⭐ ${ar ? `ملخص شخصيتك السلوكية: ${sc.archetype.ar}` : `Your Behavioral Archetype: ${sc.archetype.en}`}</strong>
           <ul>
             <li><strong>${ar ? "السمة العاطفية:" : "Emotional Characteristic:"}</strong> ${esc(so.emotionalCharacteristic)}</li>
             <li><strong>${ar ? "الأهداف الرئيسية:" : "Goals:"}</strong> ${esc(so.goals)}</li>
@@ -1211,6 +1217,7 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
         </div>`
       : ""
   }
+  </div>
 
   ${renderFullWordSketchTable(
     ar ? `خريطة النمط المتكيّف (Graph I) — ${sc.adaptedPattern} (${sc.adaptedCode4})` : `Word Sketch: Adapted Style (Graph I) — ${sc.adaptedPattern} (${sc.adaptedCode4})`,
