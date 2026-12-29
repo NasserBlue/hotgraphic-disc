@@ -108,7 +108,7 @@ async function resolveBrowserLaunchOptions() {
     return {
       executablePath: envPath,
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"]
+      args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--font-render-hinting=none"]
     };
   }
 
@@ -127,7 +127,7 @@ async function resolveBrowserLaunchOptions() {
       return {
         executablePath: p,
         headless: true,
-        args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"]
+        args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--font-render-hinting=none"]
       };
     }
   }
@@ -760,6 +760,9 @@ function sharedPdfCss(ar, headerLabel = "", { embedFonts = false } = {}) {
     }
     table.disc-tbl tbody tr:nth-child(even) { background: #F8F8F8; }
     table.disc-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+    table.disc-tbl-compact { font-size: 8.4pt; line-height: 1.32; margin: 3px 0 6px; }
+    table.disc-tbl-compact th, table.disc-tbl-compact td { padding: 3.4px 6px; }
+    .desc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; font-size: 8.4pt; line-height: 1.34; }
     .th-D { background: #DC2626 !important; color: #FFFFFF !important; }
     .th-I { background: #CA8A04 !important; color: #FFFFFF !important; }
     .th-S { background: #16A34A !important; color: #FFFFFF !important; }
@@ -794,15 +797,51 @@ function sharedPdfCss(ar, headerLabel = "", { embedFonts = false } = {}) {
       border: 1px solid #D1D1D1;
       border-inline-start: 5px solid #F26F24;
       border-radius: 10px;
-      padding: 9px 13px;
-      margin-bottom: 8px;
+      padding: 7.5px 12px;
+      margin-bottom: 6.5px;
+      font-size: 9.3pt;
+      line-height: 1.46;
       break-inside: avoid;
       page-break-inside: avoid;
+    }
+    .sec-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .compact-grid .box {
+      padding: 8px 11px;
+      margin-bottom: 6px;
+      font-size: 9.1pt;
+      line-height: 1.45;
+    }
+    .compact-grid ul { margin: 3px 0 2px; }
+    .compact-grid li { margin-bottom: 2px; }
+    .org-value-grid .box {
+      padding: 13px 14px;
+      line-height: 1.6;
+    }
+    .org-value-grid li { margin-bottom: 5px; }
+    .arena-card {
+      padding: 9px 13px;
+      margin-bottom: 8px;
+      font-size: 9.2pt;
+      line-height: 1.46;
+    }
+    .arena-card ul { margin: 3px 0 5px; }
+    .arena-card li { margin-bottom: 2px; }
+    .spot-card {
+      background: #FFFFFF;
+      border: 1px solid #D1D1D1;
+      border-inline-start: 4px solid #393747;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 9.1pt;
+      line-height: 1.45;
     }
     .comm-block, .modify-block {
       break-inside: avoid;
       page-break-inside: avoid;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .dual-bar-wrap { break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px; width: 100%; }
     .dual-bar-wrap svg { width: 100% !important; max-width: 100% !important; height: auto !important; display: block; }
@@ -850,14 +889,16 @@ function sharedPdfCss(ar, headerLabel = "", { embedFonts = false } = {}) {
     }
     .tendency-row {
       display: grid;
-      grid-template-columns: 1.25fr 250px;
-      gap: 12px;
+      grid-template-columns: 1.32fr 242px;
+      gap: 10px;
       align-items: center;
-      padding: 8px 11px;
+      padding: 6.5px 10px;
       border: 1px solid #D1D1D1;
       border-radius: 10px;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       background: #FFFFFF;
+      font-size: 9.15pt;
+      line-height: 1.42;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -1068,7 +1109,7 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
   </div>
 
   <div class="sec-h sec-h-first" id="sec-1-1">${ar ? "1.1 الصفات السلوكية والوتيرة والأولوية للأنماط الأربعة" : "1.1 Behavioral Descriptors, Directness & Pace of Each Style"}</div>
-  <table class="disc-tbl">
+  <table class="disc-tbl disc-tbl-compact">
     <thead>
       <tr>
         ${(p1.coreStyles || []).map((st) => `<th class="th-${st.style}" style="width:25%;">${st.style} — ${esc(st.name)}</th>`).join("")}
@@ -1076,7 +1117,7 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
     </thead>
     <tbody>
       <tr>
-        ${(p1.coreStyles || []).map((st) => `<td>${(st.descriptors || []).map((d) => `• ${esc(d)}`).join("<br>")}</td>`).join("")}
+        ${(p1.coreStyles || []).map((st) => `<td><div class="desc-cols">${(st.descriptors || []).map((d) => `<span>• ${esc(d)}</span>`).join("")}</div></td>`).join("")}
       </tr>
       <tr style="background:#F8F8F8;">
         ${(p1.coreStyles || []).map((st) => `<td><strong>${esc(st.directness)} · ${esc(st.openness)}</strong><br>${esc(st.pace)} · ${esc(st.priority)}</td>`).join("")}
@@ -1084,8 +1125,8 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
     </tbody>
   </table>
 
-  <div class="sec-h" id="sec-1-2">${ar ? "1.2 نظرة عميقة مقارنة بين الأنماط الأربعة (16 بُعداً — تشمل التصرف عند النزاع والضغط)" : "1.2 A Deeper Look at the Four DISC Styles (16-Row Comparison Matrix)"}</div>
-  <table class="disc-tbl">
+  <div class="sec-h" style="margin-top:8px;" id="sec-1-2">${ar ? "1.2 نظرة عميقة مقارنة بين الأنماط الأربعة (16 بُعداً — تشمل التصرف عند النزاع والضغط)" : "1.2 A Deeper Look at the Four DISC Styles (16-Row Comparison Matrix)"}</div>
+  <table class="disc-tbl disc-tbl-compact">
     <thead>
       <tr>
         <th class="th-navy" style="width:18%;">${ar ? "البُعد / الموقف" : "Dimension / Situation"}</th>
@@ -1111,7 +1152,7 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
     </tbody>
   </table>
 
-  <div class="sec-h" id="sec-1-3">${ar ? "1.3 دليل التواصل الفعّال مع كل نمط (D, I, S, C)" : "1.3 Communicating Effectively With Each Style (D, I, S, C)"}</div>
+  <div class="sec-h page-break sec-h-first" id="sec-1-3">${ar ? "1.3 دليل التواصل الفعّال مع كل نمط (D, I, S, C)" : "1.3 Communicating Effectively With Each Style (D, I, S, C)"}</div>
   ${renderCommBlock("D", p1.communicatingWithStyles?.D, ar)}
   ${renderCommBlock("I", p1.communicatingWithStyles?.I, ar)}
   <div class="page-break"></div>
@@ -1188,35 +1229,41 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
     <div class="box"><strong>🛡️ ${ar ? "الاحتياجات الأساسية:" : "Core Needs:"}</strong><ul>${(n.coreNeeds || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
 
-  <div class="sec-h" id="sec-2-6">${ar ? "2.6 القيمة المضافة للمؤسسة وأسلوب العمل والبيئة المثالية" : "2.6 What You Bring to the Organization"}</div>
-  <div class="grid-3">
+  <div class="sec-h page-break sec-h-first" id="sec-2-6">${ar ? "2.6 القيمة المضافة للمؤسسة وأسلوب العمل والبيئة المثالية" : "2.6 What You Bring to the Organization"}</div>
+  <div class="grid-3 org-value-grid">
     <div class="box"><strong>💪 ${ar ? "نقاط القوة:" : "Your Strengths:"}</strong><ul>${(n.organizationStrengths || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="box"><strong>⚙️ ${ar ? "أسلوب العمل:" : "Work Style Tendencies:"}</strong><ul>${(n.workStyleTendencies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="box"><strong>🌟 ${ar ? "البيئة المثالية:" : "Ideal Environment:"}</strong><ul>${(n.idealEnvironment || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
-
-  <div class="sec-h" id="sec-2-7">${ar ? "2.7 السلوك والاحتياجات تحت الضغط وإدارة الخلافات" : "2.7 Your Behavior & Needs Under Stress"}</div>
-  <div class="grid-2">
-    <div class="box"><strong>${ar ? "نظرتك لنفسك:" : "Potential Self Perception:"}</strong><ul>${(n.underStressSelfView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box box-warn"><strong>${ar ? "كيف قد يراك الآخرون تحت الضغط:" : "Under Stress May Be Perceived As:"}</strong><ul>${(n.underStressOthersView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  <div class="box" style="background:#FFF5EE;border-color:#F26F24;margin-top:8px;">
+    <strong style="color:#F26F24;">🧭 ${ar ? "ملخص القيمة التنفيذية لنمطك:" : "Executive Value Summary:"}</strong>
+    <p style="margin:4px 0 0;color:#393747;">${esc(so.valueToOrganization || n.executiveSummary || "")}</p>
   </div>
-  <div class="grid-2">
-    <div class="box"><strong>${ar ? "ما تحتاجه تحت الضغط:" : "Under Stress You Need:"}</strong><ul>${(n.underStressNeeds || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box box-do"><strong>${ar ? "استراتيجيات تقليل الصراع وزيادة الانسجام:" : "Strategies to Reduce Conflict:"}</strong><ul>${(n.conflictStrategies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+
+  <div class="sec-h page-break sec-h-first" id="sec-2-7">${ar ? "2.7 السلوك والاحتياجات تحت الضغط وإدارة الخلافات" : "2.7 Your Behavior & Needs Under Stress"}</div>
+  <div class="compact-grid">
+    <div class="grid-2">
+      <div class="box"><strong>${ar ? "نظرتك لنفسك:" : "Potential Self Perception:"}</strong><ul>${(n.underStressSelfView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-warn"><strong>${ar ? "كيف قد يراك الآخرون تحت الضغط:" : "Under Stress May Be Perceived As:"}</strong><ul>${(n.underStressOthersView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <div class="grid-2">
+      <div class="box"><strong>${ar ? "ما تحتاجه تحت الضغط:" : "Under Stress You Need:"}</strong><ul>${(n.underStressNeeds || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-do"><strong>${ar ? "استراتيجيات تقليل الصراع وزيادة الانسجام:" : "Strategies to Reduce Conflict:"}</strong><ul>${(n.conflictStrategies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    ${(n.conflictPatterns || []).length ? `<div class="box"><strong>${ar ? "سلوكك المعتاد عند الخلاف:" : "Typical Behaviors in Conflict:"}</strong><ul>${n.conflictPatterns.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+
+    <div class="sec-h" style="margin:10px 0 6px;" id="sec-2-8">${ar ? "2.8 مجالات التطوير والنمو العملي" : "2.8 Potential Areas for Improvement"}</div>
+    <div class="box"><ul>${(n.growthAreas || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
-  ${(n.conflictPatterns || []).length ? `<div class="box"><strong>${ar ? "سلوكك المعتاد عند الخلاف:" : "Typical Behaviors in Conflict:"}</strong><ul>${n.conflictPatterns.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
 
-  <div class="sec-h" id="sec-2-8">${ar ? "2.8 مجالات التطوير والنمو العملي" : "2.8 Potential Areas for Improvement"}</div>
-  <div class="box"><ul>${(n.growthAreas || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-
-  <div class="sec-h" id="sec-2-9">${ar ? `2.9 خطة العمل والإنتاجية التطبيقية لـ ${r.person.full_name} (خطوات عملية للعمل والمنزل)` : `2.9 Actionable Productivity & Life-Work Playbook for ${r.person.full_name}`}</div>
+  <div class="sec-h page-break sec-h-first" id="sec-2-9">${ar ? `2.9 خطة العمل والإنتاجية التطبيقية لـ ${r.person.full_name} (خطوات عملية للعمل والمنزل)` : `2.9 Actionable Productivity & Life-Work Playbook for ${r.person.full_name}`}</div>
   ${(n.actionableProductivityPlan || [])
     .map(
       (task, idx) => `
     <div class="action-card">
-      <strong style="color:#393747;font-size:10.2pt;">${idx + 1}. ${esc(task.title)}</strong>
-      <div style="font-size:9.2pt;color:#F26F24;font-weight:700;margin:2px 0;">${ar ? "لماذا تناسب نمطك:" : "Why this fits your profile:"} ${esc(task.why)}</div>
-      <div style="color:#737373;">✔ ${esc(task.steps)}</div>
+      <strong style="color:#393747;font-size:10pt;">${idx + 1}. ${esc(task.title)}</strong>
+      <div style="font-size:8.9pt;color:#F26F24;font-weight:700;margin:2px 0;">${ar ? "لماذا تناسب نمطك:" : "Why this fits your profile:"} ${esc(task.why)}</div>
+      <div style="color:#475569;">✔ ${esc(task.steps)}</div>
     </div>`
     )
     .join("")}
@@ -1243,8 +1290,8 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
         .join("")}
     </tbody>
   </table>
-  <div class="sec-h page-break" id="sec-2-10-details">${ar ? "2.10 تابع: شرح الميول السلوكية الـ12 بالتفصيل والرسوم البيانية" : "2.10 Continued: 12 Behavioral Tendencies — Details & Graphs"}</div>
-  <div class="box" style="background:#F8F8F8;font-size:8.6pt;padding:7px 12px;margin-bottom:8px;">
+  <div class="sec-h page-break sec-h-first" id="sec-2-10-details">${ar ? "2.10 تابع: شرح الميول السلوكية الـ12 بالتفصيل والرسوم البيانية" : "2.10 Continued: 12 Behavioral Tendencies — Details & Graphs"}</div>
+  <div class="box" style="background:#F8F8F8;font-size:8.4pt;padding:5px 10px;margin-bottom:6px;line-height:1.4;">
     <strong>${ar ? "دليل قراءة الشدة:" : "Frequency Legend:"}</strong>
     ${ar
       ? "<b>HI</b> (واضح جداً في معظم المواقف) · <b>HM</b> (متكرر في كثير من المواقف) · <b>MOD</b> (متوازن حسب الموقف) · <b>LM</b> (أحياناً) · <b>LOW</b> (مرن/موقفي) — المربع الأزرق المتقطع يمثل نطاق 68% من عامة الناس."
@@ -1252,12 +1299,13 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
   </div>
   ${(sc.tendencies || [])
     .map(
-      (t) => `
+      (t, idx) => `
+    ${idx === 4 || idx === 8 ? '<div class="page-break"></div>' : ""}
     <div class="tendency-row">
       <div>
-        <strong style="font-size:10pt;">${esc(ar ? t.arName : t.enName)}</strong>
-        <div style="margin-top:3px;"><span style="color:#F26F24;font-weight:800;">${ar ? "الفطري" : "Natural"} (${t.natural.band}):</span> ${esc(t.naturalText || (ar ? t.natural.labelAr : t.natural.labelEn))}</div>
-        <div style="margin-top:3px;"><span style="color:#393747;font-weight:800;">${ar ? "المتكيّف" : "Adapted"} (${t.adapted.band}):</span> ${esc(t.adaptedText || (ar ? t.adapted.labelAr : t.adapted.labelEn))}</div>
+        <strong style="font-size:9.7pt;">${esc(ar ? t.arName : t.enName)}</strong>
+        <div style="margin-top:2px;"><span style="color:#F26F24;font-weight:800;">${ar ? "الفطري" : "Natural"} (${t.natural.band}):</span> ${esc(t.naturalText || (ar ? t.natural.labelAr : t.natural.labelEn))}</div>
+        <div style="margin-top:2px;"><span style="color:#393747;font-weight:800;">${ar ? "المتكيّف" : "Adapted"} (${t.adapted.band}):</span> ${esc(t.adaptedText || (ar ? t.adapted.labelAr : t.adapted.labelEn))}</div>
       </div>
       <div>${t.barSvg}</div>
     </div>`
@@ -1271,58 +1319,75 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
   </div>
 
   <div class="sec-h sec-h-first" id="sec-3-1">${ar ? "3.1 القاعدة البلاتينية وسؤالا القوة للتعرف على نمط أي شخص في 30 ثانية" : "3.1 The Platinum Rule & 2 Power Questions to Recognize Any Style"}</div>
-  <div class="box">
-    <p><strong>${ar ? "القاعدة البلاتينية:" : "The Platinum Rule:"}</strong> ${ar ? "عامل الآخرين بالطريقة التي يفضّلون هم أن يُعاملوا بها وفق نمطهم، لا وفق نمطك فقط." : "Treat others the way THEY want to be treated based on their behavioral style, not just yours."}</p>
-    <ol>
+  <div class="box" style="padding:13px 16px;">
+    <p style="margin-bottom:8px;"><strong>${ar ? "القاعدة البلاتينية:" : "The Platinum Rule:"}</strong> ${ar ? "عامل الآخرين بالطريقة التي يفضّلون هم أن يُعاملوا بها وفق نمطهم، لا وفق نمطك فقط." : "Treat others the way THEY want to be treated based on their behavioral style, not just yours."}</p>
+    <ol style="margin-bottom:10px;">
       <li><strong>${ar ? "هل أسلوبهم مباشر وسريع (Direct) أم غير مباشر وهادئ (Indirect)؟" : "Are they DIRECT (faster) or INDIRECT (slower) in communication?"}</strong></li>
       <li><strong>${ar ? "هل هم متحفظون وموجّهون للمهام (Guarded / Task) أم منفتحون وموجّهون للناس (Open / People)؟" : "Are they GUARDED (task-focused) or OPEN (people-focused)?"}</strong></li>
     </ol>
-    <div class="grid-2" style="margin-top:6px;">
-      <div>🔴 <strong>D:</strong> ${ar ? "مباشر + متحفظ (سريع ومهام)" : "Direct + Guarded (Fast & Task)"}</div>
-      <div>🟡 <strong>I:</strong> ${ar ? "مباشر + منفتح (سريع وناس)" : "Direct + Open (Fast & People)"}</div>
-      <div>🟢 <strong>S:</strong> ${ar ? "غير مباشر + منفتح (هادئ وناس)" : "Indirect + Open (Slower & People)"}</div>
-      <div>🔵 <strong>C:</strong> ${ar ? "غير مباشر + متحفظ (هادئ ومهام)" : "Indirect + Guarded (Slower & Task)"}</div>
+    <div class="grid-2" style="margin-top:8px;">
+      <div class="spot-card" style="border-inline-start-color:#DC2626;">
+        <strong style="color:#DC2626;">🔴 D — ${ar ? "مباشر + متحفظ" : "Direct + Guarded"}</strong>
+        <div style="color:#475569;margin-top:2px;">${ar ? "وتيرة سريعة · يركّز على المهام والنتائج. ابدأ بالخلاصة والعائد العملي مباشرة." : "Faster-paced · Task & Results focus. Lead with the bottom line and clear ROI."}</div>
+      </div>
+      <div class="spot-card" style="border-inline-start-color:#CA8A04;">
+        <strong style="color:#CA8A04;">🟡 I — ${ar ? "مباشر + منفتح" : "Direct + Open"}</strong>
+        <div style="color:#475569;margin-top:2px;">${ar ? "وتيرة سريعة · يركّز على الناس والعلاقات. ابدأ بترحيب دافئ وحماس ورؤية ملهمة." : "Faster-paced · People & Energy focus. Open warmly with stories and big-picture energy."}</div>
+      </div>
+      <div class="spot-card" style="border-inline-start-color:#16A34A;">
+        <strong style="color:#16A34A;">🟢 S — ${ar ? "غير مباشر + منفتح" : "Indirect + Open"}</strong>
+        <div style="color:#475569;margin-top:2px;">${ar ? "وتيرة هادئة · يركّز على الناس والاستقرار. تواصل بهدوء وقدّم خطوات مطمئنة." : "Slower-paced · People & Stability focus. Build trust steadily with calm, step-by-step clarity."}</div>
+      </div>
+      <div class="spot-card" style="border-inline-start-color:#2563EB;">
+        <strong style="color:#2563EB;">🔵 C — ${ar ? "غير مباشر + متحفظ" : "Indirect + Guarded"}</strong>
+        <div style="color:#475569;margin-top:2px;">${ar ? "وتيرة هادئة · يركّز على المهام والمعايير. قدّم حقائق موثّقة وامنحه وقتاً للتدقيق." : "Slower-paced · Task & Standards focus. Bring verified data and allow time to analyze."}</div>
+      </div>
     </div>
   </div>
 
-  <div class="sec-h" id="sec-3-2">${ar ? "3.2 مصادر التوتر بين الأنماط (الوتيرة مقابل الأولوية)" : "3.2 Tension Among the Styles (Pace vs. Priority)"}</div>
+  <div class="sec-h" style="margin-top:16px;" id="sec-3-2">${ar ? "3.2 مصادر التوتر بين الأنماط (الوتيرة مقابل الأولوية)" : "3.2 Tension Among the Styles (Pace vs. Priority)"}</div>
   <div class="grid-3">
-    <div class="box">
+    <div class="box" style="padding:12px 14px;">
       <strong>${ar ? "1. اختلاف الوتيرة فقط (Pace)" : "1. PACE Difference"}</strong>
-      <div style="margin:6px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+      <div style="margin:8px 0;display:flex;flex-direction:column;gap:5px;align-items:flex-start;">
         <span class="pair-chip">🟢 High S &nbsp;⇄&nbsp; 🟡 High I</span>
         <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🔴 High D</span>
       </div>
-      <p style="color:#475569;margin:4px 0 0;">${ar ? "نفس الأولوية الأساسية لكن سرعة التنفيذ والحديث مختلفة." : "Same core priority, different execution speed."}</p>
+      <p style="color:#475569;margin:6px 0 0;">${ar ? "نفس الأولوية الأساسية لكن سرعة التنفيذ والحديث مختلفة." : "Same core priority, different execution speed."}</p>
     </div>
-    <div class="box">
+    <div class="box" style="padding:12px 14px;">
       <strong>${ar ? "2. اختلاف الأولوية فقط (Priority)" : "2. PRIORITY Difference"}</strong>
-      <div style="margin:6px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+      <div style="margin:8px 0;display:flex;flex-direction:column;gap:5px;align-items:flex-start;">
         <span class="pair-chip">🔴 High D &nbsp;⇄&nbsp; 🟡 High I</span>
         <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🟢 High S</span>
       </div>
-      <p style="color:#475569;margin:4px 0 0;">${ar ? "نفس الوتيرة المريحة لكن تركيز على المهام مقابل العلاقات." : "Same comfortable pace, task vs. people priority."}</p>
+      <p style="color:#475569;margin:6px 0 0;">${ar ? "نفس الوتيرة المريحة لكن تركيز على المهام مقابل العلاقات." : "Same comfortable pace, task vs. people priority."}</p>
     </div>
-    <div class="box box-warn">
+    <div class="box box-warn" style="padding:12px 14px;">
       <strong>${ar ? "3. اختلاف الوتيرة والأولوية معاً" : "3. BOTH Pace & Priority"}</strong>
-      <div style="margin:6px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+      <div style="margin:8px 0;display:flex;flex-direction:column;gap:5px;align-items:flex-start;">
         <span class="pair-chip">🟢 High S &nbsp;⇄&nbsp; 🔴 High D</span>
         <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🟡 High I</span>
       </div>
-      <p style="color:#475569;margin:4px 0 0;">${ar ? "ثنائيات متقابلة تمنح أقصى تكامل مهني عند التكيّف الواعي!" : "Diagonal pairs with maximum blind-spot coverage when adapting!"}</p>
+      <p style="color:#475569;margin:6px 0 0;">${ar ? "ثنائيات متقابلة تمنح أقصى تكامل مهني عند التكيّف الواعي!" : "Diagonal pairs with maximum blind-spot coverage when adapting!"}</p>
     </div>
   </div>
+  <div class="box" style="background:#FFF5EE;border-color:#F26F24;margin-top:8px;padding:11px 15px;">
+    <strong style="color:#F26F24;">💡 ${ar ? "قاعدة التطبيق السريع:" : "Quick-Application Rule:"}</strong>
+    <span style="color:#393747;">${ar ? "عندما تشعر بتوتر مع زميل أو عميل، اسأل نفسك فوراً: هل التوتر بسبب الوتيرة (أسرع/أبطأ) أم الأولوية (مهام/علاقات)؟ تعديل بُعد واحد فقط يزيل أكثر من 70% من الاحتكاك." : "Whenever friction rises with a colleague or client, pause and ask: is this a Pace gap (faster/slower) or a Priority gap (task/people)? Adjusting just one dimension resolves over 70% of tension."}</span>
+  </div>
 
-  <div class="sec-h" id="sec-3-3">${ar ? "3.3 جداول تعديل المباشرة والانفتاح والوتيرة والأولوية" : "3.3 Modifying Directness, Openness, Pace & Priority"}</div>
+  <div class="sec-h page-break sec-h-first" id="sec-3-3">${ar ? "3.3 جداول تعديل المباشرة والانفتاح والوتيرة والأولوية" : "3.3 Modifying Directness, Openness, Pace & Priority"}</div>
   ${renderModifyBlock(p3.adaptModifyGuides?.directness, ar)}
   ${renderModifyBlock(p3.adaptModifyGuides?.openness, ar)}
   ${renderModifyBlock(p3.adaptModifyGuides?.pacePriority, ar)}
 
-  <div class="sec-h" id="sec-3-4">${ar ? "3.4 الدليل الكامل للتكيّف في 4 بيئات (العمل · المبيعات · الاجتماعي · التعلم)" : "3.4 Full Adaptability Across 4 Arenas (Work, Sales, Social & Learning)"}</div>
+  <div class="sec-h page-break sec-h-first" id="sec-3-4">${ar ? "3.4 الدليل الكامل للتكيّف في 4 بيئات (العمل · المبيعات · الاجتماعي · التعلم)" : "3.4 Full Adaptability Across 4 Arenas (Work, Sales, Social & Learning)"}</div>
   ${(r.adaptabilityPlaybook || [])
     .map(
-      (st) => `
-    <div class="box" style="border-top:4px solid ${st.color};margin-bottom:10px;">
+      (st, idx) => `
+    ${idx === 2 ? '<div class="page-break"></div>' : ""}
+    <div class="box arena-card" style="border-top:4px solid ${st.color};">
       <h3 style="margin:0 0 6px;color:${st.color};">${st.style} — ${esc(st.name)} (${esc(st.pace)} · ${esc(st.priority)})</h3>
       <div class="grid-2">
         <div><strong>💼 ${ar ? "في العمل (ساعدهم على):" : "At Work (Help Them To):"}</strong><ul>${(st.atWork || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
@@ -1533,30 +1598,38 @@ export function buildMatchPdfHtml(r, { embedFonts = false } = {}) {
     </div>
   </section>
 
-  <div class="sec-h sec-h-first">${ar ? "1. نظرة شاملة على التكامل ومصفوفة الوتيرة والأولوية" : "1. Synergy Overview & Pace/Priority Matrix"}</div>
-  <div class="box"><p style="margin:0;">${esc(g.synergyOverview || "")}</p></div>
-  <div class="box box-warn"><strong>⚡ ${esc(r.tension?.label || "")}:</strong> ${esc(r.tension?.summary || "")}</div>
-  <div style="text-align:center;margin:10px 0;">${r.visuals?.wheelSvg || ""}</div>
-
-  <div class="sec-h">${ar ? "2. دليل التكيّف المتبادل بين الطرفين" : "2. Mutual Adaptation Playbook"}</div>
-  <div class="grid-2">
-    <div class="box box-do"><strong>● ${ar ? `كيف يتعامل ${r.personA.full_name} مع ${r.personB.full_name}:` : `How ${r.personA.full_name} Adapts to ${r.personB.full_name}:`}</strong><ul>${(g.howATreatsB || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box box-do"><strong>◆ ${ar ? `كيف يتعامل ${r.personB.full_name} مع ${r.personA.full_name}:` : `How ${r.personB.full_name} Adapts to ${r.personA.full_name}:`}</strong><ul>${(g.howBTreatsA || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  <div class="sec-block">
+    <div class="sec-h sec-h-first">${ar ? "1. نظرة شاملة على التكامل ومصفوفة الوتيرة والأولوية" : "1. Synergy Overview & Pace/Priority Matrix"}</div>
+    <div class="box"><p style="margin:0;">${esc(g.synergyOverview || "")}</p></div>
+    <div class="box box-warn"><strong>⚡ ${esc(r.tension?.label || "")}:</strong> ${esc(r.tension?.summary || "")}</div>
+    <div style="text-align:center;margin:10px 0;">${r.visuals?.wheelSvg || ""}</div>
   </div>
 
-  <div class="sec-h">${ar ? "3. مواقف الاختلاف الواقعية والحل الذكي" : "3. Realistic Friction Moments & Smart Fixes"}</div>
-  ${(g.frictionPoints || [])
-    .map(
-      (f) => `<div class="action-card"><strong>${esc(f.trigger)}</strong><div style="color:#475569;margin:2px 0;">${esc(f.whyItHappens)}</div><div style="color:#15803d;font-weight:700;">✔ ${esc(f.smartFix)}</div></div>`
-    )
-    .join("")}
-
-  <div class="sec-h">${ar ? "4. مكاسب الفريق القوي والنقاط العمياء المشتركة" : "4. Power Team Gains & Shared Blind Spots"}</div>
-  <div class="grid-2">
-    <div class="box"><strong>🌟 ${ar ? "مكاسب الفريق القوي معاً:" : "Power Team Gains:"}</strong><ul>${(g.powerTeamGains || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box box-warn"><strong>🔍 ${ar ? "نقاط عمياء مشتركة:" : "Shared Blind Spots:"}</strong><ul>${(g.sharedBlindSpots || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  <div class="sec-block page-break">
+    <div class="sec-h sec-h-first">${ar ? "2. دليل التكيّف المتبادل بين الطرفين" : "2. Mutual Adaptation Playbook"}</div>
+    <div class="grid-2">
+      <div class="box box-do"><strong>● ${ar ? `كيف يتعامل ${r.personA.full_name} مع ${r.personB.full_name}:` : `How ${r.personA.full_name} Adapts to ${r.personB.full_name}:`}</strong><ul>${(g.howATreatsB || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-do"><strong>◆ ${ar ? `كيف يتعامل ${r.personB.full_name} مع ${r.personA.full_name}:` : `How ${r.personB.full_name} Adapts to ${r.personA.full_name}:`}</strong><ul>${(g.howBTreatsA || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
   </div>
-  <div class="box" style="background:#FFF5EE;border-color:#F26F24;"><strong>🏆 ${ar ? "الاتفاق الذهبي للعمل معاً:" : "Golden Working Agreement:"}</strong> ${esc(g.goldenAgreement || "")}</div>
+
+  <div class="sec-block">
+    <div class="sec-h">${ar ? "3. مواقف الاختلاف الواقعية والحل الذكي" : "3. Realistic Friction Moments & Smart Fixes"}</div>
+    ${(g.frictionPoints || [])
+      .map(
+        (f) => `<div class="action-card"><strong>${esc(f.trigger)}</strong><div style="color:#475569;margin:2px 0;">${esc(f.whyItHappens)}</div><div style="color:#15803d;font-weight:700;">✔ ${esc(f.smartFix)}</div></div>`
+      )
+      .join("")}
+  </div>
+
+  <div class="sec-block">
+    <div class="sec-h">${ar ? "4. مكاسب الفريق القوي والنقاط العمياء المشتركة" : "4. Power Team Gains & Shared Blind Spots"}</div>
+    <div class="grid-2">
+      <div class="box"><strong>🌟 ${ar ? "مكاسب الفريق القوي معاً:" : "Power Team Gains:"}</strong><ul>${(g.powerTeamGains || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-warn"><strong>🔍 ${ar ? "نقاط عمياء مشتركة:" : "Shared Blind Spots:"}</strong><ul>${(g.sharedBlindSpots || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <div class="box" style="background:#FFF5EE;border-color:#F26F24;"><strong>🏆 ${ar ? "الاتفاق الذهبي للعمل معاً:" : "Golden Working Agreement:"}</strong> ${esc(g.goldenAgreement || "")}</div>
+  </div>
 
   <div style="margin-top:16px;padding-top:12px;border-top:1.5px solid #D1D1D1;display:flex;justify-content:space-between;align-items:center;font-size:8.8pt;color:#737373;">
     <div style="display:flex;align-items:center;gap:8px;">
