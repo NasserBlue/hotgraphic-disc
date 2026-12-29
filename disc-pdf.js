@@ -62,6 +62,17 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+function asList(v) {
+  if (Array.isArray(v)) return v.filter((x) => x !== null && x !== undefined && String(x).trim() !== "");
+  if (typeof v === "string" && v.trim()) {
+    return v
+      .split(/\r?\n|•/)
+      .map((s) => s.replace(/^[-*•\s]+/, "").trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
 /**
  * Circular 4-Arc DISC Wheel Emblem SVG (Whole-circle brand mark — zero Windows-square look)
  */
@@ -1182,7 +1193,7 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
   </div>
 
   <div class="sec-h page-break" id="sec-2-2">${ar ? "2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك" : "2.2 General Characteristics & Style Overview"}</div>
-  <div class="box">${(n.generalCharacteristics || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+  <div class="box">${asList(n.generalCharacteristics).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
   ${
     so.goals
       ? `<div class="box" style="background:#F8F8F8;">
@@ -1219,21 +1230,21 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
 
   <div class="sec-h page-break" id="sec-2-4">${ar ? `2.4 دليل التواصل مع ${r.person.full_name} (افعل ولا تفعل)` : "2.4 Communication Tips for Others (DO & DON'T)"}</div>
   <div class="grid-2">
-    <div class="box box-do"><strong>✅ ${ar ? "افعل عند التواصل معه:" : "DO:"}</strong><ul>${(n.communicationDo || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box box-dont"><strong>⛔ ${ar ? "تجنب عند التواصل معه:" : "DON'T:"}</strong><ul>${(n.communicationDont || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box box-do"><strong>✅ ${ar ? "افعل عند التواصل معه:" : "DO:"}</strong><ul>${asList(n.communicationDo).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box box-dont"><strong>⛔ ${ar ? "تجنب عند التواصل معه:" : "DON'T:"}</strong><ul>${asList(n.communicationDont).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
 
   <div class="sec-h" id="sec-2-5">${ar ? "2.5 المحفزات (الرغبات) والاحتياجات الأساسية" : "2.5 Your Motivations (Wants) & Core Needs"}</div>
   <div class="grid-2">
-    <div class="box"><strong>🔥 ${ar ? "المحفزات والرغبات:" : "Motivated By:"}</strong><ul>${(n.motivationsWants || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box"><strong>🛡️ ${ar ? "الاحتياجات الأساسية:" : "Core Needs:"}</strong><ul>${(n.coreNeeds || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>🔥 ${ar ? "المحفزات والرغبات:" : "Motivated By:"}</strong><ul>${asList(n.motivationsWants).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>🛡️ ${ar ? "الاحتياجات الأساسية:" : "Core Needs:"}</strong><ul>${asList(n.coreNeeds).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
 
   <div class="sec-h page-break sec-h-first" id="sec-2-6">${ar ? "2.6 القيمة المضافة للمؤسسة وأسلوب العمل والبيئة المثالية" : "2.6 What You Bring to the Organization"}</div>
   <div class="grid-3 org-value-grid">
-    <div class="box"><strong>💪 ${ar ? "نقاط القوة:" : "Your Strengths:"}</strong><ul>${(n.organizationStrengths || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box"><strong>⚙️ ${ar ? "أسلوب العمل:" : "Work Style Tendencies:"}</strong><ul>${(n.workStyleTendencies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="box"><strong>🌟 ${ar ? "البيئة المثالية:" : "Ideal Environment:"}</strong><ul>${(n.idealEnvironment || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>💪 ${ar ? "نقاط القوة:" : "Your Strengths:"}</strong><ul>${asList(n.organizationStrengths).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>⚙️ ${ar ? "أسلوب العمل:" : "Work Style Tendencies:"}</strong><ul>${asList(n.workStyleTendencies).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><strong>🌟 ${ar ? "البيئة المثالية:" : "Ideal Environment:"}</strong><ul>${asList(n.idealEnvironment).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
   <div class="box" style="background:#FFF5EE;border-color:#F26F24;margin-top:8px;">
     <strong style="color:#F26F24;">🧭 ${ar ? "ملخص القيمة التنفيذية لنمطك:" : "Executive Value Summary:"}</strong>
@@ -1243,21 +1254,21 @@ export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
   <div class="sec-h page-break sec-h-first" id="sec-2-7">${ar ? "2.7 السلوك والاحتياجات تحت الضغط وإدارة الخلافات" : "2.7 Your Behavior & Needs Under Stress"}</div>
   <div class="compact-grid">
     <div class="grid-2">
-      <div class="box"><strong>${ar ? "نظرتك لنفسك:" : "Potential Self Perception:"}</strong><ul>${(n.underStressSelfView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div class="box box-warn"><strong>${ar ? "كيف قد يراك الآخرون تحت الضغط:" : "Under Stress May Be Perceived As:"}</strong><ul>${(n.underStressOthersView || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box"><strong>${ar ? "نظرتك لنفسك:" : "Potential Self Perception:"}</strong><ul>${asList(n.underStressSelfView).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-warn"><strong>${ar ? "كيف قد يراك الآخرون تحت الضغط:" : "Under Stress May Be Perceived As:"}</strong><ul>${asList(n.underStressOthersView).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>
     <div class="grid-2">
-      <div class="box"><strong>${ar ? "ما تحتاجه تحت الضغط:" : "Under Stress You Need:"}</strong><ul>${(n.underStressNeeds || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div class="box box-do"><strong>${ar ? "استراتيجيات تقليل الصراع وزيادة الانسجام:" : "Strategies to Reduce Conflict:"}</strong><ul>${(n.conflictStrategies || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box"><strong>${ar ? "ما تحتاجه تحت الضغط:" : "Under Stress You Need:"}</strong><ul>${asList(n.underStressNeeds).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-do"><strong>${ar ? "استراتيجيات تقليل الصراع وزيادة الانسجام:" : "Strategies to Reduce Conflict:"}</strong><ul>${asList(n.conflictStrategies).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>
-    ${(n.conflictPatterns || []).length ? `<div class="box"><strong>${ar ? "سلوكك المعتاد عند الخلاف:" : "Typical Behaviors in Conflict:"}</strong><ul>${n.conflictPatterns.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${asList(n.conflictPatterns).length ? `<div class="box"><strong>${ar ? "سلوكك المعتاد عند الخلاف:" : "Typical Behaviors in Conflict:"}</strong><ul>${asList(n.conflictPatterns).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
 
     <div class="sec-h" style="margin:10px 0 6px;" id="sec-2-8">${ar ? "2.8 مجالات التطوير والنمو العملي" : "2.8 Potential Areas for Improvement"}</div>
-    <div class="box"><ul>${(n.growthAreas || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><ul>${asList(n.growthAreas).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
 
   <div class="sec-h page-break sec-h-first" id="sec-2-9">${ar ? `2.9 خطة العمل والإنتاجية التطبيقية لـ ${r.person.full_name} (خطوات عملية للعمل والمنزل)` : `2.9 Actionable Productivity & Life-Work Playbook for ${r.person.full_name}`}</div>
-  ${(n.actionableProductivityPlan || [])
+  ${(Array.isArray(n.actionableProductivityPlan) ? n.actionableProductivityPlan : [])
     .map(
       (task, idx) => `
     <div class="action-card">
@@ -1608,14 +1619,14 @@ export function buildMatchPdfHtml(r, { embedFonts = false } = {}) {
   <div class="sec-block page-break">
     <div class="sec-h sec-h-first">${ar ? "2. دليل التكيّف المتبادل بين الطرفين" : "2. Mutual Adaptation Playbook"}</div>
     <div class="grid-2">
-      <div class="box box-do"><strong>● ${ar ? `كيف يتعامل ${r.personA.full_name} مع ${r.personB.full_name}:` : `How ${r.personA.full_name} Adapts to ${r.personB.full_name}:`}</strong><ul>${(g.howATreatsB || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div class="box box-do"><strong>◆ ${ar ? `كيف يتعامل ${r.personB.full_name} مع ${r.personA.full_name}:` : `How ${r.personB.full_name} Adapts to ${r.personA.full_name}:`}</strong><ul>${(g.howBTreatsA || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-do"><strong>● ${ar ? `كيف يتعامل ${r.personA.full_name} مع ${r.personB.full_name}:` : `How ${r.personA.full_name} Adapts to ${r.personB.full_name}:`}</strong><ul>${asList(g.howATreatsB).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-do"><strong>◆ ${ar ? `كيف يتعامل ${r.personB.full_name} مع ${r.personA.full_name}:` : `How ${r.personB.full_name} Adapts to ${r.personA.full_name}:`}</strong><ul>${asList(g.howBTreatsA).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>
   </div>
 
   <div class="sec-block">
     <div class="sec-h">${ar ? "3. مواقف الاختلاف الواقعية والحل الذكي" : "3. Realistic Friction Moments & Smart Fixes"}</div>
-    ${(g.frictionPoints || [])
+    ${(Array.isArray(g.frictionPoints) ? g.frictionPoints : [])
       .map(
         (f) => `<div class="action-card"><strong>${esc(f.trigger)}</strong><div style="color:#475569;margin:2px 0;">${esc(f.whyItHappens)}</div><div style="color:#15803d;font-weight:700;">✔ ${esc(f.smartFix)}</div></div>`
       )
@@ -1625,8 +1636,8 @@ export function buildMatchPdfHtml(r, { embedFonts = false } = {}) {
   <div class="sec-block">
     <div class="sec-h">${ar ? "4. مكاسب الفريق القوي والنقاط العمياء المشتركة" : "4. Power Team Gains & Shared Blind Spots"}</div>
     <div class="grid-2">
-      <div class="box"><strong>🌟 ${ar ? "مكاسب الفريق القوي معاً:" : "Power Team Gains:"}</strong><ul>${(g.powerTeamGains || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div class="box box-warn"><strong>🔍 ${ar ? "نقاط عمياء مشتركة:" : "Shared Blind Spots:"}</strong><ul>${(g.sharedBlindSpots || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box"><strong>🌟 ${ar ? "مكاسب الفريق القوي معاً:" : "Power Team Gains:"}</strong><ul>${asList(g.powerTeamGains).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="box box-warn"><strong>🔍 ${ar ? "نقاط عمياء مشتركة:" : "Shared Blind Spots:"}</strong><ul>${asList(g.sharedBlindSpots).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>
     <div class="box" style="background:#FFF5EE;border-color:#F26F24;"><strong>🏆 ${ar ? "الاتفاق الذهبي للعمل معاً:" : "Golden Working Agreement:"}</strong> ${esc(g.goldenAgreement || "")}</div>
   </div>
