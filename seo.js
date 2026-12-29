@@ -23,30 +23,30 @@ function buildDiscHeroSvg(title, focusStyle = "", ar = true) {
   const sub = ar
     ? "دليل HotGraphic التنفيذي لتحليل السلوك المهني والقيادة (DISC)"
     : "HotGraphic Executive DISC Behavioral & Leadership Guide";
-  const badgeColor = CORE_STYLES[focusStyle]?.color || "#F24F26";
+  const badgeColor = focusStyle === "I" ? "#CA8A04" : (CORE_STYLES[focusStyle]?.color || "#F26F24");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 205" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:14px;display:block;margin:14px 0 22px;direction:ltr;">
-    <defs><linearGradient id="discHeroG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+    <defs><linearGradient id="discHeroG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#2D2B38"/></linearGradient></defs>
     <rect width="820" height="205" rx="14" fill="url(#discHeroG)"/>
     <rect x="0" y="197" width="820" height="8" rx="4" fill="${badgeColor}"/>
     <!-- Whole-Circle 4-Arc DISC Wheel Emblem -->
     <g transform="translate(115, 100)">
       <path d="M 0 0 L -56 0 A 56 56 0 0 1 0 -56 Z" fill="#2563EB"/>
       <path d="M 0 0 L 0 -56 A 56 56 0 0 1 56 0 Z" fill="#DC2626"/>
-      <path d="M 0 0 L 56 0 A 56 56 0 0 1 0 56 Z" fill="#EAB308"/>
+      <path d="M 0 0 L 56 0 A 56 56 0 0 1 0 56 Z" fill="#CA8A04"/>
       <path d="M 0 0 L 0 56 A 56 56 0 0 1 -56 0 Z" fill="#16A34A"/>
-      <circle cx="0" cy="0" r="24" fill="#0f172a" stroke="#ffffff" stroke-width="2.5"/>
-      <text x="0" y="7" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">${esc(focusStyle || "DISC")}</text>
-      <text x="-30" y="-22" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">C</text>
-      <text x="30" y="-22" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">D</text>
-      <text x="30" y="34" text-anchor="middle" fill="#111827" font-size="13" font-weight="800">I</text>
-      <text x="-30" y="34" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">S</text>
+      <circle cx="0" cy="0" r="24" fill="#393747" stroke="#FFFFFF" stroke-width="2.5"/>
+      <text x="0" y="7" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="900">${esc(focusStyle || "DISC")}</text>
+      <text x="-30" y="-22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">C</text>
+      <text x="30" y="-22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">D</text>
+      <text x="30" y="34" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">I</text>
+      <text x="-30" y="34" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">S</text>
     </g>
-    <rect x="210" y="38" width="185" height="26" rx="13" fill="rgba(242,79,38,0.2)" stroke="#F24F26" stroke-width="1"/>
-    <text x="302" y="55" text-anchor="middle" fill="#ffb199" font-size="11.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">HotGraphic DISC Guide</text>
-    <text x="210" y="102" fill="#ffffff" font-size="18" font-weight="800" font-family="Tajawal, Segoe UI, sans-serif">${shortTitle}</text>
-    <text x="210" y="136" fill="#cbd5e1" font-size="13" font-family="Tajawal, Segoe UI, sans-serif">${esc(sub)}</text>
-    <text x="210" y="168" fill="#F24F26" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "النمط المتكيّف · النمط الفطري · 12 ميلاً سلوكياً · توافق فرق العمل" : "Adapted vs Natural Graphs · 12 Behavioral Tendencies · Team Match"}</text>
+    <rect x="210" y="38" width="185" height="26" rx="13" fill="rgba(255,255,255,0.12)" stroke="#D1D1D1" stroke-width="1"/>
+    <text x="302" y="55" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Cairo, Tajawal, Segoe UI, sans-serif">HotGraphic DISC Guide</text>
+    <text x="210" y="102" fill="#FFFFFF" font-size="18" font-weight="800" font-family="Cairo, Tajawal, Segoe UI, sans-serif">${shortTitle}</text>
+    <text x="210" y="136" fill="#D1D1D1" font-size="13" font-family="Tajawal, Segoe UI, sans-serif">${esc(sub)}</text>
+    <text x="210" y="168" fill="#F26F24" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "النمط المتكيّف · النمط الفطري · 12 ميلاً سلوكياً · توافق فرق العمل" : "Adapted vs Natural Graphs · 12 Behavioral Tendencies · Team Match"}</text>
   </svg>`;
 }
 
@@ -55,7 +55,7 @@ function buildDiscVisualBox(ar = true) {
     <div class="visual-head">${ar ? "📊 ملخص بصري سريع: الأنماط الأربعة في نموذج DISC" : "📊 Quick Visual Guide: The 4 DISC Behavioral Styles"}</div>
     <div class="el-grid">
       <a class="el-card" style="border-top-color:#DC2626;text-decoration:none;" href="/style/d${ar ? "" : "?lang=en"}"><strong>🔴 D · ${ar ? "الحازم القيادي" : "Dominance"}</strong><small>${ar ? "سريع + مهام · حسم ونتائج وتحديات" : "Fast + Task · Results, speed & control"}</small></a>
-      <a class="el-card" style="border-top-color:#EAB308;text-decoration:none;" href="/style/i${ar ? "" : "?lang=en"}"><strong>🟡 I · ${ar ? "المؤثر الاجتماعي" : "Influence"}</strong><small>${ar ? "سريع + علاقات · إلهام وإقناع وتفاؤل" : "Fast + People · Energy, persuasion & warmth"}</small></a>
+      <a class="el-card" style="border-top-color:#CA8A04;text-decoration:none;" href="/style/i${ar ? "" : "?lang=en"}"><strong>🟡 I · ${ar ? "المؤثر الاجتماعي" : "Influence"}</strong><small>${ar ? "سريع + علاقات · إلهام وإقناع وتفاؤل" : "Fast + People · Energy, persuasion & warmth"}</small></a>
       <a class="el-card" style="border-top-color:#16A34A;text-decoration:none;" href="/style/s${ar ? "" : "?lang=en"}"><strong>🟢 S · ${ar ? "الثابت الداعم" : "Steadiness"}</strong><small>${ar ? "هادئ + علاقات · صبر واستقرار وفريق" : "Steady + People · Calm loyalty & teamwork"}</small></a>
       <a class="el-card" style="border-top-color:#2563EB;text-decoration:none;" href="/style/c${ar ? "" : "?lang=en"}"><strong>🔵 C · ${ar ? "الدقيق التحليلي" : "Conscientiousness"}</strong><small>${ar ? "هادئ + مهام · دقة ومعايير ومنطق" : "Steady + Task · Precision, data & quality"}</small></a>
     </div>
@@ -115,45 +115,46 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
   <meta property="og:url" content="${esc(canonical)}" />
   <meta property="og:type" content="article" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("\n")}
   <style>
-    :root { --orange:#F24F26; --navy:#1e293b; --slate:#64748b; --bg:#f8fafc; --border:#e2e8f0; }
+    :root { --orange:#F26F24; --navy:#393747; --slate:#737373; --bg:#F8F8F8; --border:#D1D1D1; }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--navy); font-family:${ar ? '"Tajawal",sans-serif' : '"Montserrat",sans-serif'}; line-height:1.85; }
-    .topbar { background:var(--navy); color:#fff; border-bottom:4px solid var(--orange); padding:14px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    .topbar a { color:#fff; text-decoration:none; font-weight:700; }
+    body { margin:0; background:var(--bg); color:var(--navy); font-family:${ar ? '"Tajawal","Cairo",sans-serif' : '"Inter","Plus Jakarta Sans",sans-serif'}; line-height:1.85; }
+    h1, h2, h3 { font-family:${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans","Inter",sans-serif'}; }
+    .topbar { background:#FFFFFF; color:var(--navy); border-bottom:1px solid var(--border); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .topbar a { color:var(--navy); text-decoration:none; font-weight:700; }
     .nav-links { display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:0.9rem; }
-    .nav-cta { background:var(--orange); padding:7px 15px; border-radius:999px; }
-    .wrap { max-width:920px; margin:26px auto; padding:0 16px 50px; }
-    .card { background:#fff; border:1px solid var(--border); border-radius:18px; padding:28px 30px; box-shadow:0 6px 24px rgba(15,23,42,0.06); }
-    h1 { margin:0 0 12px; font-size:1.72rem; line-height:1.38; font-weight:800; }
-    h2 { margin:26px 0 12px; font-size:1.25rem; border-bottom:2px solid #f1f5f9; padding-bottom:6px; font-weight:800; }
-    h3 { color:var(--orange); margin:16px 0 6px; font-size:1.05rem; }
+    .nav-cta { background:var(--orange); color:#FFFFFF !important; padding:8px 16px; border-radius:8px; font-weight:800; }
+    .wrap { max-width:940px; margin:28px auto; padding:0 18px 56px; }
+    .card { background:#FFFFFF; border:1px solid var(--border); border-radius:18px; padding:30px 32px; box-shadow:0 6px 24px rgba(57,55,71,0.06); }
+    h1 { margin:0 0 12px; font-size:1.72rem; line-height:1.38; font-weight:800; color:var(--navy); }
+    h2 { margin:28px 0 12px; font-size:1.25rem; border-bottom:1px solid var(--border); padding-bottom:6px; font-weight:800; color:var(--navy); }
+    h3 { color:var(--navy); margin:16px 0 6px; font-size:1.05rem; }
     a.inline-link { color:var(--orange); font-weight:700; text-decoration:underline; }
-    .visual-box { margin:22px 0; background:#f8fafc; border:1.5px solid var(--border); border-radius:14px; padding:16px; }
-    .visual-head { font-weight:800; margin-bottom:12px; }
+    .visual-box { margin:22px 0; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .visual-head { font-weight:800; margin-bottom:12px; color:var(--navy); }
     .el-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; }
-    .el-card { background:#fff; border:1px solid var(--border); border-top:4px solid var(--orange); border-radius:10px; padding:10px 12px; color:var(--navy); display:block; }
+    .el-card { background:#FFFFFF; border:1px solid var(--border); border-top:3px solid var(--orange); border-radius:10px; padding:11px 13px; color:var(--navy); display:block; }
     .el-card small { display:block; color:var(--slate); font-size:0.78rem; margin-top:4px; line-height:1.5; }
-    .highlight-box, .geo-summary { margin:18px 0; padding:16px 18px; border-radius:12px; background:#fff7ed; border-inline-start:4px solid var(--orange); }
-    .geo-summary { background:#f0f9ff; border-inline-start-color:#2563EB; }
-    .geo-table { width:100%; border-collapse:collapse; margin:18px 0; font-size:0.9rem; background:#fff; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; }
-    .geo-table th { background:#1e293b; color:#fff; padding:10px 12px; text-align:start; font-weight:800; }
-    .geo-table td { border-top:1px solid #e2e8f0; padding:9px 12px; vertical-align:top; }
-    .geo-table tbody tr:nth-child(even) { background:#f8fafc; }
+    .highlight-box, .geo-summary { margin:18px 0; padding:16px 18px; border-radius:12px; background:#FFF5EE; border:1px solid var(--border); border-inline-start:4px solid var(--orange); }
+    .geo-summary { background:#EFF6FF; border-inline-start-color:#2563EB; }
+    .geo-table { width:100%; border-collapse:collapse; margin:18px 0; font-size:0.9rem; background:#FFFFFF; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    .geo-table th { background:#393747; color:#FFFFFF; padding:10px 12px; text-align:start; font-weight:800; }
+    .geo-table td { border-top:1px solid var(--border); padding:9px 12px; vertical-align:top; }
+    .geo-table tbody tr:nth-child(even) { background:var(--bg); }
     .tip-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:16px 0; }
-    .tip-card { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .tip-card { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; }
     .faq-list { display:flex; flex-direction:column; gap:10px; margin:16px 0; }
-    details.faq-item { background:#fff; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; }
+    details.faq-item { background:#FFFFFF; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
     details.faq-item[open] { border-color:var(--orange); }
     details.faq-item summary { list-style:none; cursor:pointer; padding:14px 16px; font-weight:800; display:flex; justify-content:space-between; align-items:center; gap:10px; }
     details.faq-item summary::-webkit-details-marker { display:none; }
     details.faq-item summary::after { content:"▾"; color:var(--orange); transition:transform 0.2s; }
     details.faq-item[open] summary::after { transform:rotate(180deg); }
-    .faq-ans { padding:0 16px 14px; color:#334155; font-size:0.94rem; }
-    .cta-box { margin-top:26px; background:linear-gradient(135deg,#1e293b,#0f172a); color:#fff; border-radius:16px; padding:24px 22px; text-align:center; }
-    .cta-btn { display:inline-block; background:var(--orange); color:#fff; text-decoration:none; font-weight:800; padding:11px 22px; border-radius:10px; margin:6px; }
+    .faq-ans { padding:0 16px 14px; color:var(--slate); font-size:0.94rem; }
+    .cta-box { margin-top:26px; background:#393747; color:#FFFFFF; border-radius:16px; padding:26px 24px; text-align:center; }
+    .cta-btn { display:inline-block; background:var(--orange); color:#FFFFFF; text-decoration:none; font-weight:800; padding:11px 22px; border-radius:9px; margin:6px; }
   </style>
 </head>
 <body>
@@ -215,10 +216,10 @@ export function renderStyleGuidePage(styleKey, lang = "ar", baseUrl = "https://d
     ${faqHtml}
     <div class="cta-box">
       <h2 style="color:#fff;border:none;margin-top:0;">${ar ? "اكتشف نمطك الفطري والمتكيّف في تقرير تنفيذي متكامل" : "Get Your Complete Adapted & Natural Executive DISC Report"}</h2>
-      <p style="color:#cbd5e1;margin:0 0 14px;font-size:0.94rem;">${ar ? "24 سؤالاً (5 دقائق) · تقرير PDF تنفيذي جاهز مع فهرس تفاعلي + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي" : "24 Questions (5 mins) · Ready-Made Clickable PDF + 12 Tendencies + Actionable Playbook + Live AI Coach"}</p>
+      <p style="color:#D1D1D1;margin:0 0 14px;font-size:0.94rem;">${ar ? "24 سؤالاً (5 دقائق) · تقرير PDF تنفيذي جاهز مع فهرس تفاعلي + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي" : "24 Questions (5 mins) · Ready-Made Clickable PDF + 12 Tendencies + Actionable Playbook + Live AI Coach"}</p>
       <a class="cta-btn" href="/">${ar ? "ابدأ تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
-      <a class="cta-btn" style="background:#334155;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
-      <a class="cta-btn" style="background:#16a34a;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
+      <a class="cta-btn" style="background:#FFFFFF;color:#393747;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
+      <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
     </div>`;
 
   return renderShell({
@@ -251,16 +252,16 @@ export function renderArticlesHubPage(articles = [], baseUrl = "https://disc.hot
     <div class="tip-grid">
       ${articles.length ? articles.map((a) => `
         <a class="tip-card" href="/articles/${encodeURIComponent(a.slug)}" style="text-decoration:none;color:inherit;">
-          <div style="font-size:0.75rem;color:#64748b;margin-bottom:4px;">${a.language === "en" ? "🇬🇧 English Guide" : "🇸🇦 دليل عربي"}</div>
-          <strong style="color:#F24F26;">${esc(a.title)}</strong>
-          <p style="font-size:0.86rem;color:#475569;margin-bottom:0;">${esc(a.meta_description || "")}</p>
+          <div style="font-size:0.75rem;color:#737373;margin-bottom:4px;">${a.language === "en" ? "🇬🇧 English Guide" : "🇸🇦 دليل عربي"}</div>
+          <strong style="color:#F26F24;">${esc(a.title)}</strong>
+          <p style="font-size:0.86rem;color:#737373;margin-bottom:0;">${esc(a.meta_description || "")}</p>
         </a>`).join("") : `<p>استكشف أدلة الأنماط الأربعة أعلاه (D / I / S / C) أو ابدأ <a class="inline-link" href="/#assessment-app">تقييم DISC التنفيذي من 24 سؤالاً</a> الآن!</p>`}
     </div>
     <div class="cta-box">
-      <h2 style="color:#fff;border:none;margin-top:0;">جاهز لاكتشاف نمطك السلوكي الحقيقي في العمل وتحت الضغط؟</h2>
+      <h2 style="color:#FFFFFF;border:none;margin-top:0;">جاهز لاكتشاف نمطك السلوكي الحقيقي في العمل وتحت الضغط؟</h2>
       <a class="cta-btn" href="/">احصل على تقريرك التنفيذي الكامل (150 ر.س)</a>
-      <a class="cta-btn" style="background:#334155;" href="/sample">👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)</a>
-      <a class="cta-btn" style="background:#16a34a;" href="/?tab=match">🤝 اختبر توافق فريق العمل مجاناً</a>
+      <a class="cta-btn" style="background:#FFFFFF;color:#393747;" href="/sample">👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)</a>
+      <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">🤝 اختبر توافق فريق العمل مجاناً</a>
     </div>`;
   return renderShell({
     title: "أدلة ومقالات اختبار DISC وتحليل السلوك المهني | HotGraphic DISC",
@@ -284,10 +285,10 @@ export function renderSingleArticlePage(article, baseUrl = "https://disc.hotgrap
     ${related.length ? `<h2>${ar ? "مقالات وأدلة ذات صلة" : "Related Executive Guides"}</h2><div class="tip-grid">${related.map((r) => `<a class="tip-card" href="/articles/${encodeURIComponent(r.slug)}" style="text-decoration:none;color:inherit;"><strong>${esc(r.title)} ↗</strong></a>`).join("")}</div>` : ""}
     <div class="cta-box">
       <h2 style="color:#fff;border:none;margin-top:0;">${ar ? "اكتشف نمطك السلوكي المتكيّف والفطري بدقة تنفيذية" : "Unlock Your Full Executive DISC Self Profile"}</h2>
-      <p style="color:#cbd5e1;margin:0 0 14px;font-size:0.94rem;">${ar ? "تقرير PDF تنفيذي شامل (الرسوم الثنائية + 12 ميلاً سلوكياً + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي) يُرسل مباشرة إلى بريدك الإلكتروني" : "Full Executive PDF (Dual Graphs + 12 Behavioral Tendencies + Productivity Playbook + Printable Workbook + Live AI Coach) emailed instantly."}</p>
+      <p style="color:#D1D1D1;margin:0 0 14px;font-size:0.94rem;">${ar ? "تقرير PDF تنفيذي شامل (الرسوم الثنائية + 12 ميلاً سلوكياً + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي) يُرسل مباشرة إلى بريدك الإلكتروني" : "Full Executive PDF (Dual Graphs + 12 Behavioral Tendencies + Productivity Playbook + Printable Workbook + Live AI Coach) emailed instantly."}</p>
       <a class="cta-btn" href="/">${ar ? "احصل على تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
-      <a class="cta-btn" style="background:#334155;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
-      <a class="cta-btn" style="background:#16a34a;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
+      <a class="cta-btn" style="background:#FFFFFF;color:#393747;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
+      <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
     </div>`;
   return renderShell({
     title: `${article.title} | HotGraphic DISC`,
