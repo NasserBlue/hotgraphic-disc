@@ -43,10 +43,10 @@ function buildDiscHeroSvg(title, focusStyle = "", ar = true) {
       <text x="-30" y="34" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">S</text>
     </g>
     <rect x="210" y="38" width="185" height="26" rx="13" fill="rgba(255,255,255,0.12)" stroke="#D1D1D1" stroke-width="1"/>
-    <text x="302" y="55" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Cairo, Tajawal, Segoe UI, sans-serif">HotGraphic DISC Guide</text>
-    <text x="210" y="102" fill="#FFFFFF" font-size="18" font-weight="800" font-family="Cairo, Tajawal, Segoe UI, sans-serif">${shortTitle}</text>
-    <text x="210" y="136" fill="#D1D1D1" font-size="13" font-family="Tajawal, Segoe UI, sans-serif">${esc(sub)}</text>
-    <text x="210" y="168" fill="#F26F24" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "النمط المتكيّف · النمط الفطري · 12 ميلاً سلوكياً · توافق فرق العمل" : "Adapted vs Natural Graphs · 12 Behavioral Tendencies · Team Match"}</text>
+    <text x="302" y="55" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Basic Sans Heavy, Janna LT, Cairo, sans-serif">HotGraphic DISC Guide</text>
+    <text x="210" y="102" fill="#FFFFFF" font-size="18" font-weight="800" font-family="Janna LT, Basic Sans Heavy, Cairo, sans-serif">${shortTitle}</text>
+    <text x="210" y="136" fill="#D1D1D1" font-size="13" font-family="Janna LT, Basic Sans, Tajawal, sans-serif">${esc(sub)}</text>
+    <text x="210" y="168" fill="#F26F24" font-size="12" font-weight="700" font-family="Janna LT, Basic Sans, Tajawal, sans-serif">${ar ? "النمط المتكيّف · النمط الفطري · 12 ميلاً سلوكياً · توافق فرق العمل" : "Adapted vs Natural Graphs · 12 Behavioral Tendencies · Team Match"}</text>
   </svg>`;
 }
 
@@ -118,10 +118,14 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("\n")}
   <style>
+    @font-face { font-family:"Janna LT"; src:url("/fonts/Janna-LT-Regular.ttf") format("truetype"); font-weight:400 600; font-style:normal; font-display:swap; }
+    @font-face { font-family:"Janna LT"; src:url("/fonts/Janna-LT-Bold.ttf") format("truetype"); font-weight:700 800; font-style:normal; font-display:swap; }
+    @font-face { font-family:"Basic Sans"; src:url("/fonts/Basic-Sans-Regular.ttf") format("truetype"); font-weight:400 600; font-style:normal; font-display:swap; }
+    @font-face { font-family:"Basic Sans Heavy"; src:url("/fonts/Basic-Sans-Heavy.ttf") format("truetype"); font-weight:700 900; font-style:normal; font-display:swap; }
     :root { --orange:#F26F24; --navy:#393747; --slate:#737373; --bg:#F8F8F8; --border:#D1D1D1; }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--navy); font-family:${ar ? '"Tajawal","Cairo",sans-serif' : '"Inter","Plus Jakarta Sans",sans-serif'}; line-height:1.85; }
-    h1, h2, h3 { font-family:${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans","Inter",sans-serif'}; }
+    body { margin:0; background:var(--bg); color:var(--navy); font-family:${ar ? '"Janna LT","Cairo","Tajawal",Tahoma,sans-serif' : '"Basic Sans","Inter",system-ui,sans-serif'}; line-height:1.85; }
+    h1, h2, h3 { font-family:${ar ? '"Janna LT","Cairo","Tajawal",Tahoma,sans-serif' : '"Basic Sans Heavy","Basic Sans","Plus Jakarta Sans",system-ui,sans-serif'}; }
     .topbar { background:linear-gradient(135deg,#2D2B38,#393747); color:#FFFFFF; border-bottom:1px solid rgba(255,255,255,0.12); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
     .topbar a { color:#FFFFFF; text-decoration:none; font-weight:700; }
     .nav-links { display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:0.9rem; }

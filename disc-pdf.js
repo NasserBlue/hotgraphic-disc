@@ -9,8 +9,50 @@
  */
 
 import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import puppeteer from "puppeteer-core";
 import QRCode from "qrcode";
+
+const __pdfDirname = path.dirname(fileURLToPath(import.meta.url));
+let CACHED_EMBEDDED_FONT_CSS = null;
+
+/**
+ * Official HotGraphic Brand Fonts (@font-face)
+ * - Web (/sample): fast cached /fonts/*.ttf URLs
+ * - Headless Chromium PDF (page.setContent): cached inline base64 data URIs (100% offline/sandbox-safe)
+ */
+function getBrandFontFaceCss(embedFonts = false) {
+  if (!embedFonts) {
+    return `
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Bold.ttf") format("truetype"); font-weight: 700 800; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans"; src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans Heavy"; src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }`;
+  }
+  if (CACHED_EMBEDDED_FONT_CSS !== null) return CACHED_EMBEDDED_FONT_CSS;
+  const fontsDir = path.join(__pdfDirname, "public", "fonts");
+  const defs = [
+    { family: "Janna LT", file: "Janna-LT-Regular.ttf", weight: "400 600" },
+    { family: "Janna LT", file: "Janna-LT-Bold.ttf", weight: "700 800" },
+    { family: "Basic Sans", file: "Basic-Sans-Regular.ttf", weight: "400 600" },
+    { family: "Basic Sans Heavy", file: "Basic-Sans-Heavy.ttf", weight: "700 900" }
+  ];
+  const rules = [];
+  for (const d of defs) {
+    try {
+      const fullPath = path.join(fontsDir, d.file);
+      if (fs.existsSync(fullPath)) {
+        const b64 = fs.readFileSync(fullPath).toString("base64");
+        rules.push(`@font-face { font-family: "${d.family}"; src: url("data:font/ttf;base64,${b64}") format("truetype"); font-weight: ${d.weight}; font-style: normal; font-display: block; }`);
+      }
+    } catch {
+      // Non-fatal fallback to system/Google fonts
+    }
+  }
+  CACHED_EMBEDDED_FONT_CSS = rules.join("\n");
+  return CACHED_EMBEDDED_FONT_CSS;
+}
 
 function esc(s) {
   return String(s || "")
@@ -345,17 +387,24 @@ function renderModifyBlock(guide, ar) {
     </div>`;
 }
 
-function sharedPdfCss(ar, headerLabel = "") {
+function sharedPdfCss(ar, headerLabel = "", { embedFonts = false } = {}) {
   const safeHdr = String(headerLabel || "HotGraphic DISC").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   const hdrRight = ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Executive Behavioral Styles Profile";
   const pgPrefix = ar ? "صفحة " : "Page ";
+  const bodyFont = ar
+    ? '"Janna LT", "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif'
+    : '"Basic Sans", "Inter", "Segoe UI", Arial, sans-serif';
+  const headFont = ar
+    ? '"Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif'
+    : '"Basic Sans Heavy", "Basic Sans", "Plus Jakarta Sans", "Inter", sans-serif';
   return `
+    ${getBrandFontFaceCss(embedFonts)}
     @page {
       size: A4 portrait;
       margin: 16mm 13mm 16mm 13mm;
       @top-left {
         content: "${ar ? hdrRight : safeHdr}";
-        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
+        font-family: ${bodyFont};
         font-size: 7.5pt;
         font-weight: ${ar ? "500" : "700"};
         color: ${ar ? "#737373" : "#393747"};
@@ -366,7 +415,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       }
       @top-right {
         content: "${ar ? safeHdr : hdrRight}";
-        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
+        font-family: ${bodyFont};
         font-size: 7.5pt;
         font-weight: ${ar ? "700" : "500"};
         color: ${ar ? "#393747" : "#737373"};
@@ -377,7 +426,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       }
       @bottom-left {
         content: ${ar ? `"${pgPrefix}" counter(page) " / " counter(pages)` : '"disc.hotgraphicksa.com · HotGraphic"'};
-        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
+        font-family: ${bodyFont};
         font-size: 7.5pt;
         font-weight: ${ar ? "700" : "500"};
         color: ${ar ? "#393747" : "#737373"};
@@ -388,7 +437,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       }
       @bottom-right {
         content: ${ar ? '"disc.hotgraphicksa.com · HotGraphic"' : `"${pgPrefix}" counter(page) " / " counter(pages)`};
-        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
+        font-family: ${bodyFont};
         font-size: 7.5pt;
         font-weight: ${ar ? "500" : "700"};
         color: ${ar ? "#737373" : "#393747"};
@@ -415,9 +464,12 @@ function sharedPdfCss(ar, headerLabel = "") {
       padding: 0;
       background: #FFFFFF;
       color: #393747;
-      font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif'};
+      font-family: ${bodyFont};
       font-size: 9.8pt;
       line-height: 1.58;
+    }
+    h1, h2, h3, h4, .cover-title, .cover-recipient, .cover-brand, .part-banner h2, .sec-h {
+      font-family: ${headFont};
     }
     p { margin: 0 0 7px; }
     ul, ol { margin: 4px 0 6px; padding-inline-start: 18px; }
@@ -832,7 +884,7 @@ function sharedPdfCss(ar, headerLabel = "") {
 /**
  * Build full Executive HTML for Individual 4-Part DISC Report PDF
  */
-export function buildDiscPdfHtml(r) {
+export function buildDiscPdfHtml(r, { embedFonts = false } = {}) {
   const ar = (r.person?.language || "ar") !== "en";
   const n = r.narrative || {};
   const sc = r.scoring;
@@ -909,7 +961,7 @@ export function buildDiscPdfHtml(r) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <style>${sharedPdfCss(ar, `HotGraphic DISC · ${r.person.full_name} (${sc.combinedCode})`)}</style>
+  <style>${sharedPdfCss(ar, `HotGraphic DISC · ${r.person.full_name} (${sc.combinedCode})`, { embedFonts })}</style>
 </head>
 <body>
 
@@ -1435,7 +1487,7 @@ export function buildDiscPdfHtml(r) {
 /**
  * Build Executive HTML for 2-Person Team/Manager/Partner Match PDF
  */
-export function buildMatchPdfHtml(r) {
+export function buildMatchPdfHtml(r, { embedFonts = false } = {}) {
   const ar = (r.language || "ar") !== "en";
   const g = r.guide || {};
   const dateStr = new Date(r.generatedAt || Date.now()).toLocaleDateString(ar ? "ar-SA" : "en-US", {
@@ -1452,7 +1504,7 @@ export function buildMatchPdfHtml(r) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <style>${sharedPdfCss(ar, `HotGraphic DISC Match · ${r.personA?.full_name || "A"} & ${r.personB?.full_name || "B"}`)}</style>
+  <style>${sharedPdfCss(ar, `HotGraphic DISC Match · ${r.personA?.full_name || "A"} & ${r.personB?.full_name || "B"}`, { embedFonts })}</style>
 </head>
 <body>
   <section class="cover-page">
@@ -1542,20 +1594,20 @@ async function renderExecutivePdfInternal(report) {
 
   const isMatch = report.reportType === "disc-match";
   const ar = (report.person?.language || report.language || "ar") !== "en";
-  const html = isMatch ? buildMatchPdfHtml(report) : buildDiscPdfHtml(report);
+  const html = isMatch ? buildMatchPdfHtml(report, { embedFonts: true }) : buildDiscPdfHtml(report, { embedFonts: true });
 
   const labelName = isMatch
     ? `${report.personA?.full_name || "A"} & ${report.personB?.full_name || "B"}`
     : `${report.person?.full_name || "Profile"} (${report.scoring?.combinedCode || "DISC"})`;
 
   const headerTemplate = `
-    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#737373;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5pt solid #D1D1D1;padding-bottom:3px;direction:${ar ? "rtl" : "ltr"};">
+    <div style="width:100%;font-family:'Janna LT','Basic Sans',Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#737373;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5pt solid #D1D1D1;padding-bottom:3px;direction:${ar ? "rtl" : "ltr"};">
       <span style="font-weight:700;color:#393747;">HotGraphic DISC · ${esc(labelName)}</span>
       <span>${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Executive Behavioral Styles Profile"}</span>
     </div>`;
 
   const footerTemplate = `
-    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#737373;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-top:0.5pt solid #D1D1D1;padding-top:3px;direction:${ar ? "rtl" : "ltr"};">
+    <div style="width:100%;font-family:'Janna LT','Basic Sans',Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#737373;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-top:0.5pt solid #D1D1D1;padding-top:3px;direction:${ar ? "rtl" : "ltr"};">
       <span>disc.hotgraphicksa.com · HotGraphic</span>
       <span style="font-weight:700;color:#393747;">${ar ? "صفحة" : "Page"} <span class="pageNumber"></span> / <span class="totalPages"></span></span>
     </div>`;

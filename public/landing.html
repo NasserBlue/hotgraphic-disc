@@ -35,6 +35,12 @@
   }
   </script>
   <style>
+    /* Official Self-Hosted HotGraphic Brand Fonts */
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Bold.ttf") format("truetype"); font-weight: 700 800; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans"; src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans Heavy"; src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
+
     :root {
       /* HotGraphic Official Locked Brand Palette */
       --hg-orange: #F26F24;
@@ -90,21 +96,21 @@
       margin: 0;
       background: var(--hg-white);
       color: var(--hg-charcoal);
-      font-family: "Tajawal", "Cairo", system-ui, sans-serif;
+      font-family: "Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif;
       font-size: var(--type-body);
       line-height: 1.68;
       overflow-x: hidden;
       position: relative;
     }
-    html[dir="ltr"] body { font-family: "Inter", "Plus Jakarta Sans", system-ui, sans-serif; }
+    html[dir="ltr"] body { font-family: "Basic Sans", "Inter", system-ui, sans-serif; }
     h1, h2, h3, h4 {
-      font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+      font-family: "Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif;
       color: var(--hg-charcoal);
       margin: 0;
       text-wrap: balance;
     }
     html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] h4 {
-      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      font-family: "Basic Sans Heavy", "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif;
       letter-spacing: -0.02em;
     }
     html[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
@@ -153,7 +159,7 @@
       display: inline-flex;
       align-items: center;
       gap: 11px;
-      font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
+      font-family: "Basic Sans Heavy", "Janna LT", sans-serif;
       font-weight: 800;
       font-size: 1.06rem;
       color: var(--hg-white);
@@ -389,7 +395,7 @@
       border-radius: 50%;
       background: var(--hg-charcoal);
       color: var(--hg-white);
-      font-family: "Plus Jakarta Sans", sans-serif;
+      font-family: "Basic Sans Heavy", "Janna LT", "Plus Jakarta Sans", sans-serif;
       font-weight: 800;
       font-size: 0.9rem;
       display: inline-flex;
@@ -504,7 +510,7 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--hg-light-gray);
     }
-    .price-main { font-family: "Plus Jakarta Sans", "Cairo", sans-serif; font-size: 1.7rem; font-weight: 800; color: var(--hg-charcoal); }
+    .price-main { font-family: "Basic Sans Heavy", "Janna LT", "Plus Jakarta Sans", "Cairo", sans-serif; font-size: 1.7rem; font-weight: 800; color: var(--hg-charcoal); }
     .price-old { text-decoration: line-through; font-size: 0.84rem; color: var(--hg-mid-gray); }
 
     footer {
@@ -595,12 +601,12 @@
             <circle cx="184" cy="108" r="8.5" fill="#393747" stroke="#FFFFFF" stroke-width="2.5"/>
             <circle cx="130" cy="130" r="40" fill="#393747"/>
             <circle cx="130" cy="130" r="33" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
-            <text x="130" y="126" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="14" font-weight="800" letter-spacing="1.2">DISC</text>
-            <text x="130" y="144" text-anchor="middle" fill="#D1D1D1" font-family="Inter, sans-serif" font-size="10" font-weight="600">8-ZONE</text>
-            <text x="195" y="69" text-anchor="middle" fill="#991B1B" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">D</text>
-            <text x="195" y="198" text-anchor="middle" fill="#854D0E" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">I</text>
-            <text x="65" y="198" text-anchor="middle" fill="#166534" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">S</text>
-            <text x="65" y="69" text-anchor="middle" fill="#1E40AF" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">C</text>
+            <text x="130" y="126" text-anchor="middle" fill="#FFFFFF" font-family="Basic Sans Heavy, Basic Sans, sans-serif" font-size="14" font-weight="800" letter-spacing="1.2">DISC</text>
+            <text x="130" y="144" text-anchor="middle" fill="#D1D1D1" font-family="Basic Sans, sans-serif" font-size="10" font-weight="600">8-ZONE</text>
+            <text x="195" y="69" text-anchor="middle" fill="#991B1B" font-family="Basic Sans Heavy, sans-serif" font-size="13" font-weight="800">D</text>
+            <text x="195" y="198" text-anchor="middle" fill="#854D0E" font-family="Basic Sans Heavy, sans-serif" font-size="13" font-weight="800">I</text>
+            <text x="65" y="198" text-anchor="middle" fill="#166534" font-family="Basic Sans Heavy, sans-serif" font-size="13" font-weight="800">S</text>
+            <text x="65" y="69" text-anchor="middle" fill="#1E40AF" font-family="Basic Sans Heavy, sans-serif" font-size="13" font-weight="800">C</text>
           </svg>
           <div class="wheel-legend">
             <span class="fact-item"><span class="legend-solid"></span><span>${ar ? 'متكيّف (العمل)' : 'Adapted (Work)'}</span></span>

@@ -9,6 +9,7 @@
 
 import { generateDiscReport } from "./disc-engine.js";
 import { buildDiscPdfHtml, generateExecutivePdfBuffer } from "./disc-pdf.js";
+import { buildDualBarChartSvg, buildTendencyBarSvg, buildWheelSvg } from "./disc-svg.js";
 import { getCachedSampleReport, saveCachedSampleReport } from "./db.js";
 
 const SAMPLE_MEM_CACHE = new Map();
@@ -28,6 +29,18 @@ export async function getNasserSampleReport(lang = "ar") {
 
   const cached = await getCachedSampleReport(cleanLang);
   if (cached && cached.scoring?.combinedCode) {
+    // Always re-render vector SVGs from current disc-svg.js so brand colors & Janna LT / Basic Sans fonts never go stale ($0 AI cost)
+    cached.visuals = {
+      ...(cached.visuals || {}),
+      dualBarSvg: buildDualBarChartSvg(cached.scoring, cleanLang),
+      wheelSvg: buildWheelSvg(cached.scoring, cleanLang)
+    };
+    if (Array.isArray(cached.scoring.tendencies)) {
+      cached.scoring.tendencies = cached.scoring.tendencies.map((t) => ({
+        ...t,
+        barSvg: buildTendencyBarSvg(t, cleanLang)
+      }));
+    }
     SAMPLE_MEM_CACHE.set(cleanLang, cached);
     return cached;
   }
@@ -87,8 +100,9 @@ export function renderNasserSamplePageHtml(report, lang = "ar", reviewsBundle = 
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     ${pdfCss}
-    /* Responsive Web Wrapper Overrides for Full-Length Sample Reading (HotGraphic Locked Palette + 40/60 Dark/Light Balance) */
-    body { background: #F2F2F2 !important; color: #393747 !important; font-size: 14.5px !important; line-height: 1.72 !important; }
+    /* Responsive Web Wrapper Overrides for Full-Length Sample Reading (HotGraphic Locked Palette + Official Fonts) */
+    body { background: #F2F2F2 !important; color: #393747 !important; font-family: ${ar ? '"Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif' : '"Basic Sans", "Inter", system-ui, sans-serif'} !important; font-size: 14.5px !important; line-height: 1.72 !important; }
+    h1, h2, h3, h4, .sample-topbar { font-family: ${ar ? '"Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif' : '"Basic Sans Heavy", "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif'}; }
     .sample-topbar {
       position: sticky; top: 0; z-index: 40;
       background: linear-gradient(135deg, #2D2B38, #393747); color: #FFFFFF;

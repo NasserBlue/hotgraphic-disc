@@ -43,7 +43,7 @@ function buildEmailContent(report) {
       : `Your Executive DISC Match Guide: ${aName} & ${bName} (${pairCode}) — HotGraphic DISC`;
     const filename = `HotGraphic-DISC-Match-${report.personA?.pattern || "A"}-${report.personB?.pattern || "B"}.pdf`;
     const html = `
-      <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.7;">
+      <div dir="${ar ? "rtl" : "ltr"}" style="font-family:'Janna LT','Basic Sans',Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.7;">
         <div style="background:#393747;color:#FFFFFF;padding:22px 24px;border-radius:12px 12px 0 0;">
           <strong style="font-size:18px;">HotGraphic DISC</strong>
           <div style="font-size:13px;color:#D1D1D1;margin-top:4px;">${ar ? "دليل التوافق السلوكي بين شخصين" : "Two-Person DISC Compatibility Guide"}</div>
@@ -67,7 +67,7 @@ function buildEmailContent(report) {
     : `Your Executive DISC Self Report — ${name} (${code}) | HotGraphic DISC`;
   const filename = `HotGraphic-DISC-${code.replace(/[^a-zA-Z0-9_-]/g, "-")}.pdf`;
   const html = `
-    <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.7;">
+    <div dir="${ar ? "rtl" : "ltr"}" style="font-family:'Janna LT','Basic Sans',Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.7;">
       <div style="background:#393747;color:#FFFFFF;padding:22px 24px;border-radius:12px 12px 0 0;">
         <strong style="font-size:18px;">HotGraphic DISC</strong>
         <div style="font-size:13px;color:#D1D1D1;margin-top:4px;">${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Certified Executive Behavioral Styles Profile"}</div>
@@ -234,7 +234,7 @@ export async function sendTestEmail(to) {
   const recipient = String(to || "").trim();
   if (!recipient) throw new Error("Missing recipient email.");
   const subject = "HotGraphic DISC — Email Delivery Verification";
-  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;padding:18px;color:#393747;"><h2>HotGraphic DISC Email Connected ✔</h2><p>Automated PDF delivery from <strong>${esc((process.env.EMAIL_FROM || "disc_report@hotgraphicksa.com").toLowerCase())}</strong> is working!</p></div>`;
+  const html = `<div style="font-family:'Basic Sans','Janna LT',Segoe UI,Arial,sans-serif;padding:18px;color:#393747;"><h2>HotGraphic DISC Email Connected ✔</h2><p>Automated PDF delivery from <strong>${esc((process.env.EMAIL_FROM || "disc_report@hotgraphicksa.com").toLowerCase())}</strong> is working!</p></div>`;
   if (process.env.ZEPTOMAIL_TOKEN?.trim()) {
     const resp = await sendViaZeptoMail({ to: recipient, subject, html, filename: null, pdfBuffer: null });
     lastEmailStatus = { ok: true, at: new Date().toISOString(), to: recipient, provider: "zeptomail", response: resp.slice(0, 200) };
@@ -255,7 +255,7 @@ export async function sendGiftInviteEmail({ to, code, credits = 1, recipientName
   const greetEn = recipientName ? `Hello ${esc(recipientName)} 👋` : "Hello 👋";
   const subject = `🎁 هدية خاصة لك: تقرير تحليل الشخصية التنفيذي (DISC) مجاناً — HotGraphic DISC`;
   const html = `
-    <div style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.75;background:#F8F8F8;padding:16px;">
+    <div style="font-family:'Janna LT','Basic Sans',Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.75;background:#F8F8F8;padding:16px;">
       <div style="background:#393747;color:#FFFFFF;padding:24px;border-radius:14px 14px 0 0;text-align:center;">
         <div style="font-size:20px;font-weight:800;letter-spacing:0.3px;">HotGraphic DISC</div>
         <div style="font-size:13px;color:#D1D1D1;margin-top:4px;">التقرير التنفيذي لتحليل الأنماط السلوكية · Executive Behavioral Profile</div>

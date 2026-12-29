@@ -10,10 +10,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Bold.ttf") format("truetype"); font-weight: 700 800; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans"; src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans Heavy"; src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
     :root { --navy:#393747; --navy-deep:#2D2B38; --orange:#F26F24; --bg:#F8F8F8; --border:#D1D1D1; --muted:#737373; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:"Inter","Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--navy); }
-    h1, h2, h3, h4 { font-family:"Plus Jakarta Sans","Inter",sans-serif; color:var(--navy); }
+    body { margin:0; font-family:"Basic Sans","Janna LT","Inter","Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--navy); }
+    h1, h2, h3, h4 { font-family:"Basic Sans Heavy","Basic Sans","Janna LT","Plus Jakarta Sans",sans-serif; color:var(--navy); }
     .top { background:linear-gradient(135deg,var(--navy-deep),var(--navy)); color:#FFFFFF; border-bottom:1px solid rgba(255,255,255,0.12); padding:15px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
     .wrap { max-width:1180px; margin:24px auto; padding:0 16px 50px; }
     .card { background:#FFFFFF; border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:18px; box-shadow:0 6px 20px -12px rgba(57,55,71,0.12); }
