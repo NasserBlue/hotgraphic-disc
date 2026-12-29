@@ -43,17 +43,17 @@ function buildEmailContent(report) {
       : `Your Executive DISC Match Guide: ${aName} & ${bName} (${pairCode}) — HotGraphic DISC`;
     const filename = `HotGraphic-DISC-Match-${report.personA?.pattern || "A"}-${report.personB?.pattern || "B"}.pdf`;
     const html = `
-      <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.7;">
-        <div style="background:#0f172a;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0;border-bottom:4px solid #F24F26;">
+      <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.7;">
+        <div style="background:#393747;color:#FFFFFF;padding:22px 24px;border-radius:12px 12px 0 0;">
           <strong style="font-size:18px;">HotGraphic DISC</strong>
-          <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">${ar ? "دليل التوافق السلوكي بين شخصين" : "Two-Person DISC Compatibility Guide"}</div>
+          <div style="font-size:13px;color:#D1D1D1;margin-top:4px;">${ar ? "دليل التوافق السلوكي بين شخصين" : "Two-Person DISC Compatibility Guide"}</div>
         </div>
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:22px 24px;border-radius:0 0 12px 12px;">
-          <h2 style="margin:0 0 8px;color:#0f172a;">${esc(aName)} &amp; ${esc(bName)} (${esc(pairCode)})</h2>
-          <p style="margin:0 0 12px;color:#334155;">${esc(report.guide?.synergyOverview || "")}</p>
+        <div style="background:#FFFFFF;border:1px solid #D1D1D1;border-top:none;padding:24px;border-radius:0 0 12px 12px;">
+          <h2 style="margin:0 0 8px;color:#393747;">${esc(aName)} &amp; ${esc(bName)} (${esc(pairCode)})</h2>
+          <p style="margin:0 0 12px;color:#737373;">${esc(report.guide?.synergyOverview || "")}</p>
           <p style="margin:0 0 16px;">${ar ? "📎 تجد مرفقاً بهذه الرسالة نسخة <strong>PDF تنفيذية جاهزة</strong> لحفظها أو طباعتها أو مشاركتها." : "📎 Attached is your ready-made <strong>Executive PDF Guide</strong> to save, print, or share."}</p>
-          <a href="https://disc.hotgraphicksa.com" style="display:inline-block;background:#F24F26;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:8px;">${ar ? "العودة إلى منصة HotGraphic DISC" : "Open HotGraphic DISC"}</a>
-          <p style="margin:18px 0 0;font-size:12px;color:#64748b;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
+          <a href="https://disc.hotgraphicksa.com" style="display:inline-block;background:#F26F24;color:#FFFFFF;text-decoration:none;font-weight:800;padding:11px 22px;border-radius:8px;">${ar ? "العودة إلى منصة HotGraphic DISC" : "Open HotGraphic DISC"}</a>
+          <p style="margin:18px 0 0;font-size:12px;color:#737373;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
         </div>
       </div>`;
     return { subject, filename, html };
@@ -67,22 +67,22 @@ function buildEmailContent(report) {
     : `Your Executive DISC Self Report — ${name} (${code}) | HotGraphic DISC`;
   const filename = `HotGraphic-DISC-${code.replace(/[^a-zA-Z0-9_-]/g, "-")}.pdf`;
   const html = `
-    <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.7;">
-      <div style="background:#0f172a;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0;border-bottom:4px solid #F24F26;">
+    <div dir="${ar ? "rtl" : "ltr"}" style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.7;">
+      <div style="background:#393747;color:#FFFFFF;padding:22px 24px;border-radius:12px 12px 0 0;">
         <strong style="font-size:18px;">HotGraphic DISC</strong>
-        <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Certified Executive Behavioral Styles Profile"}</div>
+        <div style="font-size:13px;color:#D1D1D1;margin-top:4px;">${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Certified Executive Behavioral Styles Profile"}</div>
       </div>
-      <div style="background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:22px 24px;border-radius:0 0 12px 12px;">
-        <h2 style="margin:0 0 8px;color:#0f172a;">${ar ? `مرحباً ${esc(name)} 👋` : `Hello ${esc(name)} 👋`}</h2>
+      <div style="background:#FFFFFF;border:1px solid #D1D1D1;border-top:none;padding:24px;border-radius:0 0 12px 12px;">
+        <h2 style="margin:0 0 8px;color:#393747;">${ar ? `مرحباً ${esc(name)} 👋` : `Hello ${esc(name)} 👋`}</h2>
         <p style="margin:0 0 10px;">
           ${ar
-            ? `شكراً لإتمامك تقييم <strong>DISC</strong> عبر منصة <strong>HotGraphic DISC</strong>. نمطك السلوكي المعتمد هو: <strong style="color:#F24F26;">${esc(code)} — ${esc(arch)}</strong>.`
-            : `Thank you for completing your executive <strong>DISC</strong> evaluation on <strong>HotGraphic DISC</strong>. Your behavioral profile is <strong style="color:#F24F26;">${esc(code)} — ${esc(arch)}</strong>.`}
+            ? `شكراً لإتمامك تقييم <strong>DISC</strong> عبر منصة <strong>HotGraphic DISC</strong>. نمطك السلوكي المعتمد هو: <strong style="color:#F26F24;">${esc(code)} — ${esc(arch)}</strong>.`
+            : `Thank you for completing your executive <strong>DISC</strong> evaluation on <strong>HotGraphic DISC</strong>. Your behavioral profile is <strong style="color:#F26F24;">${esc(code)} — ${esc(arch)}</strong>.`}
         </p>
-        <p style="margin:0 0 12px;color:#334155;">${esc(report.narrative?.executiveSummary || "")}</p>
+        <p style="margin:0 0 12px;color:#737373;">${esc(report.narrative?.executiveSummary || "")}</p>
         <p style="margin:0 0 16px;">${ar ? "📎 تجد مرفقاً بهذه الرسالة <strong>تقريرك الكامل بصيغة PDF</strong> (شاملاً الفهرس التفاعلي، الرسوم البيانية، الميول الـ12، خطة الإنتاجية، ودفتر التمارين)." : "📎 Attached is your full <strong>Executive PDF Report</strong> (including clickable TOC, Dual Graphs, 12 Behavioral Tendencies, Productivity Playbook & Printable Workbook)."}</p>
-        <a href="https://disc.hotgraphicksa.com/?tab=match" style="display:inline-block;background:#F24F26;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:8px;">${ar ? "🤝 جرّب اختبار التوافق مع فريقك أو شريكك" : "🤝 Try 2-Person Team or Partner Match"}</a>
-        <p style="margin:18px 0 0;font-size:12px;color:#64748b;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
+        <a href="https://disc.hotgraphicksa.com/?tab=match" style="display:inline-block;background:#F26F24;color:#FFFFFF;text-decoration:none;font-weight:800;padding:11px 22px;border-radius:8px;">${ar ? "🤝 جرّب اختبار التوافق مع فريقك أو شريكك" : "🤝 Try 2-Person Team or Partner Match"}</a>
+        <p style="margin:18px 0 0;font-size:12px;color:#737373;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
       </div>
     </div>`;
   return { subject, filename, html };
@@ -234,7 +234,7 @@ export async function sendTestEmail(to) {
   const recipient = String(to || "").trim();
   if (!recipient) throw new Error("Missing recipient email.");
   const subject = "HotGraphic DISC — Email Delivery Verification";
-  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;padding:18px;color:#0f172a;"><h2>HotGraphic DISC Email Connected ✔</h2><p>Automated PDF delivery from <strong>${esc((process.env.EMAIL_FROM || "disc_report@hotgraphicksa.com").toLowerCase())}</strong> is working!</p></div>`;
+  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;padding:18px;color:#393747;"><h2>HotGraphic DISC Email Connected ✔</h2><p>Automated PDF delivery from <strong>${esc((process.env.EMAIL_FROM || "disc_report@hotgraphicksa.com").toLowerCase())}</strong> is working!</p></div>`;
   if (process.env.ZEPTOMAIL_TOKEN?.trim()) {
     const resp = await sendViaZeptoMail({ to: recipient, subject, html, filename: null, pdfBuffer: null });
     lastEmailStatus = { ok: true, at: new Date().toISOString(), to: recipient, provider: "zeptomail", response: resp.slice(0, 200) };
@@ -255,44 +255,44 @@ export async function sendGiftInviteEmail({ to, code, credits = 1, recipientName
   const greetEn = recipientName ? `Hello ${esc(recipientName)} 👋` : "Hello 👋";
   const subject = `🎁 هدية خاصة لك: تقرير تحليل الشخصية التنفيذي (DISC) مجاناً — HotGraphic DISC`;
   const html = `
-    <div style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.75;background:#f8fafc;padding:16px;">
-      <div style="background:#0f172a;color:#fff;padding:22px 24px;border-radius:14px 14px 0 0;border-bottom:4px solid #F24F26;text-align:center;">
+    <div style="font-family:Tajawal,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#393747;line-height:1.75;background:#F8F8F8;padding:16px;">
+      <div style="background:#393747;color:#FFFFFF;padding:24px;border-radius:14px 14px 0 0;text-align:center;">
         <div style="font-size:20px;font-weight:800;letter-spacing:0.3px;">HotGraphic DISC</div>
-        <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">التقرير التنفيذي لتحليل الأنماط السلوكية · Executive Behavioral Profile</div>
+        <div style="font-size:13px;color:#D1D1D1;margin-top:4px;">التقرير التنفيذي لتحليل الأنماط السلوكية · Executive Behavioral Profile</div>
       </div>
-      <div dir="rtl" style="background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:26px 24px;border-radius:0 0 14px 14px;">
-        <h2 style="margin:0 0 8px;color:#0f172a;font-size:20px;">${greetAr}</h2>
-        <p style="margin:0 0 14px;color:#334155;font-size:15px;">
+      <div dir="rtl" style="background:#FFFFFF;border:1px solid #D1D1D1;border-top:none;padding:26px 24px;border-radius:0 0 14px 14px;">
+        <h2 style="margin:0 0 8px;color:#393747;font-size:20px;">${greetAr}</h2>
+        <p style="margin:0 0 14px;color:#737373;font-size:15px;">
           يسعدنا إهداؤك <strong>تقرير تحليل الشخصية المهني والقيادي (DISC)</strong> بقيمة <strong>150 ريال سعودي مجاناً</strong> (صالح لـ ${Number(credits) || 1} تقرير تنفيذي كامل بصيغة PDF + مستشار ذكاء اصطناعي).
         </p>
 
-        <div style="background:#fff7ed;border:2px dashed #F24F26;border-radius:12px;padding:16px;text-align:center;margin:18px 0;">
-          <div style="font-size:12px;color:#9a3412;font-weight:700;margin-bottom:4px;">كود الهدية الخاص بك (صالح لاستخدام واحد فقط)</div>
-          <div style="font-family:monospace;font-size:24px;font-weight:900;letter-spacing:2px;color:#0f172a;">${esc(cleanCode)}</div>
+        <div style="background:#FFF5EE;border:1.5px dashed #F26F24;border-radius:12px;padding:16px;text-align:center;margin:18px 0;">
+          <div style="font-size:12px;color:#737373;font-weight:700;margin-bottom:4px;">كود الهدية الخاص بك (صالح لاستخدام واحد فقط)</div>
+          <div style="font-family:monospace;font-size:24px;font-weight:900;letter-spacing:2px;color:#393747;">${esc(cleanCode)}</div>
         </div>
 
         <div style="text-align:center;margin:22px 0;">
-          <a href="${esc(magicLink)}" style="display:inline-block;background:#F24F26;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:14px 28px;border-radius:10px;">
+          <a href="${esc(magicLink)}" style="display:inline-block;background:#F26F24;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:16px;padding:14px 28px;border-radius:10px;">
             🎁 افتح الرابط وفعّل هديتك تلقائياً
           </a>
         </div>
 
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:13.5px;color:#334155;margin-bottom:18px;">
-          <strong style="color:#0f172a;">طريقة الاستخدام السريعة:</strong><br/>
+        <div style="background:#F8F8F8;border:1px solid #D1D1D1;border-radius:10px;padding:14px 16px;font-size:13.5px;color:#737373;margin-bottom:18px;">
+          <strong style="color:#393747;">طريقة الاستخدام السريعة:</strong><br/>
           1️⃣ اضغط على الزر البرتقالي أعلاه (الكود مدمج داخل الرابط تلقائياً).<br/>
           2️⃣ سجّل الدخول بحساب Google، وسيُضاف الرصيد المجاني فوراً.<br/>
           3️⃣ أجب عن الـ24 سؤالاً (5 دقائق) وسيصلك تقريرك الكامل PDF على بريدك الإلكتروني مباشرة.
         </div>
 
-        <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0;" />
+        <hr style="border:none;border-top:1px solid #D1D1D1;margin:18px 0;" />
 
-        <div dir="ltr" style="font-size:13px;color:#475569;text-align:left;">
-          <strong>${greetEn}</strong> You've been gifted a complimentary <strong>HotGraphic Executive DISC Report</strong> (150 SAR / $40 value).<br/>
-          Use your built-in gift link: <a href="${esc(magicLink)}" style="color:#F24F26;font-weight:700;">${esc(magicLink)}</a><br/>
-          Or enter single-use code <strong>${esc(cleanCode)}</strong> after signing in with Google.
+        <div dir="ltr" style="font-size:13px;color:#737373;text-align:left;">
+          <strong style="color:#393747;">${greetEn}</strong> You've been gifted a complimentary <strong>HotGraphic Executive DISC Report</strong> (150 SAR / $40 value).<br/>
+          Use your built-in gift link: <a href="${esc(magicLink)}" style="color:#F26F24;font-weight:700;">${esc(magicLink)}</a><br/>
+          Or enter single-use code <strong style="color:#393747;">${esc(cleanCode)}</strong> after signing in with Google.
         </div>
 
-        <p style="margin:18px 0 0;font-size:11.5px;color:#94a3b8;text-align:center;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
+        <p style="margin:18px 0 0;font-size:11.5px;color:#737373;text-align:center;">HotGraphic DISC · disc.hotgraphicksa.com · HotGraphic.KSA@gmail.com</p>
       </div>
     </div>`;
 

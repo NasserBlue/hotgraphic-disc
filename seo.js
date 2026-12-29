@@ -122,12 +122,18 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--navy); font-family:${ar ? '"Tajawal","Cairo",sans-serif' : '"Inter","Plus Jakarta Sans",sans-serif'}; line-height:1.85; }
     h1, h2, h3 { font-family:${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans","Inter",sans-serif'}; }
-    .topbar { background:#FFFFFF; color:var(--navy); border-bottom:1px solid var(--border); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    .topbar a { color:var(--navy); text-decoration:none; font-weight:700; }
+    .topbar { background:linear-gradient(135deg,#2D2B38,#393747); color:#FFFFFF; border-bottom:1px solid rgba(255,255,255,0.12); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .topbar a { color:#FFFFFF; text-decoration:none; font-weight:700; }
     .nav-links { display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:0.9rem; }
-    .nav-cta { background:var(--orange); color:#FFFFFF !important; padding:8px 16px; border-radius:8px; font-weight:800; }
+    .nav-cta-wrap { display:inline-flex; background:#FFFFFF; padding:3px; border-radius:10px; }
+    .nav-cta { background:var(--orange); color:#FFFFFF !important; padding:7px 15px; border-radius:7px; font-weight:800; }
     .wrap { max-width:940px; margin:28px auto; padding:0 18px 56px; }
-    .card { background:#FFFFFF; border:1px solid var(--border); border-radius:18px; padding:30px 32px; box-shadow:0 6px 24px rgba(57,55,71,0.06); }
+    .card { background:#FFFFFF; border:1px solid var(--border); border-radius:18px; padding:30px 32px; box-shadow:0 6px 24px rgba(57,55,71,0.07); }
+    .seo-footer { background:#393747; color:#D1D1D1; text-align:center; padding:24px 16px; font-size:0.86rem; margin-top:40px; }
+    .seo-footer a { color:#FFFFFF; font-weight:700; text-decoration:none; margin:0 8px; }
+    .cta-box { margin-top:26px; background:linear-gradient(135deg,#2D2B38,#393747); color:#FFFFFF; border-radius:16px; padding:28px 24px; text-align:center; }
+    .cta-buffer { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:8px; background:#FFFFFF; padding:10px 14px; border-radius:12px; margin-top:6px; }
+    .cta-btn { display:inline-block; background:var(--orange); color:#FFFFFF; text-decoration:none; font-weight:800; padding:11px 20px; border-radius:8px; margin:2px; }
     h1 { margin:0 0 12px; font-size:1.72rem; line-height:1.38; font-weight:800; color:var(--navy); }
     h2 { margin:28px 0 12px; font-size:1.25rem; border-bottom:1px solid var(--border); padding-bottom:6px; font-weight:800; color:var(--navy); }
     h3 { color:var(--navy); margin:16px 0 6px; font-size:1.05rem; }
@@ -153,22 +159,32 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
     details.faq-item summary::after { content:"▾"; color:var(--orange); transition:transform 0.2s; }
     details.faq-item[open] summary::after { transform:rotate(180deg); }
     .faq-ans { padding:0 16px 14px; color:var(--slate); font-size:0.94rem; }
-    .cta-box { margin-top:26px; background:#393747; color:#FFFFFF; border-radius:16px; padding:26px 24px; text-align:center; }
-    .cta-btn { display:inline-block; background:var(--orange); color:#FFFFFF; text-decoration:none; font-weight:800; padding:11px 22px; border-radius:9px; margin:6px; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a href="/">HotGraphic DISC</a>
+    <a href="/" style="display:inline-flex;align-items:center;gap:10px;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="#FFFFFF"/>
+        <path d="M 6.5 18.2 A 13.6 13.6 0 0 1 18.2 6.5" fill="none" stroke="#2563EB" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M 21.8 6.5 A 13.6 13.6 0 0 1 33.5 18.2" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M 33.5 21.8 A 13.6 13.6 0 0 1 21.8 33.5" fill="none" stroke="#CA8A04" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M 18.2 33.5 A 13.6 13.6 0 0 1 6.5 21.8" fill="none" stroke="#16A34A" stroke-width="4.4" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="5.2" fill="#393747"/>
+        <circle cx="20" cy="20" r="2.2" fill="#F26F24"/>
+      </svg>
+      <span>HotGraphic DISC</span>
+    </a>
     <nav class="nav-links">
       <a href="/">${ar ? "اختبار DISC التنفيذي" : "Executive DISC Test"}</a>
-      <a href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ مثال حقيقي كامل" : "👁️ Full Real Sample"}</a>
+      <a href="/sample${ar ? "" : "?lang=en"}">${ar ? "مثال حقيقي كامل" : "Full Real Sample"}</a>
       <a href="/?tab=match">${ar ? "توافق شخصين (مجاني)" : "Team Match (FREE)"}</a>
       <a href="/articles">${ar ? "المقالات والأدلة" : "Guides"}</a>
-      <a class="nav-cta" href="/">${ar ? "احصل على تقريرك (150 ر.س)" : "Get Your Report ($40)"}</a>
+      <span class="nav-cta-wrap"><a class="nav-cta" href="/">${ar ? "احصل على تقريرك (150 ر.س)" : "Get Your Report ($40)"}</a></span>
     </nav>
   </header>
   <main class="wrap"><article class="card">${bodyHtml}</article></main>
+  <footer class="seo-footer">HotGraphic DISC · <a href="/">Assessment</a> · <a href="/start">Overview</a> · <a href="/sample">Sample</a> · <a href="/?tab=match">Free Match</a> · HotGraphic.KSA@gmail.com</footer>
 </body>
 </html>`;
 }
@@ -215,11 +231,13 @@ export function renderStyleGuidePage(styleKey, lang = "ar", baseUrl = "https://d
     <h2>${ar ? "الأسئلة الشائعة (اضغط لعرض الإجابة)" : "Frequently Asked Questions (Click to Reveal)"}</h2>
     ${faqHtml}
     <div class="cta-box">
-      <h2 style="color:#fff;border:none;margin-top:0;">${ar ? "اكتشف نمطك الفطري والمتكيّف في تقرير تنفيذي متكامل" : "Get Your Complete Adapted & Natural Executive DISC Report"}</h2>
+      <h2 style="color:#FFFFFF;border:none;margin-top:0;">${ar ? "اكتشف نمطك الفطري والمتكيّف في تقرير تنفيذي متكامل" : "Get Your Complete Adapted & Natural Executive DISC Report"}</h2>
       <p style="color:#D1D1D1;margin:0 0 14px;font-size:0.94rem;">${ar ? "24 سؤالاً (5 دقائق) · تقرير PDF تنفيذي جاهز مع فهرس تفاعلي + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي" : "24 Questions (5 mins) · Ready-Made Clickable PDF + 12 Tendencies + Actionable Playbook + Live AI Coach"}</p>
-      <a class="cta-btn" href="/">${ar ? "ابدأ تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
-      <a class="cta-btn" style="background:#FFFFFF;color:#393747;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
-      <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
+      <div class="cta-buffer">
+        <a class="cta-btn" href="/">${ar ? "ابدأ تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+        <a class="cta-btn" style="background:#393747;color:#FFFFFF;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "View Full Real Sample (Nasser's Report)"}</a>
+        <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "توافق شخصين وفريق العمل (مجاني)" : "2-Person Team Match (100% FREE)"}</a>
+      </div>
     </div>`;
 
   return renderShell({
@@ -259,9 +277,11 @@ export function renderArticlesHubPage(articles = [], baseUrl = "https://disc.hot
     </div>
     <div class="cta-box">
       <h2 style="color:#FFFFFF;border:none;margin-top:0;">جاهز لاكتشاف نمطك السلوكي الحقيقي في العمل وتحت الضغط؟</h2>
-      <a class="cta-btn" href="/">احصل على تقريرك التنفيذي الكامل (150 ر.س)</a>
-      <a class="cta-btn" style="background:#FFFFFF;color:#393747;" href="/sample">👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)</a>
-      <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">🤝 اختبر توافق فريق العمل مجاناً</a>
+      <div class="cta-buffer">
+        <a class="cta-btn" href="/">احصل على تقريرك التنفيذي الكامل (150 ر.س)</a>
+        <a class="cta-btn" style="background:#393747;color:#FFFFFF;" href="/sample">شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)</a>
+        <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">اختبر توافق فريق العمل مجاناً</a>
+      </div>
     </div>`;
   return renderShell({
     title: "أدلة ومقالات اختبار DISC وتحليل السلوك المهني | HotGraphic DISC",
@@ -284,11 +304,13 @@ export function renderSingleArticlePage(article, baseUrl = "https://disc.hotgrap
     ${buildDiscVisualBox(ar)}
     ${related.length ? `<h2>${ar ? "مقالات وأدلة ذات صلة" : "Related Executive Guides"}</h2><div class="tip-grid">${related.map((r) => `<a class="tip-card" href="/articles/${encodeURIComponent(r.slug)}" style="text-decoration:none;color:inherit;"><strong>${esc(r.title)} ↗</strong></a>`).join("")}</div>` : ""}
     <div class="cta-box">
-      <h2 style="color:#fff;border:none;margin-top:0;">${ar ? "اكتشف نمطك السلوكي المتكيّف والفطري بدقة تنفيذية" : "Unlock Your Full Executive DISC Self Profile"}</h2>
+      <h2 style="color:#FFFFFF;border:none;margin-top:0;">${ar ? "اكتشف نمطك السلوكي المتكيّف والفطري بدقة تنفيذية" : "Unlock Your Full Executive DISC Self Profile"}</h2>
       <p style="color:#D1D1D1;margin:0 0 14px;font-size:0.94rem;">${ar ? "تقرير PDF تنفيذي شامل (الرسوم الثنائية + 12 ميلاً سلوكياً + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي) يُرسل مباشرة إلى بريدك الإلكتروني" : "Full Executive PDF (Dual Graphs + 12 Behavioral Tendencies + Productivity Playbook + Printable Workbook + Live AI Coach) emailed instantly."}</p>
-      <a class="cta-btn" href="/">${ar ? "احصل على تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
-      <a class="cta-btn" style="background:#FFFFFF;color:#393747;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser's Report)"}</a>
-      <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "🤝 توافق شخصين وفريق العمل (مجاني)" : "🤝 2-Person Team Match (100% FREE)"}</a>
+      <div class="cta-buffer">
+        <a class="cta-btn" href="/">${ar ? "احصل على تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+        <a class="cta-btn" style="background:#393747;color:#FFFFFF;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "View Full Real Sample (Nasser's Report)"}</a>
+        <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "توافق شخصين وفريق العمل (مجاني)" : "2-Person Team Match (100% FREE)"}</a>
+      </div>
     </div>`;
   return renderShell({
     title: `${article.title} | HotGraphic DISC`,

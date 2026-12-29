@@ -61,16 +61,18 @@
       outline: 2px solid var(--orange); outline-offset: 2px;
     }
 
-    /* Crisp Pure White Sticky Topbar (Zero Clashing Orange-on-Dark Border) */
+    /* Rich #393747 HotGraphic Charcoal-Purple Sticky Topbar (30%–50% Dark Anchor Balance) */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); color: var(--navy);
-      border-bottom: 1px solid var(--border); padding: 12px 24px;
+      background: linear-gradient(135deg, #2D2B38, #393747); color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding: 12px 24px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 4px 18px rgba(57, 55, 71, 0.16);
     }
-    .brand { display: flex; align-items: center; gap: 11px; font-family: "Plus Jakarta Sans", "Cairo", sans-serif; font-weight: 800; font-size: 1.08rem; color: var(--navy); text-decoration: none; }
+    .brand { display: flex; align-items: center; gap: 11px; font-family: "Plus Jakarta Sans", "Cairo", sans-serif; font-weight: 800; font-size: 1.08rem; color: #FFFFFF; text-decoration: none; }
     .disc-logo { display: block; flex-shrink: 0; }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .auth-buffer { display: inline-flex; background: #FFFFFF; padding: 3px; border-radius: 11px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 42px; border: 1px solid transparent; border-radius: 9px; padding: 9px 16px; font-family: inherit;
@@ -80,32 +82,35 @@
     .btn-orange:hover { background: var(--orange-hover); box-shadow: 0 6px 16px -4px rgba(242, 111, 36, 0.36); }
     .btn-navy { background: var(--navy); color: #FFFFFF; }
     .btn-navy:hover { filter: brightness(0.92); }
-    /* Base .btn-ghost preserved for dark banners; light-surface override scoped cleanly for topbar & hero */
-    .btn-ghost { background: rgba(255,255,255,0.14); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.28); }
-    .btn-ghost:hover { background: rgba(255,255,255,0.22); }
-    .topbar .btn-ghost, .tool-hero .btn-ghost {
-      background: #FFFFFF; color: var(--navy); border: 1px solid var(--border);
-    }
-    .topbar .btn-ghost:hover, .tool-hero .btn-ghost:hover {
-      background: var(--bg); border-color: var(--navy);
-    }
+    /* Ghost button for #393747 dark topbar, hero & report headers */
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.26); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.20); border-color: rgba(255,255,255,0.45); }
     .btn-outline { background: #FFFFFF; color: var(--navy); border: 1px solid var(--border); }
     .btn-outline:hover { background: var(--bg); border-color: var(--navy); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .wrap { max-width: 1120px; margin: 28px auto; padding: 0 20px 72px; }
-    /* Calm Executive Pure White Hero with 4-Quadrant Golden DISC Emblem in Negative Space */
+    .wrap { max-width: 1120px; margin: 26px auto; padding: 0 20px 64px; }
+    /* Rich #393747 Executive Tool Intro Hero with Pure White Emblem & Action Buffer */
     .tool-hero {
-      background: #FFFFFF;
-      color: var(--navy); border-radius: 18px; padding: 30px 32px; margin-bottom: 20px;
-      border: 1px solid var(--border); box-shadow: var(--shadow-card);
+      background: linear-gradient(135deg, #2D2B38 0%, #393747 100%);
+      color: #FFFFFF; border-radius: 18px; padding: 30px 32px; margin-bottom: 20px;
+      box-shadow: 0 16px 36px -14px rgba(57, 55, 71, 0.28);
       display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap;
     }
-    .tool-hero h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 2.8vw, 2.05rem); font-weight: 800; color: var(--navy); line-height: 1.28; }
-    .tool-hero p { margin: 0; color: var(--muted); font-size: 0.98rem; max-width: 64ch; line-height: 1.72; }
-    .tool-hero-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; font-size: 0.82rem; color: var(--navy); }
-    .tool-hero-chip { background: var(--bg); border: 1px solid var(--border); color: var(--navy); padding: 5px 12px; border-radius: 999px; font-weight: 700; }
+    .tool-hero h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 2.8vw, 2.05rem); font-weight: 800; color: #FFFFFF; line-height: 1.28; }
+    .tool-hero p { margin: 0; color: #D1D1D1; font-size: 0.98rem; max-width: 64ch; line-height: 1.72; }
+    .tool-hero-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; font-size: 0.82rem; color: #FFFFFF; }
+    .tool-hero-chip { background: rgba(255,255,255,0.10); border: 1px solid rgba(209,209,209,0.28); color: #FFFFFF; padding: 5px 12px; border-radius: 999px; font-weight: 700; }
     .tool-hero-emblem { flex-shrink: 0; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .tool-hero-actions-buf { display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; padding: 12px; border-radius: 12px; }
+    .tool-hero-actions-buf .btn-ghost { background: #FFFFFF; color: var(--navy); border-color: var(--border); }
+    .tool-hero-actions-buf .btn-ghost:hover { background: var(--bg); border-color: var(--navy); }
+    .app-footer {
+      background: #2D2B38; color: #D1D1D1; text-align: center; padding: 26px 16px;
+      font-size: 0.86rem; border-top: 1px solid rgba(255,255,255,0.10);
+    }
+    .app-footer a { color: #FFFFFF; font-weight: 700; text-decoration: none; margin: 0 8px; }
+    .app-footer a:hover { color: var(--orange); }
     @media (max-width: 640px) { .tool-hero { padding: 20px 18px; } .tool-hero-wheel { display: none; } }
     .card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px; box-shadow: var(--shadow-subtle); margin-bottom: 20px; }
     @media (max-width: 640px) { .card { padding: 18px 16px; } }
@@ -319,7 +324,7 @@
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body { background: #FFFFFF !important; font-size: 9.6pt; line-height: 1.5; }
-      .no-print, .topbar, .wallet-bar, .tabs, #saved-bar, #wizard-card, #match-form-card, .chat-wrap { display: none !important; }
+      .no-print, .topbar, .wallet-bar, .tabs, #saved-bar, #wizard-card, #match-form-card, .chat-wrap, .app-footer { display: none !important; }
       .wrap { max-width: 100%; margin: 0; padding: 0; }
       .card { box-shadow: none; border: none; padding: 0; }
       .cover-page {
@@ -369,12 +374,12 @@
       <span id="brand-title">HotGraphic DISC</span>
     </a>
     <div class="top-actions">
-      <button class="btn btn-ghost" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;border-color:#F26F24;color:#393747;">📲 تثبيت التطبيق</button>
+      <button class="btn btn-ghost" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;border-color:rgba(255,255,255,0.45);color:#FFFFFF;">📲 تثبيت التطبيق</button>
       <a class="btn btn-ghost" href="/start" style="text-decoration:none;" id="nav-about">عن التقرير</a>
       <a class="btn btn-ghost" href="/articles" style="text-decoration:none;" id="nav-guides">الأدلة والمقالات</a>
       <button class="btn btn-ghost" onclick="toggleLang()" id="lang-btn">English</button>
       <button class="btn btn-ghost" onclick="openSupport()">💬 <span id="nav-support">الدعم</span></button>
-      <button class="btn btn-orange" id="auth-btn" onclick="handleAuthClick()">تسجيل الدخول بـ Google</button>
+      <span class="auth-buffer"><button class="btn btn-orange" id="auth-btn" onclick="handleAuthClick()">تسجيل الدخول بـ Google</button></span>
     </div>
   </header>
 
@@ -382,7 +387,7 @@
     <!-- Auto-Detected Magic Gift Link Banner (?code=HG-XXXX-XXXX) -->
     <div id="gift-banner" class="no-print" style="display:none;background:#FFF5EE;border:1.5px solid #F26F24;border-radius:12px;padding:12px 16px;margin-bottom:14px;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"></div>
 
-    <!-- Calm Executive Tool Intro Header with Custom 4-Quadrant Golden DISC Emblem -->
+    <!-- Rich #393747 Executive Tool Intro Header with Custom 4-Quadrant Golden DISC Emblem -->
     <section class="tool-hero no-print" id="tool-hero">
       <div style="flex:1;min-width:260px;">
         <h1 id="tool-hero-title">اختبار تحليل الشخصية المهني والقيادي (HotGraphic DISC)</h1>
@@ -393,7 +398,7 @@
           <span class="tool-hero-chip">📊 مخططان: متكيّف + فطري</span>
           <span class="tool-hero-chip">📑 PDF تنفيذي + بريد تلقائي</span>
           <span class="tool-hero-chip">💎 150 ر.س للتقرير</span>
-          <span class="tool-hero-chip" style="background:#F0FDF4;border-color:#BBF7D0;color:#166534;">🤝 توافق شخصين مجاني</span>
+          <span class="tool-hero-chip" style="background:rgba(22,163,74,0.22);border-color:rgba(134,239,172,0.45);color:#DCFCE7;">🤝 توافق شخصين مجاني</span>
         </div>
       </div>
       <div class="tool-hero-emblem">
@@ -408,7 +413,7 @@
           <circle cx="130" cy="130" r="40" fill="#393747"/>
           <text x="130" y="136" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" letter-spacing="1">DISC</text>
         </svg>
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="tool-hero-actions-buf">
           <a class="btn btn-orange" href="/sample" id="tool-hero-sample" style="text-decoration:none;white-space:nowrap;">👁️ شاهد مثالاً حقيقياً</a>
           <a class="btn btn-ghost" href="/start" id="tool-hero-more" style="text-decoration:none;white-space:nowrap;">تفاصيل ومميزات التقرير ↗</a>
         </div>
@@ -620,6 +625,10 @@
     <section class="card no-print" id="public-reviews-section" style="margin-top:20px;"></section>
   </main>
 
+  <footer class="app-footer no-print">
+    HotGraphic DISC · <a href="/start">Overview</a> · <a href="/sample">Sample Report</a> · <a href="/?tab=match">Free 2-Person Match</a> · <a href="/articles">Guides</a> · HotGraphic.KSA@gmail.com
+  </footer>
+
   <!-- PayPal Top-Up Modal -->
   <div class="modal-bg" id="topup-modal">
     <div class="modal-card">
@@ -812,9 +821,9 @@
       el.style.background = '#FFF5EE';
       el.style.borderColor = '#F26F24';
       el.innerHTML = lang === 'ar'
-        ? `<div style="font-weight:700;color:#9a3412;">🎁 كود هديتك جاهز للتفعيل التلقائي (<strong style="font-family:monospace;color:#0f172a;">${esc(code)}</strong>) — سجّل الدخول بحساب Google لإضافة تقريرك المجاني فوراً!</div>
+        ? `<div style="font-weight:700;color:#393747;">🎁 كود هديتك جاهز للتفعيل التلقائي (<strong style="font-family:monospace;color:#393747;">${esc(code)}</strong>) — سجّل الدخول بحساب Google لإضافة تقريرك المجاني فوراً!</div>
            <button class="btn btn-orange" onclick="handleAuthClick()">🔐 تسجيل الدخول وتفعيل الهدية</button>`
-        : `<div style="font-weight:700;color:#9a3412;">🎁 Your gift code (<strong style="font-family:monospace;color:#0f172a;">${esc(code)}</strong>) is ready — sign in with Google to activate your free report automatically!</div>
+        : `<div style="font-weight:700;color:#393747;">🎁 Your gift code (<strong style="font-family:monospace;color:#393747;">${esc(code)}</strong>) is ready — sign in with Google to activate your free report automatically!</div>
            <button class="btn btn-orange" onclick="handleAuthClick()">🔐 Sign In & Activate Gift</button>`;
     }
 
@@ -822,7 +831,7 @@
       const code = getPendingGiftCode();
       if (!code || !currentUser || !sessionToken || autoRedeemRunning) return;
       autoRedeemRunning = true;
-      renderGiftBanner(`<div style="font-weight:700;color:#0f172a;">⏳ ${lang === 'ar' ? `جاري تفعيل كود الهدية ${esc(code)} تلقائياً...` : `Activating your gift code ${esc(code)} automatically...`}</div>`, 'orange');
+      renderGiftBanner(`<div style="font-weight:700;color:#393747;">⏳ ${lang === 'ar' ? `جاري تفعيل كود الهدية ${esc(code)} تلقائياً...` : `Activating your gift code ${esc(code)} automatically...`}</div>`, 'orange');
       try {
         const res = await fetch('/api/promo/redeem', {
           method: 'POST',
@@ -1003,7 +1012,7 @@
       const mostOn = step >= 1;
       const leastOn = step >= 2;
       stage.innerHTML = `
-        <div class="demo-caption" style="color:${step === 3 ? '#166534' : '#0f172a'};">${captions[step]}</div>
+        <div class="demo-caption" style="color:${step === 3 ? '#166534' : '#393747'};">${captions[step]}</div>
         ${rows.map((txt, i) => {
           const isM = mostOn && i === 0;
           const isL = leastOn && i === 2;
@@ -1161,8 +1170,8 @@
         : 'A 24-question executive behavioral diagnostic (5 mins) measuring your Adapted work style & Natural core style under pressure, with 12 tendencies, productivity plan, ready-made PDF, and free 2-person match.';
       const thChips = document.getElementById('tool-hero-chips');
       if (thChips) thChips.innerHTML = ar
-        ? '<span class="tool-hero-chip">📊 مخططان: متكيّف + فطري</span><span class="tool-hero-chip">📑 PDF تنفيذي + بريد تلقائي</span><span class="tool-hero-chip">💎 150 ر.س للتقرير</span><span class="tool-hero-chip" style="background:#F0FDF4;border-color:#BBF7D0;color:#166534;">🤝 توافق شخصين مجاني</span>'
-        : '<span class="tool-hero-chip">📊 Dual Adapted + Natural Graphs</span><span class="tool-hero-chip">📑 Ready PDF + Auto Email</span><span class="tool-hero-chip">💎 150 SAR ($40) / Report</span><span class="tool-hero-chip" style="background:#F0FDF4;border-color:#BBF7D0;color:#166534;">🤝 2-Person Match FREE</span>';
+        ? '<span class="tool-hero-chip">📊 مخططان: متكيّف + فطري</span><span class="tool-hero-chip">📑 PDF تنفيذي + بريد تلقائي</span><span class="tool-hero-chip">💎 150 ر.س للتقرير</span><span class="tool-hero-chip" style="background:rgba(22,163,74,0.22);border-color:rgba(134,239,172,0.45);color:#DCFCE7;">🤝 توافق شخصين مجاني</span>'
+        : '<span class="tool-hero-chip">📊 Dual Adapted + Natural Graphs</span><span class="tool-hero-chip">📑 Ready PDF + Auto Email</span><span class="tool-hero-chip">💎 150 SAR ($40) / Report</span><span class="tool-hero-chip" style="background:rgba(22,163,74,0.22);border-color:rgba(134,239,172,0.45);color:#DCFCE7;">🤝 2-Person Match FREE</span>';
       const thSample = document.getElementById('tool-hero-sample');
       if (thSample) {
         thSample.textContent = ar ? '👁️ شاهد مثالاً حقيقياً' : '👁️ View Real Sample';
@@ -1399,7 +1408,7 @@
       }
 
       btn.disabled = true;
-      st.style.color = '#1e293b';
+      st.style.color = '#393747';
       st.textContent = lang === 'ar' ? '⏳ جاري حساب الرسوم البيانية الـ12 وكتابة تقريرك التنفيذي (15–30 ثانية)...' : '⏳ Computing dual graphs, 12 tendencies & writing your executive report (15–30s)...';
       try {
         const headers = { 'Content-Type': 'application/json' };
@@ -1410,7 +1419,7 @@
           if (res.status === 401) {
             pendingAutoSubmit = 'disc';
             saveDraft({ pendingAutoSubmit: 'disc' });
-            st.style.color = '#1e293b';
+            st.style.color = '#393747';
             st.textContent = lang === 'ar'
               ? '🔐 تم حفظ جميع إجاباتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقريرك فور عودتك...'
               : '🔐 All your answers are safely saved! Redirecting to Google Sign-In — your report will generate automatically when you return...';
@@ -1624,34 +1633,34 @@
                 </svg>
                 <strong style="font-size:1.25rem;">HotGraphic DISC</strong>
               </div>
-              <span style="color:#cbd5e1;font-weight:600;font-size:0.88rem;direction:ltr;">disc.hotgraphicksa.com</span>
+              <span style="color:#D1D1D1;font-weight:600;font-size:0.88rem;direction:ltr;">disc.hotgraphicksa.com</span>
             </div>
 
             <div class="cover-layer" style="margin-top:44px;">
               <div class="cover-accent-rule"></div>
-              <div style="color:#ffb199;font-weight:800;font-size:1rem;letter-spacing:0.5px;">${ar ? 'التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية' : 'CERTIFIED EXECUTIVE BEHAVIORAL STYLES PROFILE'}</div>
-              <h1 style="margin:8px 0 10px;font-size:2.8rem;line-height:1.1;font-weight:900;">DISC Self</h1>
-              <p style="margin:0;font-size:1.05rem;color:#dbeafe;max-width:640px;">${ar ? 'تحليل معمّق للنمط المتكيّف والفطري · الميول السلوكية الـ12 · خرائط الكلمات الكاملة · دليل التكيّف الذكي · دفتر التطبيق العملي' : 'Adapted & Natural Graphs · 12 Behavioral Tendencies · Full Word Sketches · Adaptability Playbook · Actionable Workbook'}</p>
+              <div style="color:#D1D1D1;font-weight:800;font-size:1rem;letter-spacing:0.5px;">${ar ? 'التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية' : 'CERTIFIED EXECUTIVE BEHAVIORAL STYLES PROFILE'}</div>
+              <h1 style="margin:8px 0 10px;font-size:2.8rem;line-height:1.1;font-weight:900;color:#FFFFFF;">DISC Self</h1>
+              <p style="margin:0;font-size:1.05rem;color:#D1D1D1;max-width:640px;">${ar ? 'تحليل معمّق للنمط المتكيّف والفطري · الميول السلوكية الـ12 · خرائط الكلمات الكاملة · دليل التكيّف الذكي · دفتر التطبيق العملي' : 'Adapted & Natural Graphs · 12 Behavioral Tendencies · Full Word Sketches · Adaptability Playbook · Actionable Workbook'}</p>
             </div>
 
             <div class="cover-layer cover-bottom-bar">
-              <div style="font-size:0.86rem;color:#ffb199;font-weight:800;">${ar ? 'أُعدّ هذا التقرير التنفيذي خصيصاً لـ' : 'EXCLUSIVELY PREPARED FOR'}</div>
-              <h2 style="margin:4px 0 14px;font-size:2.2rem;color:#fff;font-weight:900;">${esc(r.person.full_name)}</h2>
+              <div style="font-size:0.86rem;color:#D1D1D1;font-weight:800;">${ar ? 'أُعدّ هذا التقرير التنفيذي خصيصاً لـ' : 'EXCLUSIVELY PREPARED FOR'}</div>
+              <h2 style="margin:4px 0 14px;font-size:2.2rem;color:#FFFFFF;font-weight:900;">${esc(r.person.full_name)}</h2>
               <div class="grid-3" style="font-size:0.94rem;padding:12px 0;border-top:1px solid rgba(255,255,255,0.16);border-bottom:1px solid rgba(255,255,255,0.16);">
-                <div><span style="color:#94a3b8;font-size:0.8rem;">${ar ? 'النمط السلوكي المعتمد' : 'Behavioral Style'}</span><br><strong>${esc(sc.combinedCode)} — ${esc(ar ? sc.archetype.ar : sc.archetype.en)}</strong></div>
-                <div><span style="color:#94a3b8;font-size:0.8rem;">${ar ? 'مجال التركيز' : 'Assessment Focus'}</span><br><strong>${esc(focusLbl)}</strong></div>
-                <div><span style="color:#94a3b8;font-size:0.8rem;">${ar ? 'تاريخ الإصدار' : 'Issue Date'}</span><br><strong>${esc(dateStr)}</strong></div>
+                <div><span style="color:#D1D1D1;font-size:0.8rem;">${ar ? 'النمط السلوكي المعتمد' : 'Behavioral Style'}</span><br><strong>${esc(sc.combinedCode)} — ${esc(ar ? sc.archetype.ar : sc.archetype.en)}</strong></div>
+                <div><span style="color:#D1D1D1;font-size:0.8rem;">${ar ? 'مجال التركيز' : 'Assessment Focus'}</span><br><strong>${esc(focusLbl)}</strong></div>
+                <div><span style="color:#D1D1D1;font-size:0.8rem;">${ar ? 'تاريخ الإصدار' : 'Issue Date'}</span><br><strong>${esc(dateStr)}</strong></div>
               </div>
               <div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;direction:ltr;font-size:0.84rem;">
                 <div>
-                  <strong style="color:#ffb199;margin-inline-end:6px;">Adapted:</strong>
+                  <strong style="color:#FFFFFF;margin-inline-end:6px;">Adapted:</strong>
                   <span class="cover-score-pill" style="background:#DC2626;">D ${sc.adapted.D}</span>
                   <span class="cover-score-pill" style="background:#CA8A04;">I ${sc.adapted.I}</span>
                   <span class="cover-score-pill" style="background:#16A34A;">S ${sc.adapted.S}</span>
                   <span class="cover-score-pill" style="background:#2563EB;">C ${sc.adapted.C}</span>
                 </div>
                 <div>
-                  <strong style="color:#93c5fd;margin-inline-end:6px;">Natural:</strong>
+                  <strong style="color:#D1D1D1;margin-inline-end:6px;">Natural:</strong>
                   <span class="cover-score-pill" style="background:#DC2626;">D ${sc.natural.D}</span>
                   <span class="cover-score-pill" style="background:#CA8A04;">I ${sc.natural.I}</span>
                   <span class="cover-score-pill" style="background:#16A34A;">S ${sc.natural.S}</span>
@@ -1781,7 +1790,7 @@
                   <strong style="font-size:1rem;color:var(--navy);">⚡ ${ar ? 'تحليل فجوة التكيّف والطاقة:' : 'Energy Stretch Analysis:'}</strong>
                   <div style="font-size:0.9rem;margin-top:8px;">${esc(n.energyStretchNote || '')}</div>
                 </div>
-                <div style="border-top:1px solid #f59e0b;padding-top:8px;font-size:0.86rem;">
+                <div style="border-top:1px solid #CA8A04;padding-top:8px;font-size:0.86rem;">
                   <div><strong>★ ${ar ? 'المتكيّف (العمل):' : 'Adapted (Public):'}</strong> ${esc(sc.adaptedPattern)} (${esc(sc.adaptedCode4)})</div>
                   <div><strong>● ${ar ? 'الفطري (الطبيعي):' : 'Natural (Core):'}</strong> ${esc(sc.naturalPattern)} (${esc(sc.naturalCode4)})</div>
                 </div>
@@ -1879,8 +1888,8 @@
                 ${(sc.tendencies || []).map(t => `
                   <tr>
                     <td><strong>${esc(ar ? t.arName : t.enName)}</strong><div style="font-size:0.78rem;color:var(--muted);">${esc(ar ? t.descAr : t.descEn)}</div></td>
-                    <td style="color:#c2410c;font-weight:700;">${esc(ar ? t.natural.labelAr : t.natural.labelEn)} (${t.natural.band})</td>
-                    <td style="color:#6D28D9;font-weight:700;">${esc(ar ? t.adapted.labelAr : t.adapted.labelEn)} (${t.adapted.band})</td>
+                    <td style="color:#F26F24;font-weight:700;">${esc(ar ? t.natural.labelAr : t.natural.labelEn)} (${t.natural.band})</td>
+                    <td style="color:#393747;font-weight:700;">${esc(ar ? t.adapted.labelAr : t.adapted.labelEn)} (${t.adapted.band})</td>
                   </tr>`).join('')}
               </tbody>
             </table>
@@ -1890,7 +1899,7 @@
               <div>
                 <strong style="font-size:0.98rem;">${esc(ar ? t.arName : t.enName)}</strong>
                 <div style="font-size:0.85rem;margin-top:5px;"><span style="color:#F26F24;font-weight:800;">${ar ? 'الفطري' : 'Natural'} (${t.natural.band}):</span> ${esc(t.naturalText || (ar ? t.natural.labelAr : t.natural.labelEn))}</div>
-                <div style="font-size:0.85rem;margin-top:5px;"><span style="color:#6D28D9;font-weight:800;">${ar ? 'المتكيّف' : 'Adapted'} (${t.adapted.band}):</span> ${esc(t.adaptedText || (ar ? t.adapted.labelAr : t.adapted.labelEn))}</div>
+                <div style="font-size:0.85rem;margin-top:5px;"><span style="color:#393747;font-weight:800;">${ar ? 'المتكيّف' : 'Adapted'} (${t.adapted.band}):</span> ${esc(t.adaptedText || (ar ? t.adapted.labelAr : t.adapted.labelEn))}</div>
               </div>
               <div>${t.barSvg}</div>
             </div>`).join('')}
@@ -1986,7 +1995,7 @@
 
           <!-- 4.2 Tension Among the Styles Relationship Exercise (Original Page 37!) -->
           <div class="section-title page-break" id="sec-4-2">⚖️ ${ar ? '4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين مهمين في حياتك أو عملك' : '4.2 Tension Among the Styles Relationship Exercise'}</div>
-          <div class="box" style="margin-bottom:10px;background:#fff7ed;border-color:#fed7aa;font-size:0.86rem;">
+          <div class="box" style="margin-bottom:10px;background:#FFF5EE;border-color:#F26F24;font-size:0.86rem;">
             <strong>${ar ? 'ملفي السريع:' : 'My Quick Baseline:'}</strong>
             ${ar ? `نمطي: <b>${esc(sc.combinedCode)}</b> · وتيرتي: <b>${esc(sc.primaryNatural.ar.pace)}</b> · أولويتي: <b>${esc(sc.primaryNatural.ar.priority)}</b>` : `My Style: <b>${esc(sc.combinedCode)}</b> · Pace: <b>${esc(sc.primaryNatural.en.pace)}</b> · Priority: <b>${esc(sc.primaryNatural.en.priority)}</b>`}
           </div>
@@ -2070,7 +2079,7 @@
       if (!nameA || !nameB) { st.style.color = '#dc2626'; st.textContent = lang === 'ar' ? 'يرجى إدخال اسم الطرفين.' : 'Please enter both names.'; return; }
 
       btn.disabled = true;
-      st.style.color = '#1e293b';
+      st.style.color = '#393747';
       st.textContent = lang === 'ar' ? '⏳ جاري تحليل الوتيرة والأولوية وبناء دليل التوافق (15–30 ثانية)...' : '⏳ Building Pace & Priority Matrix & Team Compatibility Guide (15–30s)...';
       try {
         const headers = { 'Content-Type': 'application/json' };
@@ -2090,7 +2099,7 @@
           if (res.status === 401) {
             pendingAutoSubmit = 'match';
             saveDraft({ pendingAutoSubmit: 'match' });
-            st.style.color = '#1e293b';
+            st.style.color = '#393747';
             st.textContent = lang === 'ar'
               ? '🔐 تم حفظ بياناتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقرير التوافق فور عودتك...'
               : '🔐 Your inputs are safely saved! Redirecting to Google Sign-In — your match report will generate automatically on return...';
@@ -2131,9 +2140,9 @@
           </div>
           ${emailedTo ? `<div class="no-print" style="background:#f0fdf4;border:1.5px solid #86efac;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:0.9rem;">📧 ${ar ? `يتم الآن إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: <span dir="ltr">${esc(emailedTo)}</span>.` : `A ready Executive PDF copy of this match guide is being emailed automatically to <span dir="ltr">${esc(emailedTo)}</span>.`}</div>` : ''}
           <div class="report-hero">
-            <div style="font-size:0.84rem;color:#ffb199;font-weight:700;">HotGraphic DISC Compatibility · ${esc(r.relationship_label)}</div>
-            <h1 style="margin:6px 0;font-size:1.55rem;">${esc(g.headline || '')}</h1>
-            <p style="margin:6px 0 0;color:#e2e8f0;">${esc(g.synergyOverview || '')}</p>
+            <div style="font-size:0.84rem;color:#D1D1D1;font-weight:700;">HotGraphic DISC Compatibility · ${esc(r.relationship_label)}</div>
+            <h1 style="margin:6px 0;font-size:1.55rem;color:#FFFFFF;">${esc(g.headline || '')}</h1>
+            <p style="margin:6px 0 0;color:#D1D1D1;">${esc(g.synergyOverview || '')}</p>
           </div>
           <div class="box box-warn" style="margin-bottom:14px;"><strong>⚡ ${esc(r.tension.label)}:</strong> ${esc(r.tension.summary)}</div>
           ${r.visuals.wheelSvg}
@@ -2147,7 +2156,7 @@
             <div class="box"><strong>🌟 ${ar ? 'مكاسب الفريق القوي معاً:' : 'Power Team Gains:'}</strong><ul>${(g.powerTeamGains || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
             <div class="box box-warn"><strong>🔍 ${ar ? 'نقاط عمياء مشتركة:' : 'Shared Blind Spots:'}</strong><ul>${(g.sharedBlindSpots || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           </div>
-          <div class="box" style="margin-top:14px;background:#fff7ed;border-color:#fdba74;"><strong>🏆 ${ar ? 'الاتفاق الذهبي:' : 'Golden Working Agreement:'}</strong> ${esc(g.goldenAgreement || '')}</div>
+          <div class="box" style="margin-top:14px;background:#FFF5EE;border-color:#F26F24;"><strong>🏆 ${ar ? 'الاتفاق الذهبي:' : 'Golden Working Agreement:'}</strong> ${esc(g.goldenAgreement || '')}</div>
           <div class="chat-wrap no-print">
             <div class="section-title">🤖 ${ar ? 'مستشار التوافق المباشر (AI Team Coach)' : 'Live AI Team Dynamics Coach'}</div>
             <div class="chat-box">
@@ -2266,13 +2275,13 @@
       const code = document.getElementById('redeem-code-in').value.trim();
       if (!currentUser || !sessionToken) {
         if (code) setPendingGiftCode(code);
-        msg.style.color = '#1e293b';
+        msg.style.color = '#393747';
         msg.textContent = lang === 'ar' ? '🔐 تم حفظ الكود! جاري تسجيل الدخول بـ Google وسيتم تفعيله تلقائياً فور عودتك...' : '🔐 Code saved! Redirecting to Google Sign-In — it will redeem automatically when you return...';
         setTimeout(() => handleAuthClick(), 600);
         return;
       }
       if (!code) { msg.style.color = '#dc2626'; msg.textContent = lang === 'ar' ? 'يرجى إدخال الكود.' : 'Please enter your code.'; return; }
-      msg.style.color = '#1e293b';
+      msg.style.color = '#393747';
       msg.textContent = lang === 'ar' ? '⏳ جاري التحقق من الكود...' : '⏳ Verifying code...';
       try {
         const res = await fetch('/api/promo/redeem', {
@@ -2381,8 +2390,8 @@
       const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" class="star-btn" data-k="${kind}" data-f="${field}" data-v="${n}" onclick="setRevStar('${kind}','${field}',${n})" aria-label="${n} stars">★</button>`).join('');
       return `
         <div class="rev-form-box no-print" id="rev-form-${kind}" dir="${ar ? 'rtl' : 'ltr'}">
-          <h3 style="margin:0 0 6px;color:#0f172a;">⭐ ${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Honesty & Share Your Real Experience'}</h3>
-          <p style="margin:0 0 12px;font-size:0.86rem;color:#7c2d12;">${ar ? 'اختر عدد النجوم وشارك تقييمك الموثّق ليساعد الآخرين على معرفة مصداقية التقرير والفائدة العملية منه (يُنشر تلقائياً بعد فحص سريع بالذكاء الاصطناعي).' : 'Select your star rating and share verified feedback to help future readers trust the report (auto-published after quick AI spam screening).'}</p>
+          <h3 style="margin:0 0 6px;color:#393747;">⭐ ${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Honesty & Share Your Real Experience'}</h3>
+          <p style="margin:0 0 12px;font-size:0.86rem;color:#737373;">${ar ? 'اختر عدد النجوم وشارك تقييمك الموثّق ليساعد الآخرين على معرفة مصداقية التقرير والفائدة العملية منه (يُنشر تلقائياً بعد فحص سريع بالذكاء الاصطناعي).' : 'Select your star rating and share verified feedback to help future readers trust the report (auto-published after quick AI spam screening).'}</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
               <label class="field">${ar ? 'التقييم العام (اضغط لاختيار النجوم من 1 إلى 5)' : 'Overall Rating (Tap 1 to 5 Stars)'}</label>
@@ -2437,7 +2446,7 @@
         return;
       }
       if (btn) btn.disabled = true;
-      msg.style.color = '#1e293b';
+      msg.style.color = '#393747';
       msg.textContent = ar ? '🤖 جاري مراجعة ونشر تقييمك...' : '🤖 Reviewing & publishing your feedback...';
       try {
         const headers = { 'Content-Type': 'application/json' };
@@ -2493,13 +2502,13 @@
         <div class="rev-summary-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
             <div>
-              <span style="color:#fbbf24;font-size:1.25rem;letter-spacing:1px;">${starsStr(sum.avgRating)}</span>
+              <span style="color:#CA8A04;font-size:1.25rem;letter-spacing:1px;">${starsStr(sum.avgRating)}</span>
               <strong style="font-size:1.15rem;margin-inline-start:6px;">${sum.avgRating} / 5</strong>
-              <span style="color:#cbd5e1;font-size:0.86rem;margin-inline-start:8px;">(${sum.count} ${ar ? 'تقييم موثّق' : 'verified reviews'} · ${ar ? 'نسبة الدقة والصدق' : 'Reported Accuracy'} ${sum.accuracyPct}%)</span>
+              <span style="color:#D1D1D1;font-size:0.86rem;margin-inline-start:8px;">(${sum.count} ${ar ? 'تقييم موثّق' : 'verified reviews'} · ${ar ? 'نسبة الدقة والصدق' : 'Reported Accuracy'} ${sum.accuracyPct}%)</span>
             </div>
-            <span class="pill" style="background:rgba(242,79,38,0.2);color:#ffb8a3;">🤖 ${ar ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
+            <span class="pill" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.24);color:#FFFFFF;">🤖 ${ar ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
           </div>
-          ${(ar ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:0;color:#e2e8f0;font-size:0.92rem;">${esc(ar ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
+          ${(ar ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:0;color:#D1D1D1;font-size:0.92rem;">${esc(ar ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
         </div>` : '';
 
       const cardsHtml = list.length ? `
@@ -2516,12 +2525,12 @@
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <div>
                   <strong>${esc(r.displayName)}</strong>
-                  <span style="font-size:0.74rem;color:#16a34a;font-weight:800;margin-inline-start:5px;">✔ ${ar ? 'قارئ موثّق' : 'Verified'}</span>
+                  <span style="font-size:0.74rem;color:#16A34A;font-weight:800;margin-inline-start:5px;">✔ ${ar ? 'قارئ موثّق' : 'Verified'}</span>
                 </div>
-                <span class="pill" style="background:#0f172a;color:#fff;font-size:0.74rem;">${esc(r.styleBadge || 'DISC')}</span>
+                <span class="pill" style="background:#393747;border-color:#393747;color:#FFFFFF;font-size:0.74rem;">${esc(r.styleBadge || 'DISC')}</span>
               </div>
               <div style="display:flex;gap:10px;align-items:center;font-size:0.8rem;">
-                <span style="color:#f59e0b;font-size:0.98rem;">${starsStr(r.rating)}</span>
+                <span style="color:#CA8A04;font-size:0.98rem;">${starsStr(r.rating)}</span>
                 <span style="color:var(--muted);">${ar ? 'الدقة:' : 'Accuracy:'} <strong>${r.accuracyRating}/5</strong></span>
               </div>
               ${r.accuratePoint ? `<div class="rev-q"><strong>✔ ${ar ? 'الأكثر دقة:' : 'Most accurate:'}</strong> ${esc(r.accuratePoint)}</div>` : ''}

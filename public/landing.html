@@ -129,15 +129,15 @@
         radial-gradient(circle at 100% 78%, transparent 256px, rgba(209, 209, 209, 0.30) 257px, transparent 258px);
     }
 
-    /* Top Navigation Bar (Pure White Ground · Crisp #D1D1D1 Hairline) */
+    /* Top Navigation Bar (Rich #393747 HotGraphic Charcoal-Purple Dark Anchor) */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--hg-light-gray);
+      background: linear-gradient(135deg, #2D2B38, #393747);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       padding: 10px 24px;
+      box-shadow: 0 4px 18px rgba(57, 55, 71, 0.16);
     }
     .topbar-inner {
       max-width: 1160px;
@@ -147,7 +147,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      min-height: 52px;
+      min-height: 54px;
     }
     .brand {
       display: inline-flex;
@@ -156,10 +156,25 @@
       font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
       font-weight: 800;
       font-size: 1.06rem;
-      color: var(--hg-charcoal);
+      color: var(--hg-white);
       text-decoration: none;
     }
     .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .topbar .btn-quiet {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--hg-white);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .topbar .btn-quiet:hover {
+      background: rgba(255, 255, 255, 0.20);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .cta-white-buffer {
+      display: inline-flex;
+      background: var(--hg-white);
+      padding: 3px;
+      border-radius: 11px;
+    }
 
     /* Unified Accessible Buttons (≥ 44px Touch Height) */
     .btn {
@@ -224,6 +239,32 @@
       background: var(--hg-white);
     }
     .lp-band-calm { background: var(--hg-surface-calm); }
+    /* 30%–50% Rich #393747 Charcoal-Purple Dark Anchor Bands (White Cards Buffer Any Orange!) */
+    .lp-band-dark {
+      background: linear-gradient(135deg, #2D2B38 0%, #393747 100%);
+      color: var(--hg-white);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .lp-band-dark .sec-head h2 { color: var(--hg-white); }
+    .lp-band-dark .sec-head p.lp-lead { color: var(--hg-light-gray); }
+    .lp-band-dark .lp-card {
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.34);
+    }
+    .lp-band-dark .lp-rev-summary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .sample-action-strip {
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--hg-white);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
     .sec-head { max-width: 680px; margin-bottom: 40px; }
     .sec-head h2 {
       font-size: clamp(1.4rem, 2.4vw, var(--type-heading));
@@ -470,13 +511,13 @@
       position: relative;
       z-index: 1;
       text-align: center;
-      color: var(--hg-mid-gray);
-      background: var(--hg-surface-calm);
-      border-top: 1px solid var(--hg-light-gray);
+      color: var(--hg-light-gray);
+      background: #2D2B38;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
       font-size: 0.86rem;
-      padding: 24px 16px;
+      padding: 26px 16px;
     }
-    footer a { color: var(--hg-charcoal); font-weight: 700; text-decoration: none; margin: 0 8px; }
+    footer a { color: var(--hg-white); font-weight: 700; text-decoration: none; margin: 0 8px; }
     footer a:hover { color: var(--hg-orange); }
 
     @media (max-width: 960px) {
@@ -513,7 +554,7 @@
       <div class="top-actions">
         <a class="btn btn-quiet" href="/articles" id="nav-guides">الأدلة والمقالات</a>
         <button class="btn btn-quiet" onclick="toggleLang()" id="lang-btn">English</button>
-        <a class="btn btn-orange" href="/" id="nav-start">ابدأ الاختبار الآن</a>
+        <span class="cta-white-buffer"><a class="btn btn-orange" href="/" id="nav-start">ابدأ الاختبار الآن</a></span>
       </div>
     </div>
   </header>
@@ -671,8 +712,8 @@
           </div>
         </section>
 
-        <!-- 2. PROBLEM -->
-        <section class="lp-band">
+        <!-- 2. PROBLEM (#393747 Charcoal-Purple Dark Anchor Band with Crisp Pure White Cards) -->
+        <section class="lp-band lp-band-dark">
           <div class="container">
             <div class="sec-head">
               <h2>لماذا يتكرر الإرهاق وسوء الفهم رغم خبرتك وكفاءتك؟</h2>
@@ -787,8 +828,8 @@
           </div>
         </section>
 
-        <!-- 5. FEELING AFTER + REAL SAMPLE & VERIFIED REVIEWS -->
-        <section class="lp-band lp-band-calm" id="lp-reviews-sec">
+        <!-- 5. FEELING AFTER + REAL SAMPLE & VERIFIED REVIEWS (#393747 Dark Anchor Band) -->
+        <section class="lp-band lp-band-dark" id="lp-reviews-sec">
           <div class="container">
             <div class="sec-head">
               <h2>اللحظة التي تتوقف فيها عن لوم نفسك — وتقود أسلوبك بوعي وثقة</h2>
@@ -810,11 +851,11 @@
               </article>
             </div>
 
-            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+            <div class="sample-action-strip">
               <a class="btn btn-orange" href="${sLang}">استعرض تقرير ناصر الجبيلي الحقيقي (نمط C/Sc)</a>
               <a class="btn btn-charcoal" href="/api/disc/sample-pdf?lang=ar" target="_blank">تحميل ملف PDF للمثال (20+ صفحة)</a>
             </div>
-            <div id="lp-reviews-slot" style="color:var(--hg-mid-gray);font-size:0.92rem;">جاري تحميل آراء القرّاء الموثّقين...</div>
+            <div id="lp-reviews-slot" style="color:#D1D1D1;font-size:0.92rem;">جاري تحميل آراء القرّاء الموثّقين...</div>
           </div>
         </section>
 
@@ -899,8 +940,8 @@
           </div>
         </section>
 
-        <!-- 2. PROBLEM -->
-        <section class="lp-band">
+        <!-- 2. PROBLEM (EN — #393747 Dark Anchor Band) -->
+        <section class="lp-band lp-band-dark">
           <div class="container">
             <div class="sec-head">
               <h2>Why Burnout &amp; Communication Friction Keep Repeating — Even When You Excel</h2>
@@ -1015,8 +1056,8 @@
           </div>
         </section>
 
-        <!-- 5. FEELING AFTER + REAL SAMPLE & VERIFIED REVIEWS -->
-        <section class="lp-band lp-band-calm" id="lp-reviews-sec">
+        <!-- 5. FEELING AFTER + REAL SAMPLE & VERIFIED REVIEWS (EN — #393747 Dark Anchor Band) -->
+        <section class="lp-band lp-band-dark" id="lp-reviews-sec">
           <div class="container">
             <div class="sec-head">
               <h2>The Moment Self-Doubt Turns Into Quiet, Unshakable Clarity</h2>
@@ -1038,11 +1079,11 @@
               </article>
             </div>
 
-            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+            <div class="sample-action-strip">
               <a class="btn btn-orange" href="${sLang}">View Nasser Al-Jubaili's Real Report (C/Sc)</a>
               <a class="btn btn-charcoal" href="/api/disc/sample-pdf?lang=en" target="_blank">Download Full Sample PDF (20+ Pages)</a>
             </div>
-            <div id="lp-reviews-slot" style="color:var(--hg-mid-gray);font-size:0.92rem;">Loading verified reader reviews...</div>
+            <div id="lp-reviews-slot" style="color:#D1D1D1;font-size:0.92rem;">Loading verified reader reviews...</div>
           </div>
         </section>
 

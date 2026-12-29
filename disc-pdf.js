@@ -25,18 +25,19 @@ function esc(s) {
  */
 function buildCircularLogoSvg(size = 30) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}" style="display:block;flex-shrink:0;" aria-hidden="true">
-    <path d="M 6.08 18.54 A 14 14 0 0 1 18.54 6.08" fill="none" stroke="#2563EB" stroke-width="6.2" stroke-linecap="round"/>
-    <path d="M 21.46 6.08 A 14 14 0 0 1 33.92 18.54" fill="none" stroke="#DC2626" stroke-width="6.2" stroke-linecap="round"/>
-    <path d="M 33.92 21.46 A 14 14 0 0 1 21.46 33.92" fill="none" stroke="#EAB308" stroke-width="6.2" stroke-linecap="round"/>
-    <path d="M 18.54 33.92 A 14 14 0 0 1 6.08 21.46" fill="none" stroke="#16A34A" stroke-width="6.2" stroke-linecap="round"/>
-    <circle cx="20" cy="20" r="4.4" fill="#F24F26"/>
+    <path d="M 6.08 18.54 A 14 14 0 0 1 18.54 6.08" fill="none" stroke="#2563EB" stroke-width="5.6" stroke-linecap="round"/>
+    <path d="M 21.46 6.08 A 14 14 0 0 1 33.92 18.54" fill="none" stroke="#DC2626" stroke-width="5.6" stroke-linecap="round"/>
+    <path d="M 33.92 21.46 A 14 14 0 0 1 21.46 33.92" fill="none" stroke="#CA8A04" stroke-width="5.6" stroke-linecap="round"/>
+    <path d="M 18.54 33.92 A 14 14 0 0 1 6.08 21.46" fill="none" stroke="#16A34A" stroke-width="5.6" stroke-linecap="round"/>
+    <circle cx="20" cy="20" r="5.2" fill="#393747"/>
+    <circle cx="20" cy="20" r="2.3" fill="#F26F24"/>
   </svg>`;
 }
 
 /**
  * Generate a 100% real, scannable crisp vector SVG QR Code offline (works on print & screen)
  */
-function buildRealQrSvg(url, darkColor = "#0f172a") {
+function buildRealQrSvg(url, darkColor = "#393747") {
   const qr = QRCode.create(String(url), { errorCorrectionLevel: "M" });
   const size = qr.modules.size;
   const data = qr.modules.data;
@@ -50,8 +51,8 @@ function buildRealQrSvg(url, darkColor = "#0f172a") {
       }
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="114" height="114" shape-rendering="crispEdges" style="display:block;margin:0 auto;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff;" role="img" aria-label="QR Code for ${esc(url)}">
-    <rect width="${total}" height="${total}" fill="#ffffff"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="114" height="114" shape-rendering="crispEdges" style="display:block;margin:0 auto;border:1.5px solid #D1D1D1;border-radius:10px;background:#FFFFFF;" role="img" aria-label="QR Code for ${esc(url)}">
+    <rect width="${total}" height="${total}" fill="#FFFFFF"/>
     <path d="${paths}" fill="${darkColor}"/>
   </svg>`;
 }
@@ -191,54 +192,54 @@ function buildGeometricCoverBackdropSvg() {
   <svg class="cover-bg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <linearGradient id="covLightBg" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="100%" stop-color="#f8fafc"/>
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#F8F8F8"/>
       </linearGradient>
       <linearGradient id="covTopWave" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0f172a"/>
-        <stop offset="55%" stop-color="#1e3a8a"/>
-        <stop offset="100%" stop-color="#1d4ed8"/>
+        <stop offset="0%" stop-color="#2D2B38"/>
+        <stop offset="55%" stop-color="#393747"/>
+        <stop offset="100%" stop-color="#49465A"/>
       </linearGradient>
       <linearGradient id="covTopFacet" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
-        <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.06"/>
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#393747" stop-opacity="0.04"/>
       </linearGradient>
       <linearGradient id="covOrangeArc" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#F24F26"/>
-        <stop offset="100%" stop-color="#fb923c"/>
+        <stop offset="0%" stop-color="#F26F24"/>
+        <stop offset="100%" stop-color="#F26F24" stop-opacity="0.78"/>
       </linearGradient>
     </defs>
 
-    <!-- Print-Friendly Bright White Main Canvas -->
+    <!-- Print-Friendly Pure White Main Canvas (~60% Light Balance) -->
     <rect width="794" height="1123" fill="url(#covLightBg)"/>
 
-    <!-- Subtle Light Watermark Geometry on White Paper (Low-Ink Executive Texture) -->
-    <g opacity="0.55">
-      <polygon points="0,420 260,560 0,740" fill="#f1f5f9"/>
-      <polygon points="794,500 540,660 794,850" fill="#eff6ff"/>
-      <circle cx="135" cy="645" r="155" fill="none" stroke="#e2e8f0" stroke-width="1.2"/>
-      <circle cx="135" cy="645" r="105" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,5"/>
-      <circle cx="135" cy="645" r="56" fill="none" stroke="#fed7aa" stroke-width="1.2"/>
+    <!-- Subtle Architectural Watermark Geometry on White Paper (Low-Ink Executive Texture) -->
+    <g opacity="0.6">
+      <polygon points="0,420 260,560 0,740" fill="#F2F2F2"/>
+      <polygon points="794,500 540,660 794,850" fill="#F8F8F8"/>
+      <circle cx="135" cy="645" r="155" fill="none" stroke="#D1D1D1" stroke-width="1.2"/>
+      <circle cx="135" cy="645" r="105" fill="none" stroke="#D1D1D1" stroke-width="1" stroke-dasharray="4,5"/>
+      <circle cx="135" cy="645" r="56" fill="none" stroke="#F26F24" stroke-width="1.2" opacity="0.45"/>
     </g>
 
-    <!-- Upper Geometric Abstract Sweeping Header Wave (~38% of page) -->
+    <!-- Upper Geometric Abstract Sweeping Header Wave (~40% HotGraphic Charcoal-Purple Dark Balance) -->
     <path d="M0,0 L794,0 L794,395 C580,475 300,330 0,435 Z" fill="url(#covTopWave)"/>
     <polygon points="340,0 794,0 794,340 485,205" fill="url(#covTopFacet)"/>
-    <polygon points="0,0 290,0 165,245 0,165" fill="#ffffff" opacity="0.06"/>
-    <!-- Sweeping Orange & Sky Accent Ribbons Under Header Wave -->
-    <path d="M0,443 C300,338 580,485 794,403" fill="none" stroke="url(#covOrangeArc)" stroke-width="6"/>
-    <path d="M0,456 C305,352 585,498 794,418" fill="none" stroke="#38bdf8" stroke-width="2.2" opacity="0.7"/>
+    <polygon points="0,0 290,0 165,245 0,165" fill="#FFFFFF" opacity="0.06"/>
+    <!-- Pure White Separation Gap + Sweeping HotGraphic Orange & Light Gray Ribbons Under Header Wave -->
+    <path d="M0,448 C300,343 580,490 794,408" fill="none" stroke="url(#covOrangeArc)" stroke-width="5"/>
+    <path d="M0,460 C305,356 585,502 794,422" fill="none" stroke="#D1D1D1" stroke-width="2" opacity="0.85"/>
 
-    <!-- Top Edge 4-Color DISC Precision Accent Stripe -->
+    <!-- Top Edge 4-Color Refined DISC Precision Accent Stripe -->
     <rect x="0" y="0" width="198.5" height="9" fill="#2563EB"/>
     <rect x="198.5" y="0" width="198.5" height="9" fill="#DC2626"/>
-    <rect x="397" y="0" width="198.5" height="9" fill="#EAB308"/>
+    <rect x="397" y="0" width="198.5" height="9" fill="#CA8A04"/>
     <rect x="595.5" y="0" width="198.5" height="9" fill="#16A34A"/>
 
     <!-- Minimal Bottom Geometric Accent Wave (Low Ink) -->
-    <path d="M0,1065 C220,1020 530,1095 794,1045 L794,1123 L0,1123 Z" fill="#eff6ff"/>
-    <path d="M0,1072 C220,1028 530,1102 794,1052" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
-    <rect x="0" y="1115" width="794" height="8" fill="#F24F26"/>
+    <path d="M0,1065 C220,1020 530,1095 794,1045 L794,1123 L0,1123 Z" fill="#F2F2F2"/>
+    <path d="M0,1072 C220,1028 530,1102 794,1052" fill="none" stroke="#D1D1D1" stroke-width="1.5"/>
+    <rect x="0" y="1115" width="794" height="8" fill="#F26F24"/>
   </svg>`;
 }
 
@@ -286,7 +287,7 @@ function renderFullWordSketchTable(title, segments, matrix, ar, sectionHeadingHt
           ${["focus", "needs", "emotions", "fears"]
             .map(
               (rowKey) => `
-            <tr style="background:#f1f5f9;">
+            <tr style="background:#F8F8F8;">
               <td><strong>${esc(h[rowKey].label)}</strong></td>
               <td>${esc(h[rowKey].D)}</td>
               <td>${esc(h[rowKey].I)}</td>
@@ -299,7 +300,7 @@ function renderFullWordSketchTable(title, segments, matrix, ar, sectionHeadingHt
             .map(
               (row) => `
             <tr>
-              <td style="text-align:center;font-weight:900;background:#f8fafc;">${row.level}</td>
+              <td style="text-align:center;font-weight:900;background:#F8F8F8;">${row.level}</td>
               ${["D", "I", "S", "C"]
                 .map((k) => {
                   const isHit = Number(segments[k]) === Number(row.level);
@@ -354,44 +355,44 @@ function sharedPdfCss(ar, headerLabel = "") {
       margin: 16mm 13mm 16mm 13mm;
       @top-left {
         content: "${ar ? hdrRight : safeHdr}";
-        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
         font-size: 7.5pt;
         font-weight: ${ar ? "500" : "700"};
-        color: ${ar ? "#64748b" : "#0f172a"};
-        border-bottom: 0.5pt solid #e2e8f0;
+        color: ${ar ? "#737373" : "#393747"};
+        border-bottom: 0.5pt solid #D1D1D1;
         margin-bottom: 4mm;
         padding-bottom: 2mm;
         vertical-align: bottom;
       }
       @top-right {
         content: "${ar ? safeHdr : hdrRight}";
-        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
         font-size: 7.5pt;
         font-weight: ${ar ? "700" : "500"};
-        color: ${ar ? "#0f172a" : "#64748b"};
-        border-bottom: 0.5pt solid #e2e8f0;
+        color: ${ar ? "#393747" : "#737373"};
+        border-bottom: 0.5pt solid #D1D1D1;
         margin-bottom: 4mm;
         padding-bottom: 2mm;
         vertical-align: bottom;
       }
       @bottom-left {
         content: ${ar ? `"${pgPrefix}" counter(page) " / " counter(pages)` : '"disc.hotgraphicksa.com · HotGraphic"'};
-        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
         font-size: 7.5pt;
         font-weight: ${ar ? "700" : "500"};
-        color: ${ar ? "#0f172a" : "#64748b"};
-        border-top: 0.5pt solid #e2e8f0;
+        color: ${ar ? "#393747" : "#737373"};
+        border-top: 0.5pt solid #D1D1D1;
         margin-top: 4mm;
         padding-top: 2mm;
         vertical-align: top;
       }
       @bottom-right {
         content: ${ar ? '"disc.hotgraphicksa.com · HotGraphic"' : `"${pgPrefix}" counter(page) " / " counter(pages)`};
-        font-family: ${ar ? '"Tajawal", "Segoe UI", sans-serif' : '"Montserrat", "Segoe UI", sans-serif'};
+        font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif'};
         font-size: 7.5pt;
         font-weight: ${ar ? "500" : "700"};
-        color: ${ar ? "#64748b" : "#0f172a"};
-        border-top: 0.5pt solid #e2e8f0;
+        color: ${ar ? "#737373" : "#393747"};
+        border-top: 0.5pt solid #D1D1D1;
         margin-top: 4mm;
         padding-top: 2mm;
         vertical-align: top;
@@ -412,16 +413,16 @@ function sharedPdfCss(ar, headerLabel = "") {
     html, body {
       margin: 0;
       padding: 0;
-      background: #ffffff;
-      color: #0f172a;
-      font-family: ${ar ? '"Tajawal", "Segoe UI", Tahoma, sans-serif' : '"Montserrat", "Segoe UI", Arial, sans-serif'};
+      background: #FFFFFF;
+      color: #393747;
+      font-family: ${ar ? '"Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif' : '"Inter", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif'};
       font-size: 9.8pt;
       line-height: 1.58;
     }
     p { margin: 0 0 7px; }
     ul, ol { margin: 4px 0 6px; padding-inline-start: 18px; }
     li { margin-bottom: 3px; }
-    h3 { font-size: 10.6pt; font-weight: 800; color: #0f172a; margin: 10px 0 5px; break-after: avoid; page-break-after: avoid; }
+    h3 { font-size: 10.6pt; font-weight: 800; color: #393747; margin: 10px 0 5px; break-after: avoid; page-break-after: avoid; }
 
     /* ===== PRINT-FRIENDLY LIGHT-THEME EXECUTIVE COVER PAGE (PAGE 1) ===== */
     .cover-page {
@@ -429,7 +430,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       width: 210mm;
       height: 297mm;
       overflow: hidden;
-      color: #0f172a;
+      color: #393747;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -452,7 +453,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: #ffffff;
+      color: #FFFFFF;
       border-bottom: 1px solid rgba(255,255,255,0.2);
       padding-bottom: 11px;
     }
@@ -463,7 +464,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       font-weight: 800;
       font-size: 14.5pt;
       letter-spacing: 0.3px;
-      color: #ffffff;
+      color: #FFFFFF;
     }
     .disc-dots {
       display: inline-grid;
@@ -475,23 +476,23 @@ function sharedPdfCss(ar, headerLabel = "") {
     .disc-dots span { border-radius: 4px; }
     .cover-domain {
       font-size: 9.2pt;
-      color: #dbeafe;
+      color: #D1D1D1;
       font-weight: 600;
       direction: ltr;
     }
     .cover-center {
       margin-top: 11mm;
-      color: #ffffff;
+      color: #FFFFFF;
     }
     .cover-accent-rule {
       width: 58px;
       height: 4.5px;
-      background: #F24F26;
+      background: #F26F24;
       border-radius: 3px;
       margin-bottom: 12px;
     }
     .cover-kicker {
-      color: #fed7aa;
+      color: #D1D1D1;
       font-size: 10.5pt;
       font-weight: 800;
       letter-spacing: 0.4px;
@@ -502,12 +503,12 @@ function sharedPdfCss(ar, headerLabel = "") {
       font-weight: 900;
       line-height: 1.08;
       margin: 0 0 10px;
-      color: #ffffff;
+      color: #FFFFFF;
       letter-spacing: -0.5px;
     }
     .cover-subtitle {
       font-size: 11.2pt;
-      color: #e0f2fe;
+      color: #D1D1D1;
       max-width: 158mm;
       line-height: 1.6;
       margin: 0;
@@ -516,16 +517,16 @@ function sharedPdfCss(ar, headerLabel = "") {
       margin-top: auto;
       margin-bottom: 18mm;
       padding: 20px 24px;
-      background: rgba(255,255,255,0.88);
-      border-inline-start: 6px solid #F24F26;
-      border-top: 1px solid #e2e8f0;
-      border-bottom: 1px solid #e2e8f0;
-      border-inline-end: 1px solid #e2e8f0;
+      background: rgba(255,255,255,0.95);
+      border-inline-start: 6px solid #F26F24;
+      border-top: 1px solid #D1D1D1;
+      border-bottom: 1px solid #D1D1D1;
+      border-inline-end: 1px solid #D1D1D1;
       border-radius: 12px;
     }
     .cover-prepared {
       font-size: 9.2pt;
-      color: #F24F26;
+      color: #F26F24;
       font-weight: 800;
       letter-spacing: 0.5px;
       text-transform: uppercase;
@@ -534,7 +535,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       font-size: 28pt;
       font-weight: 900;
       margin: 4px 0 14px;
-      color: #0f172a;
+      color: #393747;
       line-height: 1.2;
     }
     .cover-meta-row {
@@ -542,15 +543,15 @@ function sharedPdfCss(ar, headerLabel = "") {
       grid-template-columns: 1.4fr 1fr 0.85fr;
       gap: 14px;
       padding: 12px 0;
-      border-top: 1px solid #cbd5e1;
-      border-bottom: 1px solid #cbd5e1;
+      border-top: 1px solid #D1D1D1;
+      border-bottom: 1px solid #D1D1D1;
       font-size: 9.8pt;
-      color: #0f172a;
+      color: #393747;
     }
     .cover-meta-lbl {
       display: block;
       font-size: 8.2pt;
-      color: #64748b;
+      color: #737373;
       margin-bottom: 2px;
     }
     .cover-scores-strip {
@@ -559,7 +560,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       align-items: center;
       margin-top: 13px;
       font-size: 8.8pt;
-      color: #334155;
+      color: #737373;
       direction: ltr;
     }
     .score-pill {
@@ -567,7 +568,7 @@ function sharedPdfCss(ar, headerLabel = "") {
       padding: 2px 8px;
       border-radius: 999px;
       font-weight: 800;
-      color: #fff;
+      color: #FFFFFF;
       font-size: 8.2pt;
       margin-inline-end: 4px;
     }
@@ -578,9 +579,9 @@ function sharedPdfCss(ar, headerLabel = "") {
       page-break-after: always;
     }
     .exec-summary-strip {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-inline-start: 5px solid #F24F26;
+      background: #F8F8F8;
+      border: 1px solid #D1D1D1;
+      border-inline-start: 5px solid #F26F24;
       border-radius: 10px;
       padding: 9px 13px;
       margin-bottom: 10px;
@@ -590,30 +591,30 @@ function sharedPdfCss(ar, headerLabel = "") {
     .exec-summary-strip h1 {
       margin: 2px 0 4px;
       font-size: 13pt;
-      color: #0f172a;
+      color: #393747;
     }
     .toc-title-bar {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 2.5px solid #0f172a;
+      border-bottom: 2.5px solid #393747;
       padding-bottom: 4px;
       margin-bottom: 7px;
     }
     .toc-title-bar h2 {
       margin: 0;
       font-size: 13.5pt;
-      color: #0f172a;
+      color: #393747;
     }
     .toc-part-row {
       display: flex;
       align-items: baseline;
       text-decoration: none;
-      color: #0f172a;
+      color: #393747;
       font-weight: 800;
       font-size: 9.8pt;
-      background: #f1f5f9;
-      border-inline-start: 4px solid #F24F26;
+      background: #F8F8F8;
+      border-inline-start: 4px solid #F26F24;
       padding: 4px 10px;
       margin: 6px 0 2px;
       border-radius: 5px;
@@ -622,32 +623,32 @@ function sharedPdfCss(ar, headerLabel = "") {
       display: flex;
       align-items: baseline;
       text-decoration: none;
-      color: #1e293b;
+      color: #393747;
       font-size: 9.1pt;
       font-weight: 600;
       padding: 2.2px 10px 2.2px 6px;
     }
     .toc-dots {
       flex: 1;
-      border-bottom: 1.5px dotted #cbd5e1;
+      border-bottom: 1.5px dotted #D1D1D1;
       margin: 0 9px;
       transform: translateY(-3px);
     }
     .toc-pg {
       font-weight: 800;
-      color: #0f172a;
+      color: #393747;
       min-width: 24px;
       text-align: center;
       font-variant-numeric: tabular-nums;
       direction: ltr;
     }
-    .toc-part-row .toc-pg { color: #F24F26; }
+    .toc-part-row .toc-pg { color: #F26F24; }
 
     /* ===== PART BANNERS & SECTION HEADINGS ===== */
     .part-banner {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #ffffff;
-      border-inline-start: 6px solid #F24F26;
+      background: linear-gradient(135deg, #2D2B38, #393747);
+      color: #FFFFFF;
+      border-inline-start: 6px solid #F26F24;
       border-radius: 10px;
       padding: 11px 16px;
       margin: 0 0 12px;
@@ -660,7 +661,7 @@ function sharedPdfCss(ar, headerLabel = "") {
     }
     .part-banner small {
       display: block;
-      color: #ffb199;
+      color: #D1D1D1;
       font-weight: 800;
       font-size: 8.2pt;
       letter-spacing: 0.6px;
@@ -669,14 +670,14 @@ function sharedPdfCss(ar, headerLabel = "") {
     .part-banner h2 {
       margin: 2px 0 0;
       font-size: 14pt;
-      color: #ffffff;
+      color: #FFFFFF;
       line-height: 1.3;
     }
     .sec-h {
       font-size: 12pt;
       font-weight: 800;
-      color: #0f172a;
-      border-bottom: 2px solid #e2e8f0;
+      color: #393747;
+      border-bottom: 2px solid #D1D1D1;
       padding-bottom: 4px;
       margin: 14px 0 8px;
       break-after: avoid;
@@ -690,56 +691,56 @@ function sharedPdfCss(ar, headerLabel = "") {
       border-collapse: collapse;
       font-size: 8.8pt;
       line-height: 1.42;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: #FFFFFF;
+      border: 1px solid #D1D1D1;
       margin: 4px 0 10px;
     }
     table.disc-tbl th, table.disc-tbl td {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #D1D1D1;
       padding: 5px 7px;
       vertical-align: top;
     }
     table.disc-tbl thead th {
-      color: #ffffff;
+      color: #FFFFFF;
       font-weight: 800;
       text-align: center;
       font-size: 8.8pt;
     }
-    table.disc-tbl tbody tr:nth-child(even) { background: #f8fafc; }
+    table.disc-tbl tbody tr:nth-child(even) { background: #F8F8F8; }
     table.disc-tbl tr { break-inside: avoid; page-break-inside: avoid; }
-    .th-D { background: #DC2626 !important; color: #fff !important; }
-    .th-I { background: #CA8A04 !important; color: #fff !important; }
-    .th-S { background: #16A34A !important; color: #fff !important; }
-    .th-C { background: #2563EB !important; color: #fff !important; }
-    .th-navy { background: #1e293b !important; color: #fff !important; }
+    .th-D { background: #DC2626 !important; color: #FFFFFF !important; }
+    .th-I { background: #CA8A04 !important; color: #FFFFFF !important; }
+    .th-S { background: #16A34A !important; color: #FFFFFF !important; }
+    .th-C { background: #2563EB !important; color: #FFFFFF !important; }
+    .th-navy { background: #393747 !important; color: #FFFFFF !important; }
 
-    .ws-cell { font-size: 8.6pt; line-height: 1.4; color: #334155; }
-    .ws-cell.hit-D { background: #fef2f2 !important; border: 2px solid #DC2626 !important; color: #0f172a !important; font-weight: 800; }
-    .ws-cell.hit-I { background: #fefce8 !important; border: 2px solid #CA8A04 !important; color: #0f172a !important; font-weight: 800; }
-    .ws-cell.hit-S { background: #f0fdf4 !important; border: 2px solid #16A34A !important; color: #0f172a !important; font-weight: 800; }
-    .ws-cell.hit-C { background: #eff6ff !important; border: 2px solid #2563EB !important; color: #0f172a !important; font-weight: 800; }
-    .ws-badge { display: inline-block; font-size: 7.4pt; padding: 1px 6px; border-radius: 999px; color: #fff; margin-bottom: 2px; }
+    .ws-cell { font-size: 8.6pt; line-height: 1.4; color: #737373; }
+    .ws-cell.hit-D { background: #FEF2F2 !important; border: 2px solid #DC2626 !important; color: #393747 !important; font-weight: 800; }
+    .ws-cell.hit-I { background: #FEFCE8 !important; border: 2px solid #CA8A04 !important; color: #393747 !important; font-weight: 800; }
+    .ws-cell.hit-S { background: #F0FDF4 !important; border: 2px solid #16A34A !important; color: #393747 !important; font-weight: 800; }
+    .ws-cell.hit-C { background: #EFF6FF !important; border: 2px solid #2563EB !important; color: #393747 !important; font-weight: 800; }
+    .ws-badge { display: inline-block; font-size: 7.4pt; padding: 1px 6px; border-radius: 999px; color: #FFFFFF; margin-bottom: 2px; }
     .ws-page { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
 
     /* ===== BOXES, GRIDS & VISUAL DASHBOARD ===== */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     .box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #F8F8F8;
+      border: 1px solid #D1D1D1;
       border-radius: 10px;
       padding: 10px 13px;
       margin-bottom: 8px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
-    .box-do { background: #f0fdf4; border-color: #bbf7d0; }
-    .box-dont { background: #fef2f2; border-color: #fecaca; }
-    .box-warn { background: #fffbeb; border-color: #fde68a; }
+    .box-do { background: #F0FDF4; border-color: #BBF7D0; }
+    .box-dont { background: #FEF2F2; border-color: #FECACA; }
+    .box-warn { background: #FEFCE8; border-color: #CA8A04; }
     .action-card {
-      background: #ffffff;
-      border: 1.5px solid #fed7aa;
-      border-inline-start: 5px solid #F24F26;
+      background: #FFFFFF;
+      border: 1px solid #D1D1D1;
+      border-inline-start: 5px solid #F26F24;
       border-radius: 10px;
       padding: 9px 13px;
       margin-bottom: 8px;
@@ -763,8 +764,8 @@ function sharedPdfCss(ar, headerLabel = "") {
       page-break-inside: avoid;
     }
     .wheel-card {
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
+      background: #FFFFFF;
+      border: 1.5px solid #D1D1D1;
       border-radius: 12px;
       padding: 8px;
       display: flex;
@@ -774,8 +775,8 @@ function sharedPdfCss(ar, headerLabel = "") {
     }
     .wheel-card svg { width: 100% !important; max-width: 100% !important; max-height: 78mm !important; height: auto !important; border: none !important; }
     .energy-card {
-      background: #fffbeb;
-      border: 1.5px solid #fde68a;
+      background: #FEFCE8;
+      border: 1.5px solid #CA8A04;
       border-radius: 12px;
       padding: 14px 16px;
       display: flex;
@@ -786,9 +787,9 @@ function sharedPdfCss(ar, headerLabel = "") {
     }
     .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
     .qr-card {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-top: 4px solid #F24F26;
+      background: #FFFFFF;
+      border: 1.5px solid #D1D1D1;
+      border-top: 4px solid #F26F24;
       border-radius: 12px;
       padding: 14px 16px;
       text-align: center;
@@ -801,10 +802,10 @@ function sharedPdfCss(ar, headerLabel = "") {
       gap: 12px;
       align-items: center;
       padding: 8px 11px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #D1D1D1;
       border-radius: 10px;
       margin-bottom: 7px;
-      background: #ffffff;
+      background: #FFFFFF;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -814,15 +815,15 @@ function sharedPdfCss(ar, headerLabel = "") {
       gap: 5px;
       padding: 3px 9px;
       border-radius: 999px;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
+      background: #FFFFFF;
+      border: 1.5px solid #D1D1D1;
       font-weight: 800;
       font-size: 8.6pt;
       margin: 2px 0;
       direction: ltr;
     }
-    .ws-line { border-bottom: 1px dashed #94a3b8; height: 22px; margin: 4px 0; }
-    .ws-line-tall { border-bottom: 1px solid #94a3b8; height: 26px; margin: 4px 0; }
+    .ws-line { border-bottom: 1px dashed #737373; height: 22px; margin: 4px 0; }
+    .ws-line-tall { border-bottom: 1px solid #737373; height: 26px; margin: 4px 0; }
     .ws-full-item { margin-bottom: 11px; }
     .page-break { break-before: page; page-break-before: always; }
   `;
@@ -907,7 +908,7 @@ export function buildDiscPdfHtml(r) {
   <title>HotGraphic DISC — ${esc(r.person.full_name)} (${esc(sc.combinedCode)})</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>${sharedPdfCss(ar, `HotGraphic DISC · ${r.person.full_name} (${sc.combinedCode})`)}</style>
 </head>
 <body>
@@ -956,14 +957,14 @@ export function buildDiscPdfHtml(r) {
 
       <div class="cover-scores-strip">
         <div>
-          <strong style="color:#c2410c;margin-inline-end:6px;">Adapted:</strong>
+          <strong style="color:#F26F24;margin-inline-end:6px;">Adapted:</strong>
           <span class="score-pill" style="background:#DC2626;">D ${sc.adapted.D}</span>
           <span class="score-pill" style="background:#CA8A04;">I ${sc.adapted.I}</span>
           <span class="score-pill" style="background:#16A34A;">S ${sc.adapted.S}</span>
           <span class="score-pill" style="background:#2563EB;">C ${sc.adapted.C}</span>
         </div>
         <div>
-          <strong style="color:#1e40af;margin-inline-end:6px;">Natural:</strong>
+          <strong style="color:#393747;margin-inline-end:6px;">Natural:</strong>
           <span class="score-pill" style="background:#DC2626;">D ${sc.natural.D}</span>
           <span class="score-pill" style="background:#CA8A04;">I ${sc.natural.I}</span>
           <span class="score-pill" style="background:#16A34A;">S ${sc.natural.S}</span>
@@ -976,14 +977,14 @@ export function buildDiscPdfHtml(r) {
   <!-- ==================== PAGE 2: EXECUTIVE SUMMARY & CLICKABLE TABLE OF CONTENTS ==================== -->
   <section class="toc-page" id="sec-toc">
     <div class="exec-summary-strip">
-      <div style="font-size:8.4pt;color:#F24F26;font-weight:800;">${ar ? "الملخص التنفيذي السريع" : "EXECUTIVE SNAPSHOT"}</div>
+      <div style="font-size:8.4pt;color:#F26F24;font-weight:800;">${ar ? "الملخص التنفيذي السريع" : "EXECUTIVE SNAPSHOT"}</div>
       <h1>${esc(r.person.full_name)} — ${esc(sc.combinedCode)} (${esc(ar ? sc.archetype.ar : sc.archetype.en)})</h1>
-      <p style="margin:0;color:#334155;">${esc(n.executiveSummary || "")}</p>
+      <p style="margin:0;color:#737373;">${esc(n.executiveSummary || "")}</p>
     </div>
 
     <div class="toc-title-bar">
       <h2>${ar ? "فهرس المحتويات" : "Table of Contents"}</h2>
-      <span style="font-size:8.4pt;color:#64748b;font-weight:700;">${ar ? "انقر على أي عنوان للانتقال المباشر للصفحة" : "Click any section title to jump directly"}</span>
+      <span style="font-size:8.4pt;color:#737373;font-weight:700;">${ar ? "انقر على أي عنوان للانتقال المباشر للصفحة" : "Click any section title to jump directly"}</span>
     </div>
 
     ${tocGroups
@@ -1025,7 +1026,7 @@ export function buildDiscPdfHtml(r) {
       <tr>
         ${(p1.coreStyles || []).map((st) => `<td>${(st.descriptors || []).map((d) => `• ${esc(d)}`).join("<br>")}</td>`).join("")}
       </tr>
-      <tr style="background:#f1f5f9;">
+      <tr style="background:#F8F8F8;">
         ${(p1.coreStyles || []).map((st) => `<td><strong>${esc(st.directness)} · ${esc(st.openness)}</strong><br>${esc(st.pace)} · ${esc(st.priority)}</td>`).join("")}
       </tr>
     </tbody>
@@ -1077,10 +1078,10 @@ export function buildDiscPdfHtml(r) {
     <div class="wheel-card">${r.visuals.wheelSvg}</div>
     <div class="energy-card">
       <div>
-        <strong style="font-size:10.4pt;color:#0f172a;">⚡ ${ar ? "تحليل فجوة التكيّف والطاقة:" : "Energy Stretch Analysis:"}</strong>
+        <strong style="font-size:10.4pt;color:#393747;">⚡ ${ar ? "تحليل فجوة التكيّف والطاقة:" : "Energy Stretch Analysis:"}</strong>
         <p style="margin:8px 0 10px;line-height:1.65;">${esc(n.energyStretchNote || "")}</p>
       </div>
-      <div style="border-top:1px solid #f59e0b;padding-top:9px;font-size:9.2pt;">
+      <div style="border-top:1px solid #CA8A04;padding-top:9px;font-size:9.2pt;">
         <div style="margin-bottom:4px;"><strong>★ ${ar ? "المتكيّف (العمل):" : "Adapted (Public):"}</strong> ${esc(sc.adaptedPattern)} (${esc(sc.adaptedCode4)})</div>
         <div><strong>● ${ar ? "الفطري (الطبيعي):" : "Natural (Core):"}</strong> ${esc(sc.naturalPattern)} (${esc(sc.naturalCode4)})</div>
       </div>
@@ -1091,8 +1092,8 @@ export function buildDiscPdfHtml(r) {
   <div class="box">${(n.generalCharacteristics || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
   ${
     so.goals
-      ? `<div class="box" style="background:#f8fafc;">
-          <strong style="color:#F24F26;font-size:10.4pt;">⭐ ${ar ? `ملخص شخصيتك السلوكية: ${sc.archetype.ar}` : `Your Behavioral Archetype: ${sc.archetype.en}`}</strong>
+      ? `<div class="box" style="background:#F8F8F8;">
+          <strong style="color:#F26F24;font-size:10.4pt;">⭐ ${ar ? `ملخص شخصيتك السلوكية: ${sc.archetype.ar}` : `Your Behavioral Archetype: ${sc.archetype.en}`}</strong>
           <ul>
             <li><strong>${ar ? "السمة العاطفية:" : "Emotional Characteristic:"}</strong> ${esc(so.emotionalCharacteristic)}</li>
             <li><strong>${ar ? "الأهداف الرئيسية:" : "Goals:"}</strong> ${esc(so.goals)}</li>
@@ -1161,9 +1162,9 @@ export function buildDiscPdfHtml(r) {
     .map(
       (task, idx) => `
     <div class="action-card">
-      <strong style="color:#0f172a;font-size:10.2pt;">${idx + 1}. ${esc(task.title)}</strong>
-      <div style="font-size:9.2pt;color:#F24F26;font-weight:700;margin:2px 0;">${ar ? "لماذا تناسب نمطك:" : "Why this fits your profile:"} ${esc(task.why)}</div>
-      <div style="color:#334155;">✔ ${esc(task.steps)}</div>
+      <strong style="color:#393747;font-size:10.2pt;">${idx + 1}. ${esc(task.title)}</strong>
+      <div style="font-size:9.2pt;color:#F26F24;font-weight:700;margin:2px 0;">${ar ? "لماذا تناسب نمطك:" : "Why this fits your profile:"} ${esc(task.why)}</div>
+      <div style="color:#737373;">✔ ${esc(task.steps)}</div>
     </div>`
     )
     .join("")}
@@ -1182,16 +1183,16 @@ export function buildDiscPdfHtml(r) {
         .map(
           (t) => `
         <tr>
-          <td><strong>${esc(ar ? t.arName : t.enName)}</strong><div style="color:#64748b;font-size:8.4pt;">${esc(ar ? t.descAr : t.descEn)}</div></td>
-          <td style="color:#c2410c;font-weight:700;">${esc(ar ? t.natural.labelAr : t.natural.labelEn)} (${t.natural.band})</td>
-          <td style="color:#6D28D9;font-weight:700;">${esc(ar ? t.adapted.labelAr : t.adapted.labelEn)} (${t.adapted.band})</td>
+          <td><strong>${esc(ar ? t.arName : t.enName)}</strong><div style="color:#737373;font-size:8.4pt;">${esc(ar ? t.descAr : t.descEn)}</div></td>
+          <td style="color:#F26F24;font-weight:700;">${esc(ar ? t.natural.labelAr : t.natural.labelEn)} (${t.natural.band})</td>
+          <td style="color:#393747;font-weight:700;">${esc(ar ? t.adapted.labelAr : t.adapted.labelEn)} (${t.adapted.band})</td>
         </tr>`
         )
         .join("")}
     </tbody>
   </table>
   <div class="sec-h page-break" id="sec-2-10-details">${ar ? "2.10 تابع: شرح الميول السلوكية الـ12 بالتفصيل والرسوم البيانية" : "2.10 Continued: 12 Behavioral Tendencies — Details & Graphs"}</div>
-  <div class="box" style="background:#f8fafc;font-size:8.6pt;padding:7px 12px;margin-bottom:8px;">
+  <div class="box" style="background:#F8F8F8;font-size:8.6pt;padding:7px 12px;margin-bottom:8px;">
     <strong>${ar ? "دليل قراءة الشدة:" : "Frequency Legend:"}</strong>
     ${ar
       ? "<b>HI</b> (واضح جداً في معظم المواقف) · <b>HM</b> (متكرر في كثير من المواقف) · <b>MOD</b> (متوازن حسب الموقف) · <b>LM</b> (أحياناً) · <b>LOW</b> (مرن/موقفي) — المربع الأزرق المتقطع يمثل نطاق 68% من عامة الناس."
@@ -1203,8 +1204,8 @@ export function buildDiscPdfHtml(r) {
     <div class="tendency-row">
       <div>
         <strong style="font-size:10pt;">${esc(ar ? t.arName : t.enName)}</strong>
-        <div style="margin-top:3px;"><span style="color:#F24F26;font-weight:800;">${ar ? "الفطري" : "Natural"} (${t.natural.band}):</span> ${esc(t.naturalText || (ar ? t.natural.labelAr : t.natural.labelEn))}</div>
-        <div style="margin-top:3px;"><span style="color:#6D28D9;font-weight:800;">${ar ? "المتكيّف" : "Adapted"} (${t.adapted.band}):</span> ${esc(t.adaptedText || (ar ? t.adapted.labelAr : t.adapted.labelEn))}</div>
+        <div style="margin-top:3px;"><span style="color:#F26F24;font-weight:800;">${ar ? "الفطري" : "Natural"} (${t.natural.band}):</span> ${esc(t.naturalText || (ar ? t.natural.labelAr : t.natural.labelEn))}</div>
+        <div style="margin-top:3px;"><span style="color:#393747;font-weight:800;">${ar ? "المتكيّف" : "Adapted"} (${t.adapted.band}):</span> ${esc(t.adaptedText || (ar ? t.adapted.labelAr : t.adapted.labelEn))}</div>
       </div>
       <div>${t.barSvg}</div>
     </div>`
@@ -1301,7 +1302,7 @@ export function buildDiscPdfHtml(r) {
   </div>
 
   <div class="sec-h page-break" id="sec-4-2">${ar ? "4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين مهمين في حياتك أو عملك" : "4.2 Tension Among the Styles Relationship Exercise"}</div>
-  <div class="box" style="background:#fff7ed;border-color:#fed7aa;">
+  <div class="box" style="background:#FFF5EE;border-color:#F26F24;">
     <strong>${ar ? "ملفي السريع:" : "My Quick Baseline:"}</strong>
     ${ar ? `نمطي: <b>${esc(sc.combinedCode)}</b> · وتيرتي: <b>${esc(sc.primaryNatural.ar.pace)}</b> · أولويتي: <b>${esc(sc.primaryNatural.ar.priority)}</b>` : `My Style: <b>${esc(sc.combinedCode)}</b> · Pace: <b>${esc(sc.primaryNatural.en.pace)}</b> · Priority: <b>${esc(sc.primaryNatural.en.priority)}</b>`}
   </div>
@@ -1310,7 +1311,7 @@ export function buildDiscPdfHtml(r) {
       .map(
         (num) => `
       <div class="box">
-        <strong style="color:#F24F26;">${ar ? `العلاقة رقم ${num} (مدير / زميل / شريك):` : `RELATIONSHIP ${num}:`}</strong>
+        <strong style="color:#F26F24;">${ar ? `العلاقة رقم ${num} (مدير / زميل / شريك):` : `RELATIONSHIP ${num}:`}</strong>
         <div style="margin-top:6px;">${ar ? "الاسم:" : "Name:"}<div class="ws-line"></div></div>
         <div>${ar ? "النمط المتوقع (D/I/S/C):" : "Estimated Style (D/I/S/C):"}<div class="ws-line"></div></div>
         <div>${ar ? "الاختلاف (الوتيرة / الأولوية / كلاهما):" : "Difference (Pace / Priority / Both):"}<div class="ws-line"></div></div>
@@ -1364,8 +1365,8 @@ export function buildDiscPdfHtml(r) {
     <h2>${ar ? `شكراً لثقتك بنا يا ${r.person.full_name} — كيف تستثمر هذا التقرير بجدية` : `Thank You, ${r.person.full_name} — Turning Insight Into Lasting Impact`}</h2>
   </div>
 
-  <div class="box" style="background:#ffffff;border:1.5px solid #cbd5e1;border-inline-start:5px solid #0f172a;padding:14px 18px;margin-bottom:12px;">
-    <h3 style="margin:0 0 6px;color:#0f172a;">🙏 ${ar ? "كلمة شكر وتقدير" : "A Note of Appreciation"}</h3>
+  <div class="box" style="background:#FFFFFF;border:1.5px solid #D1D1D1;border-inline-start:5px solid #393747;padding:14px 18px;margin-bottom:12px;">
+    <h3 style="margin:0 0 6px;color:#393747;">🙏 ${ar ? "كلمة شكر وتقدير" : "A Note of Appreciation"}</h3>
     <p style="margin:0 0 8px;">
       ${ar
         ? `نشكرك بصدق يا <strong>${esc(r.person.full_name)}</strong> على استثمار وقتك في إتمام هذا التقييم السلوكي الاحترافي عبر منصة <strong>HotGraphic DISC</strong>. إن سعيك لفهم نمطك القيادي والمهني (${esc(sc.combinedCode)}) بوعي وعمق هو الخطوة الأهم نحو بناء علاقات أكثر انسجاماً، وقرارات أكثر ثباتاً، وإنتاجية مستدامة في العمل والحياة.`
@@ -1373,19 +1374,19 @@ export function buildDiscPdfHtml(r) {
     </p>
   </div>
 
-  <div class="box" style="background:#fff7ed;border:1.5px solid #fdba74;padding:14px 18px;margin-bottom:14px;">
-    <h3 style="margin:0 0 6px;color:#c2410c;">🛡️ ${ar ? "تأكيد مهني وعلمي: هذا التقرير أداة تطوير حقيقية وليس للتسلية" : "Professional Assurance: A Serious Behavioral Instrument — Not Entertainment"}</h3>
+  <div class="box" style="background:#FFF5EE;border:1.5px solid #F26F24;padding:14px 18px;margin-bottom:14px;">
+    <h3 style="margin:0 0 6px;color:#F26F24;">🛡️ ${ar ? "تأكيد مهني وعلمي: هذا التقرير أداة تطوير حقيقية وليس للتسلية" : "Professional Assurance: A Serious Behavioral Instrument — Not Entertainment"}</h3>
     <p style="margin:0 0 7px;">
       ${ar
         ? "نؤكد لك أن محتوى هذا التقرير ليس ترفيهاً ولا تسليةً عابرة ولا تكهّنات عشوائية؛ بل هو <strong>تقييم سلوكي مهني منضبط</strong> يعتمد على منهجية <strong>DISC</strong> العالمية المعتمدة في كبرى المؤسسات والشركات لتطوير القادة وفرق العمل، ويقيس استجاباتك السلوكية القابلة للملاحظة عبر بُعدَي المباشرة والانفتاح في بيئة العمل والراحة."
         : "Please treat the insights in this report with professional seriousness. This evaluation is <strong>not entertainment, guesswork, or a casual personality quiz</strong> — it is a structured behavioral assessment grounded in the globally practiced <strong>DISC framework</strong> used by executives, coaches, and organizations to measure observable communication, pace, priority, and stress dynamics."}
     </p>
-    <p style="margin:0 0 7px;color:#334155;font-size:9.3pt;">
+    <p style="margin:0 0 7px;color:#393747;font-size:9.3pt;">
       ${ar
         ? "<strong>المرونة والتطوّر على المدى الطويل:</strong> أنماط DISC ليست قوالب جامدة؛ إذ يمكن أن تتغيّر نتائجك تدريجياً على <strong>المدى الطويل</strong> مع تغيّر المراحل والمسؤوليات، أو عندما تتخذ <strong>قراراً واعياً بتطوير وتعديل جوانب محددة</strong> في أسلوبك. وبالمقابل، يمكنك ببساطة <strong>التأقلم الذكي مع وضعك ونمطك الحالي</strong> واستثمار نقاط قوتك الفطرية كما هي لتحقيق إنجازات أكبر بأقل استنزاف للطاقة."
         : "<strong>Long-Term Evolution & Conscious Choice:</strong> DISC profiles are never rigid boxes. Your results can naturally evolve over the <strong>long term</strong> as your roles and life stages shift, or whenever you make a <strong>conscious decision to develop specific aspects</strong> of your behavior. Equally, you can choose to <strong>work harmoniously with your current profile</strong>—adapting your environment around your strengths to achieve far more with less stress."}
     </p>
-    <p style="margin:0;color:#475569;font-size:9.1pt;">
+    <p style="margin:0;color:#737373;font-size:9.1pt;">
       ${ar
         ? "تذكّر دائماً: لا يوجد نمط «أفضل» أو «أسوأ» بين الأنماط الأربعة — فلكل نمط نقاط قوة استثنائية ومجالات للتطوير. احتفظ بهذا التقرير كمرجع عملي دائم، وارجع لتمارين الجزء الرابع كل ربع سنة لملاحظة تطورك الحقيقي."
         : "Remember: there is no 'best' or 'worst' DISC style. Every profile carries unique executive strengths and growth edges. Keep this document as an active reference and revisit the Part IV workbook quarterly to track your real progress."}
@@ -1394,37 +1395,37 @@ export function buildDiscPdfHtml(r) {
 
   <div class="sec-h" style="margin-top:6px;">📱 ${ar ? "الخطوة التالية — امسح الرمز أو اضغط على الرابط للانتقال المباشر" : "Next Steps — Scan QR Code or Click Link to Open Directly"}</div>
   <div class="qr-grid">
-    <div class="qr-card" style="border-top-color:#0f172a;">
+    <div class="qr-card" style="border-top-color:#393747;">
       <a href="https://disc.hotgraphicksa.com" style="display:inline-block;text-decoration:none;">
-        ${buildRealQrSvg("https://disc.hotgraphicksa.com", "#0f172a")}
+        ${buildRealQrSvg("https://disc.hotgraphicksa.com", "#393747")}
       </a>
       <h3 style="margin:10px 0 4px;text-align:center;">🔄 ${ar ? "إعادة الاختبار أو بدء تقييم جديد" : "Take the Test Again / Start Over"}</h3>
-      <p style="font-size:8.6pt;color:#475569;margin:0 0 8px;">
+      <p style="font-size:8.6pt;color:#737373;margin:0 0 8px;">
         ${ar ? "امسح الرمز لبدء اختبار DISC جديد، أو مراجعة تقاريرك المحفوظة والتحدث مع المستشار الذكي، أو مقارنة التوافق مجاناً." : "Scan to start a fresh DISC evaluation, view your saved reports, chat with the AI Coach, or run a free 2-person match."}
       </p>
-      <a href="https://disc.hotgraphicksa.com" style="font-size:8.6pt;font-weight:800;color:#F24F26;text-decoration:underline;direction:ltr;display:inline-block;">https://disc.hotgraphicksa.com</a>
+      <a href="https://disc.hotgraphicksa.com" style="font-size:8.6pt;font-weight:800;color:#F26F24;text-decoration:underline;direction:ltr;display:inline-block;">https://disc.hotgraphicksa.com</a>
     </div>
-    <div class="qr-card" style="border-top-color:#F24F26;">
+    <div class="qr-card" style="border-top-color:#F26F24;">
       <a href="https://disc.hotgraphicksa.com/start" style="display:inline-block;text-decoration:none;">
-        ${buildRealQrSvg("https://disc.hotgraphicksa.com/start", "#0f172a")}
+        ${buildRealQrSvg("https://disc.hotgraphicksa.com/start", "#393747")}
       </a>
       <h3 style="margin:10px 0 4px;text-align:center;">🌟 ${ar ? "صفحة تعريف التقرير — شاركها مع من تحب" : "Executive Report Overview — Share With Others"}</h3>
-      <p style="font-size:8.6pt;color:#475569;margin:0 0 8px;">
+      <p style="font-size:8.6pt;color:#737373;margin:0 0 8px;">
         ${ar ? "استفدت من تقريرك؟ شارك هذا الرمز مع زملائك أو فريق عملك أو عائلتك ليتعرفوا على مميزات التقرير التنفيذي ويبدؤوا تجربتهم." : "Found your report valuable? Share this QR code with colleagues, leaders, or family so they can explore the Executive DISC Report."}
       </p>
-      <a href="https://disc.hotgraphicksa.com/start" style="font-size:8.6pt;font-weight:800;color:#F24F26;text-decoration:underline;direction:ltr;display:inline-block;">https://disc.hotgraphicksa.com/start</a>
+      <a href="https://disc.hotgraphicksa.com/start" style="font-size:8.6pt;font-weight:800;color:#F26F24;text-decoration:underline;direction:ltr;display:inline-block;">https://disc.hotgraphicksa.com/start</a>
     </div>
   </div>
 
-  <div style="margin-top:16px;padding-top:12px;border-top:1.5px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:8.8pt;color:#475569;">
+  <div style="margin-top:16px;padding-top:12px;border-top:1.5px solid #D1D1D1;display:flex;justify-content:space-between;align-items:center;font-size:8.8pt;color:#737373;">
     <div style="display:flex;align-items:center;gap:8px;">
       ${buildCircularLogoSvg(24)}
-      <strong style="color:#0f172a;">HotGraphic DISC</strong>
+      <strong style="color:#393747;">HotGraphic DISC</strong>
     </div>
     <div style="direction:ltr;">
-      <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#475569;text-decoration:none;">HotGraphic.KSA@gmail.com</a>
+      <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#737373;text-decoration:none;">HotGraphic.KSA@gmail.com</a>
       &nbsp;·&nbsp;
-      <a href="https://disc.hotgraphicksa.com" style="color:#F24F26;font-weight:700;text-decoration:none;">disc.hotgraphicksa.com</a>
+      <a href="https://disc.hotgraphicksa.com" style="color:#F26F24;font-weight:700;text-decoration:none;">disc.hotgraphicksa.com</a>
     </div>
   </div>
 </body>
@@ -1450,7 +1451,7 @@ export function buildMatchPdfHtml(r) {
   <title>HotGraphic DISC Match — ${esc(r.personA?.full_name)} & ${esc(r.personB?.full_name)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>${sharedPdfCss(ar, `HotGraphic DISC Match · ${r.personA?.full_name || "A"} & ${r.personB?.full_name || "B"}`)}</style>
 </head>
 <body>
@@ -1503,19 +1504,19 @@ export function buildMatchPdfHtml(r) {
     <div class="box"><strong>🌟 ${ar ? "مكاسب الفريق القوي معاً:" : "Power Team Gains:"}</strong><ul>${(g.powerTeamGains || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="box box-warn"><strong>🔍 ${ar ? "نقاط عمياء مشتركة:" : "Shared Blind Spots:"}</strong><ul>${(g.sharedBlindSpots || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
-  <div class="box" style="background:#fff7ed;border-color:#fdba74;"><strong>🏆 ${ar ? "الاتفاق الذهبي للعمل معاً:" : "Golden Working Agreement:"}</strong> ${esc(g.goldenAgreement || "")}</div>
+  <div class="box" style="background:#FFF5EE;border-color:#F26F24;"><strong>🏆 ${ar ? "الاتفاق الذهبي للعمل معاً:" : "Golden Working Agreement:"}</strong> ${esc(g.goldenAgreement || "")}</div>
 
-  <div style="margin-top:16px;padding-top:12px;border-top:1.5px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:8.8pt;color:#475569;">
+  <div style="margin-top:16px;padding-top:12px;border-top:1.5px solid #D1D1D1;display:flex;justify-content:space-between;align-items:center;font-size:8.8pt;color:#737373;">
     <div style="display:flex;align-items:center;gap:8px;">
       ${buildCircularLogoSvg(22)}
-      <strong style="color:#0f172a;">HotGraphic DISC</strong>
+      <strong style="color:#393747;">HotGraphic DISC</strong>
     </div>
     <div style="direction:ltr;">
-      <a href="https://disc.hotgraphicksa.com" style="color:#F24F26;font-weight:700;text-decoration:none;">disc.hotgraphicksa.com</a>
+      <a href="https://disc.hotgraphicksa.com" style="color:#F26F24;font-weight:700;text-decoration:none;">disc.hotgraphicksa.com</a>
       &nbsp;·&nbsp;
-      <a href="https://disc.hotgraphicksa.com/start" style="color:#0f172a;font-weight:700;text-decoration:none;">/start</a>
+      <a href="https://disc.hotgraphicksa.com/start" style="color:#393747;font-weight:700;text-decoration:none;">/start</a>
       &nbsp;·&nbsp;
-      <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#475569;text-decoration:none;">HotGraphic.KSA@gmail.com</a>
+      <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#737373;text-decoration:none;">HotGraphic.KSA@gmail.com</a>
     </div>
   </div>
 </body>
@@ -1548,15 +1549,15 @@ async function renderExecutivePdfInternal(report) {
     : `${report.person?.full_name || "Profile"} (${report.scoring?.combinedCode || "DISC"})`;
 
   const headerTemplate = `
-    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#64748b;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5pt solid #e2e8f0;padding-bottom:3px;direction:${ar ? "rtl" : "ltr"};">
-      <span style="font-weight:700;color:#0f172a;">HotGraphic DISC · ${esc(labelName)}</span>
+    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#737373;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5pt solid #D1D1D1;padding-bottom:3px;direction:${ar ? "rtl" : "ltr"};">
+      <span style="font-weight:700;color:#393747;">HotGraphic DISC · ${esc(labelName)}</span>
       <span>${ar ? "التقرير التنفيذي المعتمد لتحليل الأنماط السلوكية" : "Executive Behavioral Styles Profile"}</span>
     </div>`;
 
   const footerTemplate = `
-    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#64748b;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-top:0.5pt solid #e2e8f0;padding-top:3px;direction:${ar ? "rtl" : "ltr"};">
+    <div style="width:100%;font-family:Tajawal,Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#737373;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;border-top:0.5pt solid #D1D1D1;padding-top:3px;direction:${ar ? "rtl" : "ltr"};">
       <span>disc.hotgraphicksa.com · HotGraphic</span>
-      <span style="font-weight:700;color:#0f172a;">${ar ? "صفحة" : "Page"} <span class="pageNumber"></span> / <span class="totalPages"></span></span>
+      <span style="font-weight:700;color:#393747;">${ar ? "صفحة" : "Page"} <span class="pageNumber"></span> / <span class="totalPages"></span></span>
     </div>`;
 
   const launchOpts = await resolveBrowserLaunchOptions();

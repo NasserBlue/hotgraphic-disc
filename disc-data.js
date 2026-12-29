@@ -10,7 +10,7 @@
 
 export const DISC_COLORS = {
   D: { hex: "#DC2626", soft: "#FEF2F2", labelAr: "الحازم / القيادي (D)", labelEn: "Dominance (D)" },
-  I: { hex: "#EAB308", soft: "#FEFCE8", labelAr: "المؤثر / الاجتماعي (I)", labelEn: "Influence (I)" },
+  I: { hex: "#CA8A04", soft: "#FEFCE8", labelAr: "المؤثر / الاجتماعي (I)", labelEn: "Influence (I)" },
   S: { hex: "#16A34A", soft: "#F0FDF4", labelAr: "الثابت / الداعم (S)", labelEn: "Steadiness (S)" },
   C: { hex: "#2563EB", soft: "#EFF6FF", labelAr: "الدقيق / التحليلي (C)", labelEn: "Conscientiousness (C)" }
 };
@@ -60,7 +60,7 @@ export const CORE_STYLES = {
   },
   I: {
     key: "I",
-    color: "#EAB308",
+    color: "#CA8A04",
     en: {
       name: "Influence",
       short: "Inspiring / People-Focused",

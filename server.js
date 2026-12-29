@@ -122,7 +122,7 @@ app.use((req, res, next) => {
 });
 app.use(express.static(PUBLIC_DIR));
 
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1e293b"/><path d="M32 32 L12 32 A20 20 0 0 1 32 12 Z" fill="#2563EB"/><path d="M32 32 L32 12 A20 20 0 0 1 52 32 Z" fill="#DC2626"/><path d="M32 32 L52 32 A20 20 0 0 1 32 52 Z" fill="#EAB308"/><path d="M32 32 L32 52 A20 20 0 0 1 12 32 Z" fill="#16A34A"/><circle cx="32" cy="32" r="8" fill="#1e293b"/></svg>`;
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#393747"/><path d="M32 32 L12 32 A20 20 0 0 1 32 12 Z" fill="#2563EB"/><path d="M32 32 L32 12 A20 20 0 0 1 52 32 Z" fill="#DC2626"/><path d="M32 32 L52 32 A20 20 0 0 1 32 52 Z" fill="#CA8A04"/><path d="M32 32 L32 52 A20 20 0 0 1 12 32 Z" fill="#16A34A"/><circle cx="32" cy="32" r="9" fill="#393747"/><circle cx="32" cy="32" r="3.6" fill="#F26F24"/></svg>`;
 app.get(["/favicon.ico", "/favicon.svg"], (_req, res) => {
   res.setHeader("Content-Type", "image/svg+xml");
   res.setHeader("Cache-Control", "public, max-age=86400");
