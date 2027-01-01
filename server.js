@@ -16,6 +16,23 @@ import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
 import { computeDiscScoreMicro, computeDiscTeamMatrixMicro } from "./disc-micro.js";
 import { registerDiscMcpRoutes } from "./mcp-server.js";
+import {
+  addMarketingDirective,
+  buildClientVoiceMarkdownBundle,
+  buildDiscPromosCsv,
+  buildDiscRecoveryMarkdown,
+  computeExecutivePulse,
+  deleteMarketingDirective,
+  generateAdminExecutivePdfBuffer,
+  getEffectiveLaunchMode,
+  listFeedback,
+  listMarketingDirectives,
+  loadInitialLaunchMode,
+  saveFeedback,
+  setLiveLaunchMode,
+  updateFeedbackStatus,
+  updateMarketingDirectiveStatus
+} from "./admin-ops.js";
 import { getNasserSamplePdfBuffer, getNasserSampleReport, renderNasserSamplePageHtml } from "./disc-sample.js";
 import { computeReviewMetrics, moderateReviewWithAI, summarizeReviewsWithAI } from "./reviews-agent.js";
 import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendGiftInviteEmail, sendReportEmailNow, sendTestEmail, verifyMailerConnection } from "./mailer.js";
@@ -73,6 +90,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 4022);
 const LAUNCH_MODE = (process.env.LAUNCH_MODE || "paid").toLowerCase() === "free" ? "free" : "paid";
+loadInitialLaunchMode(LAUNCH_MODE).catch(() => {});
 const ADMIN_KEY = (process.env.ADMIN_KEY || "").trim();
 
 // Solana Mainnet x402 (PayAI Free Facilitator -> Decaf Wallet)
@@ -219,12 +237,12 @@ const chatSessions = new Map();
 
 // Public Config & 24 Questions API
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "hotgraphic-disc", launchMode: LAUNCH_MODE, x402Ready, cloudDb: isSupabaseConfigured, paypalEnabled: isPayPalConfigured(), mailerEnabled: isMailerConfigured() });
+  res.json({ ok: true, service: "hotgraphic-disc", launchMode: getEffectiveLaunchMode(LAUNCH_MODE), x402Ready, cloudDb: isSupabaseConfigured, paypalEnabled: isPayPalConfigured(), mailerEnabled: isMailerConfigured() });
 });
 
 app.get("/api/config", (_req, res) => {
   res.json({
-    launchMode: LAUNCH_MODE,
+    launchMode: getEffectiveLaunchMode(LAUNCH_MODE),
     supabase: getPublicSupabaseConfig(),
     paypal: getPublicPayPalConfig(),
     x402Ready
@@ -380,7 +398,7 @@ app.post("/api/disc/preview", (req, res) => {
 app.post("/api/disc/generate", async (req, res) => {
   try {
     const user = await getUserFromRequest(req);
-    const isFreeLaunch = LAUNCH_MODE === "free";
+    const isFreeLaunch = getEffectiveLaunchMode(LAUNCH_MODE) === "free";
 
     if (!isFreeLaunch) {
       if (!user) return res.status(401).json({ error: "Please sign in with Google to generate your Executive DISC report." });
@@ -482,7 +500,7 @@ app.post("/api/disc/chat", async (req, res) => {
       trackChat({ mode: "web", language: report?.person?.language || report?.language || "ar", user });
       return res.json({ ...reply, remainingCredits: sess.remaining });
     }
-    if (!user && LAUNCH_MODE !== "free") return res.status(401).json({ error: "Sign in to chat with the AI Coach." });
+    if (!user && getEffectiveLaunchMode(LAUNCH_MODE) !== "free") return res.status(401).json({ error: "Sign in to chat with the AI Coach." });
     const reply = await askDiscCoach({ report, question, history });
     if (!reply.aiLive) {
       trackError({ category: "ai_fallback", route: "/api/disc/chat", message: reply.error || "DISC coach returned offline fallback", user });
@@ -764,7 +782,173 @@ app.get("/admin", (_req, res) => {
 });
 app.get("/api/admin/stats", requireAdmin, async (req, res) => {
   const range = String(req.query.range || "7d");
-  res.json({ launchMode: LAUNCH_MODE, ...(await getAnalyticsSummary({ range })) });
+  const from = String(req.query.from || "");
+  const to = String(req.query.to || "");
+  const summary = await getAnalyticsSummary({ range, from, to });
+  const liveMode = getEffectiveLaunchMode(LAUNCH_MODE);
+  const pulse = computeExecutivePulse(summary);
+  res.json({ launchMode: liveMode, mailerEnabled: isMailerConfigured(), pulse, ...summary });
+});
+
+app.get("/api/admin/settings", requireAdmin, async (_req, res) => {
+  res.json({
+    launchMode: getEffectiveLaunchMode(LAUNCH_MODE),
+    mailerEnabled: isMailerConfigured(),
+    lastEmailStatus: getLastEmailStatus(),
+    aiLive: hasAnyAiKey(),
+    supabase: isSupabaseConfigured,
+    paypal: isPayPalConfigured(),
+    x402Ready
+  });
+});
+
+app.post("/api/admin/settings/launch-mode", requireAdmin, async (req, res) => {
+  try {
+    const mode = await setLiveLaunchMode(req.body?.mode);
+    res.json({ ok: true, launchMode: mode });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get("/api/admin/reports/:id/recovery.md", requireAdmin, async (req, res) => {
+  const row = await getReportByIdAdmin(req.params.id);
+  if (!row) return res.status(404).send("Saved report not found.");
+  const md = buildDiscRecoveryMarkdown(row);
+  const slug = String(row.person_name || row.id || "report").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 28) || "report";
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-DISC-Recovery-${slug}.md"`);
+  res.send(md);
+});
+
+app.get("/api/admin/promos.csv", requireAdmin, async (req, res) => {
+  const codes = await listPromoCodes();
+  const csv = buildDiscPromosCsv(codes, getBaseUrl(req));
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-DISC-Gift-Codes-${new Date().toISOString().slice(0, 10)}.csv"`);
+  res.send(csv);
+});
+
+// Pillar 3: Marketing Steering Queue
+app.get("/api/admin/directives", requireAdmin, async (_req, res) => {
+  res.json({ directives: await listMarketingDirectives(80) });
+});
+app.post("/api/admin/directives", requireAdmin, async (req, res) => {
+  try {
+    const item = await addMarketingDirective(req.body || {});
+    res.json({ ok: true, directive: item });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.patch("/api/admin/directives/:id", requireAdmin, async (req, res) => {
+  res.json({ ok: await updateMarketingDirectiveStatus(req.params.id, req.body?.status || "done") });
+});
+app.delete("/api/admin/directives/:id", requireAdmin, async (req, res) => {
+  res.json({ deleted: await deleteMarketingDirective(req.params.id) });
+});
+
+// Pillar 4: Dual-Client Voice (Human + AI Agent Feedback) & .md Export Bundle
+app.post("/api/feedback", async (req, res) => {
+  try {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(supportRateMap, ip, 12, 15 * 60 * 1000).allowed) {
+      return res.status(429).json({ error: "Too many feedback submissions. Please wait a few minutes." });
+    }
+    const user = await getUserFromRequest(req);
+    const body = req.body || {};
+    const saved = await saveFeedback({
+      clientType: "human",
+      category: body.category || "friction",
+      severity: body.severity || "normal",
+      route: body.route || "/",
+      userEmail: user?.email || body.email || "",
+      message: body.message || "",
+      meta: body.meta || {}
+    });
+    res.json({ ok: true, id: saved.item.id });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/agent-feedback", async (req, res) => {
+  try {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(supportRateMap, ip, 20, 15 * 60 * 1000).allowed) {
+      return res.status(429).json({ error: "Rate limit exceeded." });
+    }
+    const body = req.body || {};
+    const saved = await saveFeedback({
+      clientType: "ai_agent",
+      category: body.category || "api_friction",
+      severity: body.severity || "normal",
+      route: body.endpoint || body.route || "/mcp",
+      agentName: body.agent_name || body.agentName || req.headers["user-agent"] || "External AI Agent",
+      message: body.message || "",
+      meta: body.meta || {}
+    });
+    res.json({ ok: true, id: saved.item.id, received: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get("/api/admin/feedback", requireAdmin, async (_req, res) => {
+  res.json({ items: await listFeedback(120) });
+});
+app.patch("/api/admin/feedback/:id", requireAdmin, async (req, res) => {
+  res.json({ ok: await updateFeedbackStatus(req.params.id, req.body?.status || "resolved") });
+});
+
+app.get("/api/admin/client-voice.md", requireAdmin, async (_req, res) => {
+  const [feedback, support, rev, stats] = await Promise.all([
+    listFeedback(120),
+    listSupportMessages(80),
+    getReviewsStore(),
+    getAnalyticsSummary({ range: "7d" })
+  ]);
+  const md = buildClientVoiceMarkdownBundle({
+    feedback,
+    support: support || [],
+    reviews: rev.reviews || [],
+    alerts24h: stats.alerts24h
+  });
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-DISC-Client-Voice-${new Date().toISOString().slice(0, 10)}.md"`);
+  res.send(md);
+});
+
+app.get("/api/admin/report.pdf", requireAdmin, async (req, res) => {
+  try {
+    const range = String(req.query.range || "7d");
+    const [stats, fb, sup, dirs, arts, promos] = await Promise.all([
+      getAnalyticsSummary({ range }),
+      listFeedback(100),
+      listSupportMessages(80),
+      listMarketingDirectives(80),
+      listSeoArticles(100),
+      listPromoCodes()
+    ]);
+    const pulse = computeExecutivePulse(stats);
+    const used = (promos || []).filter((c) => c.used).length;
+    const buf = await generateAdminExecutivePdfBuffer({
+      stats,
+      pulse,
+      launchMode: getEffectiveLaunchMode(LAUNCH_MODE),
+      mailerOk: isMailerConfigured(),
+      feedbackCount: fb.filter((x) => x.status === "open").length,
+      supportOpen: (sup || []).filter((x) => x.status !== "resolved").length,
+      directivesCount: dirs.filter((x) => x.status === "queued").length,
+      articlesCount: (arts || []).length,
+      promosSummary: { total: (promos || []).length, used, available: (promos || []).length - used }
+    });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-DISC-Owner-Brief-${new Date().toISOString().slice(0, 10)}.pdf"`);
+    res.send(buf);
+  } catch (err) {
+    res.status(500).json({ error: "Owner PDF failed: " + err.message });
+  }
 });
 app.get("/api/admin/reports", requireAdmin, async (req, res) => {
   const limit = Math.max(10, Math.min(300, Number(req.query.limit) || 150));
@@ -1392,6 +1576,33 @@ app.get("/openapi.json", (req, res) => {
             "200": { description: "Two-Person DISC Compatibility Guide JSON with Dual-Plot Wheel SVG" },
             "402": payment402
           }
+        }
+      },
+      "/api/agent-feedback": {
+        post: {
+          operationId: "submitAgentFeedback",
+          tags: ["Utility"],
+          summary: "Submit Free AI-Agent Schema, Pricing or Friction Feedback",
+          description: "Free public endpoint for autonomous AI agents and developers to report schema issues, latency, pricing feedback, or requested DISC/HR capabilities directly to the HotGraphic product team.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["message"],
+                  properties: {
+                    agent_name: { type: "string", example: "hr-copilot-agent" },
+                    category: { type: "string", enum: ["api_friction", "schema_bug", "pricing", "feature_request"], default: "api_friction" },
+                    endpoint: { type: "string", example: "/paid/disc-team-matrix" },
+                    severity: { type: "string", enum: ["low", "normal", "high"], default: "normal" },
+                    message: { type: "string", example: "Would love CSV upload support for 20-person teams." }
+                  }
+                }
+              }
+            }
+          },
+          responses: { "200": { description: "Feedback recorded" } }
         }
       },
       "/paid/disc-match-chat": {

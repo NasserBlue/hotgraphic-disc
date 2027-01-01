@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HotGraphic DISC — Owner Control Panel</title>
+  <title>HotGraphic DISC — Owner Command Center</title>
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,190 +14,329 @@
     @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Bold.ttf") format("truetype"); font-weight: 700 800; font-style: normal; font-display: swap; }
     @font-face { font-family: "Basic Sans"; src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
     @font-face { font-family: "Basic Sans Heavy"; src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
-    :root { --navy:#393747; --navy-deep:#2D2B38; --orange:#F26F24; --bg:#F8F8F8; --border:#D1D1D1; --muted:#737373; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"Basic Sans","Janna LT","Inter","Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--navy); }
-    h1, h2, h3, h4 { font-family:"Basic Sans Heavy","Basic Sans","Janna LT","Plus Jakarta Sans",sans-serif; color:var(--navy); }
-    .top { background:linear-gradient(135deg,var(--navy-deep),var(--navy)); color:#FFFFFF; border-bottom:1px solid rgba(255,255,255,0.12); padding:15px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
-    .wrap { max-width:1180px; margin:24px auto; padding:0 16px 50px; }
-    .card { background:#FFFFFF; border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:18px; box-shadow:0 6px 20px -12px rgba(57,55,71,0.12); }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
-    .kpi { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; }
-    .kpi strong { display:block; font-size:1.6rem; color:var(--orange); }
-    .charts-grid { display:grid; grid-template-columns:1.6fr 1fr; gap:16px; margin-top:12px; }
-    @media (max-width:860px) { .charts-grid { grid-template-columns:1fr; } }
-    .chart-box { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; }
-    .chart-box h4 { margin:0 0 10px; font-size:0.9rem; color:var(--navy); }
-    .range-pills { display:flex; gap:6px; flex-wrap:wrap; }
-    .range-btn { border:1px solid var(--border); background:#FFFFFF; color:var(--navy); border-radius:999px; padding:5px 13px; font-weight:700; font-size:0.8rem; cursor:pointer; }
-    .range-btn.active { background:var(--orange); color:#FFFFFF; border-color:var(--orange); }
-    .style-pill { display:inline-block; padding:2px 9px; border-radius:999px; font-weight:800; font-size:0.8rem; color:#FFFFFF; }
-    .score-mono { font-family:Consolas,monospace; font-size:0.8rem; background:var(--bg); border:1px solid var(--border); padding:3px 7px; border-radius:6px; display:inline-block; color:var(--navy); }
-    .btn { border:none; border-radius:8px; padding:7px 13px; font-weight:700; cursor:pointer; font-size:0.84rem; }
-    .btn:disabled { opacity:0.55; cursor:not-allowed; }
-    .btn-orange { background:var(--orange); color:#FFFFFF; }
-    .btn-navy { background:var(--navy); color:#FFFFFF; }
-    .btn-outline { background:#FFFFFF; color:var(--navy); border:1px solid var(--border); }
-    input, select { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; color:var(--navy); }
-    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
-    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); vertical-align:middle; }
-    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    :root {
+      --orange: #F26F24; --charcoal: #393747; --charcoal-deep: #2D2B38;
+      --border: #D1D1D1; --muted: #737373; --white: #FFFFFF; --bg: #F6F6F8;
+      --ok: #166534; --ok-bg: #F0FDF4; --warn: #991B1B; --warn-bg: #FEF2F2;
+    }
+    * { box-sizing: border-box; font-family: "Basic Sans", "Janna LT", "Inter", system-ui, sans-serif; }
+    h1, h2, h3, h4 { font-family: "Basic Sans Heavy", "Basic Sans", "Janna LT", "Plus Jakarta Sans", sans-serif; margin: 0; color: var(--charcoal); }
+    body { margin: 0; background: var(--bg); color: var(--charcoal); padding: 20px 16px 56px; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, var(--charcoal), var(--charcoal-deep)); color: var(--white);
+      padding: 18px 24px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; box-shadow: 0 14px 32px -16px rgba(57,55,71,0.34);
+    }
+    .header h1 { color: var(--white); font-size: 1.18rem; display: inline-flex; align-items: center; gap: 10px; }
+    .login-box { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 430px; margin: 48px auto; text-align: center; box-shadow: 0 14px 32px -16px rgba(57,55,71,0.14); }
+    input, textarea, select { padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); font-size: 0.86rem; font-family: inherit; color: var(--charcoal); background: var(--white); }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--charcoal); }
+    .btn { border: 1px solid transparent; border-radius: 9px; padding: 8px 13px; font-weight: 700; cursor: pointer; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 150ms ease; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-dark { background: var(--charcoal); color: var(--white); }
+    .btn-white { background: var(--white); color: var(--charcoal); border-color: var(--border); }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: var(--white); border-color: rgba(255,255,255,0.28); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 7px; }
+    .btn-danger { background: var(--white); color: var(--warn); border-color: #FCA5A5; }
+
+    .pulse-bar {
+      margin-top: 14px; background: var(--white); border: 1px solid var(--border); border-top: 3.5px solid var(--orange);
+      border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .pulse-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pulse-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.03em; }
+    .pulse-active { background: var(--ok-bg); color: var(--ok); border: 1px solid #BBF7D0; }
+    .pulse-low { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+    .pulse-idle { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .health-chip { background: var(--charcoal); color: var(--white); padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+
+    details.pillar {
+      margin-top: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 8px 22px -16px rgba(57,55,71,0.12);
+    }
+    details.pillar > summary {
+      list-style: none; cursor: pointer; padding: 15px 20px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; background: var(--white); border-bottom: 1px solid transparent; user-select: none;
+    }
+    details.pillar[open] > summary { border-bottom-color: #E8E8EC; background: #FAFAFC; }
+    details.pillar > summary::-webkit-details-marker { display: none; }
+    .pillar-title { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.98rem; color: var(--charcoal); }
+    .pillar-num { width: 24px; height: 24px; border-radius: 7px; background: var(--charcoal); color: var(--white); display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 800; }
+    .pillar-meta { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .count-pill { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #F1F1F4; color: var(--charcoal); border: 1px solid var(--border); }
+    .count-pill.alert { background: var(--warn-bg); color: var(--warn); border-color: #FCA5A5; }
+    .pillar-body { padding: 18px 20px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: #FAFAFC; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
+    .kpi.dark { background: linear-gradient(135deg, var(--charcoal), var(--charcoal-deep)); border-color: var(--charcoal); color: var(--white); }
+    .kpi small { display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
+    .kpi.dark small { color: #D1D1D1; }
+    .kpi strong { display: block; font-size: 1.48rem; color: var(--charcoal); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi.dark strong { color: var(--white); }
+    .kpi.accent { border-top: 3px solid var(--orange); }
+
+    .range-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .range-btn { border: 1px solid var(--border); background: var(--white); color: var(--charcoal); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .range-btn.active { background: var(--orange); color: var(--white); border-color: var(--orange); }
+
+    .sub-card { border: 1px solid #E4E4E9; border-radius: 12px; padding: 14px 16px; margin-top: 14px; background: var(--white); }
+    .sub-card:first-child { margin-top: 0; }
+    .sub-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .sub-head h4 { font-size: 0.92rem; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .charts-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; }
+    @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .style-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; color: #FFFFFF; }
+    .score-mono { font-family: Consolas, monospace; font-size: 0.78rem; background: #F8F8FA; border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; display: inline-block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th { text-align: left; background: var(--charcoal); color: var(--white); padding: 8px 10px; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    td { padding: 8px 10px; border-bottom: 1px solid #E6E6EB; vertical-align: middle; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #F1F1F4; color: var(--charcoal); border: 1px solid var(--border); }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); border-color: #BBF7D0; }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); border-color: #FCA5A5; }
+    .tag-agent { background: var(--charcoal); color: var(--white); border-color: var(--charcoal); }
+    .row-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ECECF0; flex-wrap: wrap; }
+    .status-msg { font-size: 0.82rem; font-weight: 700; margin: 6px 0; }
   </style>
 </head>
 <body>
-  <header class="top">
-    <strong style="display:inline-flex;align-items:center;gap:10px;">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
-        <circle cx="20" cy="20" r="18" fill="#FFFFFF"/>
-        <path d="M 6.5 18.2 A 13.6 13.6 0 0 1 18.2 6.5" fill="none" stroke="#2563EB" stroke-width="4.4" stroke-linecap="round"/>
-        <path d="M 21.8 6.5 A 13.6 13.6 0 0 1 33.5 18.2" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>
-        <path d="M 33.5 21.8 A 13.6 13.6 0 0 1 21.8 33.5" fill="none" stroke="#CA8A04" stroke-width="4.4" stroke-linecap="round"/>
-        <path d="M 18.2 33.5 A 13.6 13.6 0 0 1 6.5 21.8" fill="none" stroke="#16A34A" stroke-width="4.4" stroke-linecap="round"/>
-        <circle cx="20" cy="20" r="5.2" fill="#393747"/>
-        <circle cx="20" cy="20" r="2.2" fill="#F26F24"/>
-      </svg>
-      <span>HotGraphic DISC — Owner Dashboard</span>
-    </strong>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <button id="logout-btn" class="btn btn-outline" style="display:none;background:rgba(255,255,255,0.12);color:#FFFFFF;border-color:rgba(255,255,255,0.28);" onclick="logoutAdmin()">Sign Out</button>
-      <a href="/" style="color:#FFFFFF;text-decoration:none;font-weight:700;">← Back to App</a>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="card" id="login-box">
-      <h3 style="margin-top:0;">Enter Admin Key</h3>
-      <div style="display:flex;gap:8px;max-width:420px;">
-        <input id="admin-key" type="password" placeholder="ADMIN_KEY" style="flex:1;" onkeydown="if(event.key==='Enter')unlock()" />
-        <button class="btn btn-orange" onclick="unlock()">Unlock</button>
+  <div class="wrap">
+    <header class="header">
+      <h1>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="26" height="26" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="#FFFFFF"/>
+          <path d="M 6.5 18.2 A 13.6 13.6 0 0 1 18.2 6.5" fill="none" stroke="#2563EB" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M 21.8 6.5 A 13.6 13.6 0 0 1 33.5 18.2" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M 33.5 21.8 A 13.6 13.6 0 0 1 21.8 33.5" fill="none" stroke="#CA8A04" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M 18.2 33.5 A 13.6 13.6 0 0 1 6.5 21.8" fill="none" stroke="#16A34A" stroke-width="4.4" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="5.2" fill="#393747"/>
+          <circle cx="20" cy="20" r="2.2" fill="#F26F24"/>
+        </svg>
+        <span>HotGraphic DISC — Owner Command Center</span>
+      </h1>
+      <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-ghost" data-act="refresh-all">Refresh</button>
+        <button class="btn btn-orange" data-act="export-owner-pdf">Owner A4 PDF</button>
+        <button class="btn btn-ghost" data-act="test-email">Test Email</button>
+        <a class="btn btn-ghost" href="/articles" target="_blank">Articles</a>
+        <a class="btn btn-ghost" href="/mcp" target="_blank">MCP</a>
+        <a class="btn btn-ghost" href="/">App</a>
+        <button class="btn btn-ghost" data-act="logout">Sign Out</button>
       </div>
-      <div id="login-err" style="color:#dc2626;margin-top:8px;font-weight:700;"></div>
+    </header>
+
+    <div id="login-box" class="login-box">
+      <h2 style="margin-bottom:8px;">Owner Sign In</h2>
+      <p style="color:var(--muted);font-size:0.86rem;margin:0 0 14px;">Enter your <code>ADMIN_KEY</code> to unlock the 4-Pillar Command Center.</p>
+      <form id="login-form">
+        <input id="admin-key" type="password" placeholder="ADMIN_KEY" autocomplete="current-password" style="width:100%;margin-bottom:10px;" />
+        <button id="login-btn" type="submit" class="btn btn-orange" style="width:100%;justify-content:center;">Unlock Command Center</button>
+      </form>
+      <div id="login-err" class="status-msg" style="color:var(--warn);"></div>
     </div>
 
     <div id="dash" style="display:none;">
-      <!-- Silent-Error Watchdog Strip (Last 24h) -->
-      <div id="watchdog-bar" style="margin-bottom:14px;"></div>
+      <div class="pulse-bar" id="pulse-bar"></div>
+      <div id="email-test-msg" class="status-msg"></div>
+      <div id="watchdog-bar" style="margin-top:10px;"></div>
 
-      <!-- Interactive Analytics & Graphs with Time Range Filter -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <h3 style="margin:0;">📈 Analytics &amp; Performance Graphs</h3>
-          <div class="range-pills" id="range-pills">
-            <button class="range-btn" data-range="24h" onclick="setAnalyticsRange('24h')">Last 24 Hours</button>
-            <button class="range-btn active" data-range="7d" onclick="setAnalyticsRange('7d')">Last 7 Days</button>
-            <button class="range-btn" data-range="30d" onclick="setAnalyticsRange('30d')">Last 30 Days</button>
-            <button class="range-btn" data-range="all" onclick="setAnalyticsRange('all')">All Time</button>
+      <!-- PILLAR 1: Live Pulse, Dual-Economy Revenue & AI Discovery -->
+      <details class="pillar" open id="pillar-1">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">1</span><span>Live Pulse, Analytics &amp; Dual-Economy Revenue</span></span>
+          <span class="pillar-meta" id="p1-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div class="range-pills" id="range-pills">
+              <button class="range-btn" data-range="1h">1h</button>
+              <button class="range-btn" data-range="24h">24h</button>
+              <button class="range-btn active" data-range="7d">7d</button>
+              <button class="range-btn" data-range="30d">30d</button>
+              <button class="range-btn" data-range="90d">90d</button>
+              <button class="range-btn" data-range="all">All</button>
+              <button class="range-btn" data-range="custom">Custom</button>
+            </div>
+            <div id="custom-range-box" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input id="date-from" type="date" />
+              <span style="color:var(--muted);font-size:0.8rem;">to</span>
+              <input id="date-to" type="date" />
+              <button class="btn btn-dark btn-sm" data-act="apply-custom-range">Apply</button>
+            </div>
+          </div>
+          <div class="kpi-grid" id="kpis"></div>
+          <div class="charts-grid">
+            <div class="sub-card" style="margin-top:0;">
+              <div class="sub-head"><h4>Visits &amp; DISC Reports (KSA Time)</h4></div>
+              <div style="position:relative;height:230px;"><canvas id="activity-chart"></canvas></div>
+            </div>
+            <div class="sub-card" style="margin-top:0;">
+              <div class="sub-head"><h4>Primary DISC Breakdown &amp; AI Funnel</h4></div>
+              <div style="position:relative;height:160px;"><canvas id="styles-chart"></canvas></div>
+              <div id="top-styles-pills" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;"></div>
+              <div id="p1-funnel" style="margin-top:10px;font-size:0.8rem;border-top:1px solid #ECECF0;padding-top:8px;"></div>
+            </div>
           </div>
         </div>
-        <div class="kpis" id="kpis"></div>
-        <div class="charts-grid">
-          <div class="chart-box">
-            <h4>Visits &amp; DISC Reports Over Time (KSA Time)</h4>
-            <div style="position:relative;height:230px;"><canvas id="activity-chart"></canvas></div>
+      </details>
+
+      <!-- PILLAR 2: Commercial Ops, Accounts, Recovery Vault & Gift Codes -->
+      <details class="pillar" id="pillar-2">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">2</span><span>Commercial Ops, Accounts, Recovery Vault &amp; Gift Codes</span></span>
+          <span class="pillar-meta" id="p2-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Generated DISC Reports — Exact Scores, .md Recovery &amp; 0-Credit PDF Resend</h4>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input id="rep-search" placeholder="Search name, email, or style..." style="width:230px;" />
+                <button class="btn btn-white btn-sm" data-act="refresh-reports">Refresh</button>
+              </div>
+            </div>
+            <div id="rep-msg" class="status-msg"></div>
+            <div style="overflow-x:auto;max-height:380px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Date</th><th>Person &amp; Email</th><th>Style</th><th>Exact Numbers (N / A)</th><th>Recovery &amp; Resend PDF</th></tr></thead>
+                <tbody id="reports-body"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="chart-box">
-            <h4>Primary DISC Style Breakdown (D / I / S / C)</h4>
-            <div style="position:relative;height:185px;"><canvas id="styles-chart"></canvas></div>
-            <div id="top-styles-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:0.78rem;"></div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>VIP Unlimited, 7-Day Trial &amp; User Points Manager</h4>
+              <button class="btn btn-white btn-sm" data-act="refresh-users">Refresh Users</button>
+            </div>
+            <div id="user-msg" class="status-msg"></div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Email</th><th>Status</th><th>Points</th><th>Match</th><th>Quick Actions</th></tr></thead>
+                <tbody id="users-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Single-Use Gift / Family Promo Codes</h4>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-white btn-sm" data-act="export-promos-csv">Export OWASP CSV</button>
+                <button class="btn btn-white btn-sm" data-act="copy-unused-promos">Copy Unused</button>
+                <button class="btn btn-white btn-sm" data-act="copy-wa-invite">Copy WhatsApp Msg</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+              <input id="promo-count" type="number" value="50" min="1" max="200" style="width:85px;" />
+              <input id="promo-credits" type="number" value="1" min="1" max="20" style="width:80px;" />
+              <input id="promo-label" value="Relatives" placeholder="Batch label" style="width:160px;" />
+              <input id="promo-prefix" value="HG" placeholder="Prefix" style="width:75px;" />
+              <button class="btn btn-orange btn-sm" data-act="gen-promos">Generate Unique Codes</button>
+            </div>
+            <div id="promo-msg" class="status-msg"></div>
+            <div id="promo-summary" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;"></div>
+            <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Code</th><th>Send Direct Link via Email</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="promos-body"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
 
-      <!-- Generated DISC Reports: Style Code, Exact Numbers (N / A) & Resend PDF -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-          <h3 style="margin:0;">📊 Generated DISC Reports — Styles, Exact Scores &amp; Resend PDF</h3>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input id="rep-search" placeholder="Search name, email, or style (e.g. C/Sc)..." oninput="renderReportsTable()" style="width:260px;padding:6px 10px;font-size:0.84rem;" />
-            <button class="btn btn-outline" onclick="loadReports()">↻ Refresh</button>
+      <!-- PILLAR 3: Marketing Steering Queue & SEO/GEO Publisher -->
+      <details class="pillar" id="pillar-3">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">3</span><span>Marketing Steering Queue &amp; SEO/GEO Publisher</span></span>
+          <span class="pillar-meta" id="p3-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div class="sub-card">
+            <div class="sub-head"><h4>Marketing Steering Queue</h4></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="dir-type" style="width:auto;">
+                <option value="new_batch">New Article Topic</option>
+                <option value="article_fix">Article Fix</option>
+                <option value="geo_upgrade">GEO / AI Citation Upgrade</option>
+                <option value="landing_hook">/start Landing Hook</option>
+              </select>
+              <select id="dir-lang" style="width:auto;"><option value="ar">Arabic</option><option value="en">English</option></select>
+              <input id="dir-title" placeholder="Directive title or topic..." style="flex:2;min-width:220px;" />
+              <button class="btn btn-orange btn-sm" data-act="add-directive">Queue Directive</button>
+            </div>
+            <input id="dir-notes" placeholder="Optional notes / keywords..." style="width:100%;margin-bottom:8px;" />
+            <div id="dir-msg" class="status-msg"></div>
+            <div id="directives-list"></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Automatic SEO + GEO Publisher (Daily 09:30 KSA)</h4>
+              <button class="btn btn-dark btn-sm" data-act="run-autopilot">Run 1 Autopilot Article Now</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <input id="seo-topic" placeholder="Topic (Arabic or English)" style="flex:2;min-width:220px;" />
+              <select id="seo-lang"><option value="ar">Arabic</option><option value="en">English</option></select>
+              <button class="btn btn-orange btn-sm" data-act="gen-article">Generate &amp; Publish</button>
+            </div>
+            <div id="seo-msg" class="status-msg"></div>
+            <div id="seo-list"></div>
           </div>
         </div>
-        <div id="rep-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
-        <div style="overflow-x:auto;max-height:460px;overflow-y:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Person &amp; Email</th>
-                <th>Style</th>
-                <th>Exact Numbers (N / A)</th>
-                <th>Resend / Send PDF to Email</th>
-              </tr>
-            </thead>
-            <tbody id="reports-body"></tbody>
-          </table>
-        </div>
-      </div>
+      </details>
 
-      <!-- VIP Unlimited, 7-Day Trial & Points Manager -->
-      <div class="card">
-        <h3 style="margin-top:0;">👑 VIP Unlimited, 1-Week Trial & User Points Manager</h3>
-        <div id="user-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr><th>Email</th><th>Status</th><th>Points</th><th>Match</th><th>Actions</th></tr></thead>
-            <tbody id="users-body"></tbody>
-          </table>
-        </div>
-      </div>
+      <!-- PILLAR 4: Developing, Dual-Client Voice, Reviews & Support -->
+      <details class="pillar" id="pillar-4">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">4</span><span>Developing, Dual-Client Voice, Reviews &amp; Support</span></span>
+          <span class="pillar-meta" id="p4-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Dual-Client Voice Inbox (Human Friction + AI-Agent /api/agent-feedback)</h4>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-orange btn-sm" data-act="export-voice-md">Export Client Voice .md Bundle</button>
+                <button class="btn btn-white btn-sm" data-act="refresh-feedback">Refresh</button>
+              </div>
+            </div>
+            <div id="feedback-list"></div>
+          </div>
 
-      <!-- Single-Use Gift / Promo Code Generator (e.g. 50 Unique One-Use Codes for Relatives) -->
-      <div class="card">
-        <h3 style="margin-top:0;">🎟️ Single-Use Gift / Promo Codes (أكواد هدايا لمرة واحدة)</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-          <input id="promo-count" type="number" value="50" min="1" max="200" style="width:90px;" title="How many codes" />
-          <input id="promo-credits" type="number" value="1" min="1" max="20" style="width:85px;" title="Credits per code" />
-          <input id="promo-label" value="Relatives" placeholder="Batch label (e.g. Relatives)" style="width:180px;" />
-          <input id="promo-prefix" value="HG" placeholder="Prefix" style="width:80px;" />
-          <button class="btn btn-orange" onclick="genPromos()">✨ Generate Unique Codes</button>
-          <button class="btn btn-navy" onclick="copyUnusedPromos()">📋 Copy All Unused</button>
-          <button class="btn btn-outline" onclick="copyWhatsAppInvite()">💬 Copy WhatsApp Msg</button>
+          <div class="two-col">
+            <div class="sub-card">
+              <div class="sub-head">
+                <h4>Verified Reader Reviews</h4>
+                <button class="btn btn-white btn-sm" data-act="refresh-reviews">Refresh</button>
+              </div>
+              <div id="rev-admin-summary" style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;"></div>
+              <div id="rev-admin-msg" class="status-msg"></div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead><tr><th>Status</th><th>Reader</th><th>Score</th><th>Moderation</th></tr></thead>
+                  <tbody id="reviews-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="sub-card">
+              <div class="sub-head">
+                <h4>Client Support Inbox</h4>
+                <button class="btn btn-white btn-sm" data-act="refresh-support">Refresh</button>
+              </div>
+              <div id="support-list"></div>
+            </div>
+          </div>
         </div>
-        <div id="promo-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
-        <div id="promo-summary" style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;"></div>
-        <div style="overflow-x:auto;max-height:420px;overflow-y:auto;">
-          <table>
-            <thead><tr><th>Code</th><th>Send Directly via Email (Built-In Link)</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="promos-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Verified Reader Reviews & AI Moderation Agent -->
-      <div class="card">
-        <h3 style="margin-top:0;">⭐ Verified Reader Reviews &amp; AI Moderation Agent</h3>
-        <div id="rev-admin-summary" style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;"></div>
-        <div id="rev-admin-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
-        <div style="overflow-x:auto;max-height:420px;overflow-y:auto;">
-          <table>
-            <thead><tr><th>Status</th><th>Reader &amp; Style</th><th>Scores</th><th>Feedback (Accurate / Attention / Action)</th><th>Moderation</th></tr></thead>
-            <tbody id="reviews-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Support Inbox -->
-      <div class="card">
-        <h3 style="margin-top:0;">💬 Client Support Inbox (HotGraphic.KSA@gmail.com)</h3>
-        <div id="support-list"></div>
-      </div>
-
-      <!-- SEO & GEO Article Generator + 1-Click Upgrade -->
-      <div class="card">
-        <h3 style="margin-top:0;">🤖 Automatic SEO + GEO Agent (Humans + ChatGPT/Perplexity/AI Agents)</h3>
-        <div style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
-          Runs automatically <strong>every day at 09:30 AM KSA</strong> via GitHub Actions (alternating Arabic & English high-intent guides with GEO Direct-Answer boxes, Comparison Tables, Product/FAQ JSON-LD, <code>/robots.txt</code> &amp; <code>/llms.txt</code>).
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <input id="seo-topic" placeholder="Topic (e.g., كيف يقود نمط C فريق العمل بنجاح؟)" style="flex:2;min-width:240px;" />
-          <select id="seo-lang"><option value="ar">Arabic</option><option value="en">English</option></select>
-          <button class="btn btn-orange" onclick="genArticle()">Generate & Publish</button>
-          <button class="btn btn-navy" onclick="runAutopilot()">🚀 Run 1 SEO+GEO Autopilot Now</button>
-        </div>
-        <div id="seo-msg" style="font-weight:700;font-size:0.86rem;margin-bottom:10px;"></div>
-        <div id="seo-list"></div>
-      </div>
+      </details>
     </div>
-  </main>
+  </div>
 
   <script>
     let key = sessionStorage.getItem('disc_admin_key') || '';
@@ -206,7 +345,18 @@
     let activityChartInst = null;
     let stylesChartInst = null;
     let cachedReports = [];
-    const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    let cachedPromos = [];
+    let liveLaunchMode = 'paid';
+    const SITE_ORIGIN = window.location.origin;
+
+    const ICONS = {
+      ok: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+    };
+
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const authHeaders = (json) => json ? { 'Content-Type': 'application/json', 'x-admin-key': key } : { 'x-admin-key': key };
+    const promoMagicLink = (code) => `${SITE_ORIGIN}/?code=${encodeURIComponent(code)}`;
     const styleBg = (code) => {
       const ch = String(code || '').trim().toUpperCase()[0];
       if (ch === 'D') return '#DC2626';
@@ -215,129 +365,237 @@
       if (ch === 'C') return '#2563EB';
       return '#393747';
     };
-    if (key) { document.getElementById('admin-key').value = key; unlock(); }
+
+    function buildRangeQuery() {
+      const qs = new URLSearchParams({ range: activeRange });
+      if (activeRange === 'custom') {
+        const from = document.getElementById('date-from')?.value || '';
+        const to = document.getElementById('date-to')?.value || '';
+        if (from) qs.set('from', from);
+        if (to) qs.set('to', to);
+      }
+      return qs.toString();
+    }
+
+    async function downloadAuthedFile(url, filename) {
+      const res = await fetch(url, { headers: authHeaders(false) });
+      if (!res.ok) { alert('Download failed (HTTP ' + res.status + ')'); return; }
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(objUrl);
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      unlock();
+    });
+    document.getElementById('rep-search').addEventListener('input', renderReportsTable);
+    document.getElementById('range-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.range-btn');
+      if (!btn) return;
+      activeRange = btn.dataset.range || '7d';
+      document.querySelectorAll('#range-pills .range-btn').forEach(b => b.classList.toggle('active', b.dataset.range === activeRange));
+      const box = document.getElementById('custom-range-box');
+      if (box) box.style.display = activeRange === 'custom' ? 'flex' : 'none';
+      if (activeRange !== 'custom') loadStats();
+    });
+
+    // Global Event Delegation (Zero inline onclick string interpolation!)
+    document.body.addEventListener('click', async (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      const act = el.dataset.act;
+
+      if (act === 'logout') {
+        key = '';
+        sessionStorage.removeItem('disc_admin_key');
+        document.getElementById('admin-key').value = '';
+        document.getElementById('dash').style.display = 'none';
+        document.getElementById('top-actions').style.display = 'none';
+        document.getElementById('login-box').style.display = 'block';
+      } else if (act === 'refresh-all') { loadAll(); }
+      else if (act === 'apply-custom-range') { loadStats(); }
+      else if (act === 'toggle-launch-mode') {
+        const nextMode = liveLaunchMode === 'paid' ? 'free' : 'paid';
+        if (!confirm(`Switch live LAUNCH_MODE from ${liveLaunchMode.toUpperCase()} to ${nextMode.toUpperCase()}?`)) return;
+        const r = await fetch('/api/admin/settings/launch-mode', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ mode: nextMode }) });
+        if (r.ok) loadStats();
+      } else if (act === 'test-email') {
+        const msg = document.getElementById('email-test-msg');
+        el.disabled = true; msg.style.color = 'var(--charcoal)'; msg.textContent = 'Sending test email via ZeptoMail...';
+        try {
+          const r = await fetch('/api/admin/test-email', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({}) });
+          const d = await r.json();
+          msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+          msg.textContent = r.ok ? ('Test email sent successfully: ' + (d.to || 'OK')) : ('Email error: ' + (d.error || 'Failed'));
+        } finally { el.disabled = false; }
+      } else if (act === 'export-owner-pdf') {
+        el.disabled = true;
+        try { await downloadAuthedFile('/api/admin/report.pdf?range=' + encodeURIComponent(activeRange), `HotGraphic-DISC-Owner-Brief-${new Date().toISOString().slice(0,10)}.pdf`); }
+        finally { el.disabled = false; }
+      } else if (act === 'export-promos-csv') {
+        await downloadAuthedFile('/api/admin/promos.csv', `HotGraphic-DISC-Gift-Codes-${new Date().toISOString().slice(0,10)}.csv`);
+      } else if (act === 'export-voice-md') {
+        await downloadAuthedFile('/api/admin/client-voice.md', `HotGraphic-DISC-Client-Voice-${new Date().toISOString().slice(0,10)}.md`);
+      } else if (act === 'download-recovery-md') {
+        const id = el.dataset.id;
+        await downloadAuthedFile('/api/admin/reports/' + encodeURIComponent(id) + '/recovery.md', `HotGraphic-DISC-Recovery-${id.slice(0,8)}.md`);
+      } else if (act === 'copy-scores') {
+        navigator.clipboard?.writeText(el.dataset.scores || '');
+        const msg = document.getElementById('rep-msg');
+        if (msg) { msg.style.color = 'var(--ok)'; msg.textContent = 'Copied scores: ' + el.dataset.scores; }
+      } else if (act === 'resend-pdf') {
+        await resendReportPdf(el.dataset.id, el.dataset.idx, el);
+      } else if (act === 'refresh-reports') { loadReports(); }
+      else if (act === 'refresh-users') { loadUsers(); }
+      else if (act === 'refresh-feedback') { loadFeedback(); }
+      else if (act === 'refresh-reviews') { loadReviews(); }
+      else if (act === 'refresh-support') { loadSupport(); }
+      else if (act === 'user-upd') {
+        const patch = JSON.parse(el.dataset.patch || '{}');
+        if (patch.trialDays) patch.trialUntil = new Date(Date.now() + patch.trialDays * 86400000).toISOString();
+        delete patch.trialDays;
+        const r = await fetch('/api/admin/users/update', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ userId: el.dataset.uid, ...patch }) });
+        const d = await r.json();
+        const msg = document.getElementById('user-msg');
+        msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+        msg.textContent = r.ok ? 'User updated.' : (d.error || 'Error');
+        loadUsers();
+      } else if (act === 'gen-promos') { await genPromos(); }
+      else if (act === 'copy-unused-promos') {
+        const list = cachedPromos.filter(c => !c.used).map((c, i) => `${i + 1}. ${c.code} — ${promoMagicLink(c.code)}`).join('\n');
+        if (!list) { alert('No unused codes.'); return; }
+        navigator.clipboard?.writeText(list);
+        const msg = document.getElementById('promo-msg');
+        msg.style.color = 'var(--ok)'; msg.textContent = `Copied ${cachedPromos.filter(c=>!c.used).length} unused codes + links.`;
+      } else if (act === 'copy-wa-invite') {
+        const first = cachedPromos.find(c => !c.used && !c.sentTo) || cachedPromos.find(c => !c.used);
+        if (!first) { alert('Generate codes first.'); return; }
+        const txt = `هدية خاصة لك — تقرير تحليل الشخصية المهني والقيادي (DISC) بقيمة 150 ريال مجاناً:\n${promoMagicLink(first.code)}\nكودك الخاص (لاستخدام واحد): ${first.code}`;
+        navigator.clipboard?.writeText(txt);
+        const msg = document.getElementById('promo-msg');
+        msg.style.color = 'var(--ok)'; msg.textContent = `Copied WhatsApp invite for ${first.code}.`;
+      } else if (act === 'promo-send') { await sendPromoEmail(el.dataset.code, el.dataset.idx, el); }
+      else if (act === 'promo-link') {
+        navigator.clipboard?.writeText(promoMagicLink(el.dataset.code));
+        const msg = document.getElementById('promo-msg');
+        msg.style.color = 'var(--ok)'; msg.textContent = 'Copied link for ' + el.dataset.code;
+      } else if (act === 'promo-copy') {
+        navigator.clipboard?.writeText(el.dataset.code);
+        const msg = document.getElementById('promo-msg');
+        msg.style.color = 'var(--ok)'; msg.textContent = 'Copied code ' + el.dataset.code;
+      } else if (act === 'promo-del') {
+        await fetch('/api/admin/promos/' + encodeURIComponent(el.dataset.code), { method: 'DELETE', headers: authHeaders(false) });
+        loadPromos();
+      } else if (act === 'add-directive') { await addDirective(); }
+      else if (act === 'directive-status') {
+        await fetch('/api/admin/directives/' + encodeURIComponent(el.dataset.id), { method: 'PATCH', headers: authHeaders(true), body: JSON.stringify({ status: el.dataset.status }) });
+        loadDirectives();
+      } else if (act === 'directive-del') {
+        await fetch('/api/admin/directives/' + encodeURIComponent(el.dataset.id), { method: 'DELETE', headers: authHeaders(false) });
+        loadDirectives();
+      } else if (act === 'gen-article') { await genArticle(el); }
+      else if (act === 'run-autopilot') { await runAutopilot(el); }
+      else if (act === 'upgrade-art') { await upgradeArt(el.dataset.slug, el); }
+      else if (act === 'del-art') {
+        await fetch('/api/admin/seo/articles/' + encodeURIComponent(el.dataset.id), { method: 'DELETE', headers: authHeaders(false) });
+        loadArticles();
+      } else if (act === 'feedback-status') {
+        await fetch('/api/admin/feedback/' + encodeURIComponent(el.dataset.id), { method: 'PATCH', headers: authHeaders(true), body: JSON.stringify({ status: el.dataset.status }) });
+        loadFeedback();
+      } else if (act === 'review-mod') {
+        const r = await fetch('/api/admin/reviews/' + encodeURIComponent(el.dataset.id), { method: 'POST', headers: authHeaders(true), body: el.dataset.payload || '{}' });
+        const msg = document.getElementById('rev-admin-msg');
+        msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)'; msg.textContent = r.ok ? 'Review updated.' : 'Failed.';
+        loadReviews();
+      } else if (act === 'support-status') {
+        await fetch('/api/admin/support/' + encodeURIComponent(el.dataset.id) + '/status', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ status: el.dataset.status }) });
+        loadSupport();
+      }
+    });
 
     async function unlock() {
       key = document.getElementById('admin-key').value.trim();
-      const result = await loadStats(activeRange);
-      if (!result.ok) {
-        document.getElementById('login-err').textContent =
-          result.status === 503 || result.status === 429
-            ? (result.error || 'Admin temporarily unavailable')
-            : 'Invalid ADMIN_KEY';
+      const res = await loadStats();
+      if (!res.ok) {
+        document.getElementById('login-err').textContent = res.error || 'Invalid ADMIN_KEY';
         return;
       }
       sessionStorage.setItem('disc_admin_key', key);
-      localStorage.removeItem('disc_admin_key');
       document.getElementById('login-err').textContent = '';
       document.getElementById('login-box').style.display = 'none';
+      document.getElementById('top-actions').style.display = 'flex';
       document.getElementById('dash').style.display = 'block';
-      document.getElementById('logout-btn').style.display = 'inline-block';
-      loadReports(); loadUsers(); loadPromos(); loadReviewsAdmin(); loadSupport(); loadArticles();
+      Promise.all([loadReports(), loadUsers(), loadPromos(), loadDirectives(), loadArticles(), loadFeedback(), loadReviews(), loadSupport()]);
     }
 
-    window.logoutAdmin = function() {
-      key = '';
-      sessionStorage.removeItem('disc_admin_key');
-      localStorage.removeItem('disc_admin_key');
-      document.getElementById('admin-key').value = '';
-      document.getElementById('dash').style.display = 'none';
-      document.getElementById('logout-btn').style.display = 'none';
-      document.getElementById('login-box').style.display = 'block';
-    };
-
-    async function loadReviewsAdmin() {
-      const res = await fetch('/api/admin/reviews', { headers: { 'x-admin-key': key } });
-      if (!res.ok) return;
-      const d = await res.json();
-      const list = (d.reviews || []).slice().sort((a, b) => (a.status === 'flagged' ? -1 : 1) - (b.status === 'flagged' ? -1 : 1));
-      const flagged = list.filter(r => r.status === 'flagged').length;
-      const approved = list.filter(r => r.status === 'approved').length;
-      const sum = d.summary || {};
-      document.getElementById('rev-admin-summary').innerHTML =
-        `Total: <strong>${list.length}</strong> · Approved: <strong style="color:#16A34A;">${approved}</strong> · Flagged for Review: <strong style="color:${flagged?'#DC2626':'#737373'};">${flagged}</strong> · Avg: <strong>${sum.avgRating||0}/5</strong> (${sum.accuracyPct||0}% accuracy)` +
-        (sum.summaryEn ? `<div style="margin-top:4px;color:#393747;">🤖 AI Summary: ${esc(sum.summaryEn)}</div>` : '');
-      document.getElementById('reviews-body').innerHTML = list.map(r => {
-        const badge = r.status === 'flagged'
-          ? `<span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">⚠ Flagged</span><div style="font-size:0.72rem;color:#b91c1c;">${esc(r.flagReason||'')}</div>`
-          : r.status === 'hidden'
-            ? `<span style="background:#e2e8f0;color:#475569;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">Hidden</span>`
-            : `<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">✔ Live${r.featured?' ⭐':''}</span>`;
-        return `<tr style="${r.status==='flagged'?'background:#fff7f7;':''}">
-          <td>${badge}</td>
-          <td><strong>${esc(r.displayName)}</strong><div style="font-size:0.76rem;color:var(--muted);">${esc(r.userEmail||'')} · ${esc(r.styleBadge)}</div></td>
-          <td style="white-space:nowrap;">★ ${r.rating}/5<br/><small>Acc: ${r.accuracyRating}/5</small></td>
-          <td style="font-size:0.8rem;">
-            ${r.accuratePoint ? `<div><b>Accurate:</b> ${esc(r.accuratePoint)}</div>` : ''}
-            ${r.attentionPoint ? `<div><b>Attention:</b> ${esc(r.attentionPoint)}</div>` : ''}
-            ${r.actionTaken ? `<div><b>Action:</b> ${esc(r.actionTaken)}</div>` : ''}
-          </td>
-          <td style="white-space:nowrap;">
-            ${r.status !== 'approved' ? `<button class="btn btn-navy" style="padding:4px 8px;font-size:0.76rem;" onclick="modReview('${esc(r.id)}',{status:'approved'})">✔ Approve</button> ` : ''}
-            ${r.status === 'approved' ? `<button class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" onclick="modReview('${esc(r.id)}',{featured:${!r.featured}})">${r.featured?'Unstar':'⭐ Feature'}</button> ` : ''}
-            ${r.status === 'approved' ? `<button class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" onclick="modReview('${esc(r.id)}',{status:'hidden'})">Hide</button> ` : ''}
-            <button class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;color:#dc2626;" onclick="modReview('${esc(r.id)}',{action:'delete'})">✕</button>
-          </td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="5" style="color:var(--muted);">No reader reviews submitted yet.</td></tr>';
+    async function loadAll() {
+      const r = await loadStats();
+      if (!r.ok) return;
+      Promise.all([loadReports(), loadUsers(), loadPromos(), loadDirectives(), loadArticles(), loadFeedback(), loadReviews(), loadSupport()]);
     }
-    window.modReview = async function(id, payload) {
-      const msg = document.getElementById('rev-admin-msg');
-      const res = await fetch('/api/admin/reviews/' + encodeURIComponent(id), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
-        body: JSON.stringify(payload)
-      });
-      const d = await res.json();
-      msg.style.color = res.ok ? '#16a34a' : '#dc2626';
-      msg.textContent = res.ok ? '✔ Updated review & refreshed AI summary!' : ('Error: ' + d.error);
-      loadReviewsAdmin();
-    };
 
-    window.setAnalyticsRange = function(range) {
-      activeRange = range;
-      document.querySelectorAll('#range-pills .range-btn').forEach(b => b.classList.toggle('active', b.dataset.range === range));
-      loadStats(range);
-    };
-
-    async function loadStats(range = '7d') {
-      const res = await fetch('/api/admin/stats?range=' + encodeURIComponent(range), { headers: { 'x-admin-key': key } });
+    async function loadStats() {
+      const res = await fetch('/api/admin/stats?' + buildRangeQuery(), { headers: authHeaders(false) });
       if (!res.ok) {
-        let errMsg = '';
-        try { const errBody = await res.json(); errMsg = errBody?.error || ''; } catch {}
-        return { ok: false, status: res.status, error: errMsg };
+        let err = '';
+        try { err = (await res.json()).error || ''; } catch {}
+        return { ok: false, status: res.status, error: err };
       }
-      const stats = await res.json();
-      const al = stats.alerts24h || { count: 0, byCategory: {}, recent: [] };
-      const wdEl = document.getElementById('watchdog-bar');
-      if (wdEl) {
-        const alertIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
-        const okIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
-        if (al.count > 0) {
-          const cats = Object.entries(al.byCategory || {}).map(([c, n]) => `${esc(c)}: ${n}`).join(' · ');
-          const items = (al.recent || []).slice(0, 5).map(e => `<div style="font-size:0.78rem;margin-top:4px;opacity:0.95;">• <b>${esc(e.category)}</b> (${esc(String(e.at||'').slice(11,16))} UTC) — ${esc(e.message)}</div>`).join('');
-          wdEl.innerHTML = `<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:12px;padding:12px 16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <strong style="display:inline-flex;align-items:center;gap:7px;">${alertIcon}<span>Watchdog Alert: ${al.count} error(s) in the last 24h</span></strong>
-              <span style="font-size:0.8rem;font-weight:700;">${cats}</span>
-            </div>
-            ${items}
-          </div>`;
-        } else {
-          wdEl.innerHTML = `<div style="background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:12px;padding:9px 14px;font-size:0.84rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span style="display:inline-flex;align-items:center;gap:7px;">${okIcon}<span>System Watchdog: Healthy · 0 errors in last 24h (PDF, AI, Email, PayPal)</span></span>
-            <span style="font-weight:500;opacity:0.85;">Storage: ${esc(stats.storage || 'live')}</span>
-          </div>`;
-        }
-      }
-      document.getElementById('kpis').innerHTML = `
-        <div class="kpi"><span>Visits (${esc(range)})</span><strong>${stats.totals.visits}</strong></div>
-        <div class="kpi"><span>DISC Reports (${esc(range)})</span><strong>${stats.totals.reports}</strong></div>
-        <div class="kpi"><span>AI Coach Qs (${esc(range)})</span><strong>${stats.totals.chats}</strong></div>
-        <div class="kpi"><span>Revenue (${esc(range)})</span><strong>$${stats.totals.revenueUsd}</strong></div>`;
+      const s = await res.json();
+      liveLaunchMode = s.launchMode === 'free' ? 'free' : 'paid';
+      const p = s.pulse || { status: 'IDLE', healthScore: 50 };
+      const pCls = p.status === 'ACTIVE' ? 'pulse-active' : p.status === 'LOW PULSE' ? 'pulse-low' : 'pulse-idle';
 
-      // Render Charts with Chart.js
+      document.getElementById('pulse-bar').innerHTML = `
+        <div class="pulse-left">
+          <span class="pulse-badge ${pCls}"><span class="pulse-dot"></span>${esc(p.status)}</span>
+          <span class="health-chip">Health ${p.healthScore}/100</span>
+          <span class="count-pill">24h: ${p.visits24h || 0} visits · ${p.actions24h || 0} reports · ${p.agentProbes24h || 0} AI probes</span>
+          <span class="count-pill ${s.mailerEnabled ? 'tag-ok' : 'alert'}">ZeptoMail: ${s.mailerEnabled ? 'Active' : 'Unconfigured'}</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="count-pill">Mode: <strong>${esc(liveLaunchMode.toUpperCase())}</strong></span>
+          <button class="btn btn-white btn-sm" data-act="toggle-launch-mode">Switch to ${liveLaunchMode === 'paid' ? 'FREE' : 'PAID'}</button>
+        </div>`;
+
+      const al = s.alerts24h || { count: 0, byCategory: {}, recent: [] };
+      document.getElementById('watchdog-bar').innerHTML = al.count > 0
+        ? `<div style="background:var(--warn-bg);border:1px solid #FCA5A5;color:var(--warn);border-radius:12px;padding:11px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="display:inline-flex;align-items:center;gap:7px;">${ICONS.warn}<span>Watchdog Alert: ${al.count} error(s) in last 24h</span></strong>
+              <span style="font-size:0.78rem;font-weight:700;">${Object.entries(al.byCategory || {}).map(([c,n]) => `${esc(c)}: ${n}`).join(' · ')}</span>
+            </div>
+            ${(al.recent || []).slice(0, 5).map(e => `<div style="font-size:0.78rem;margin-top:4px;">- <strong>${esc(e.category)}</strong> (${esc(String(e.at||'').slice(11,16))} UTC): ${esc(e.message)}</div>`).join('')}
+          </div>`
+        : `<div style="background:var(--ok-bg);border:1px solid #BBF7D0;color:var(--ok);border-radius:12px;padding:9px 14px;font-size:0.83rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span style="display:inline-flex;align-items:center;gap:7px;">${ICONS.ok}<span>System Watchdog: Healthy · 0 errors in last 24h (PDF, ZeptoMail, AI, PayPal)</span></span>
+            <span style="font-weight:600;">Solana x402 + MCP Live</span>
+          </div>`;
+
+      const rev = s.revenueSplit || { humanUsd: 0, agentUsd: 0 };
+      const fn = s.agentFunnel || { probes: 0, x402Challenges: 0, paidCalls: 0 };
+      document.getElementById('p1-badges').innerHTML = `
+        <span class="count-pill">${s.totals.visits} visits</span>
+        <span class="count-pill">${s.totals.reports} reports</span>
+        <span class="count-pill">$${Number(s.totals.revenueUsd || 0).toFixed(2)}</span>`;
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><small>Visits (${esc(activeRange)})</small><strong>${s.totals.visits}</strong></div>
+        <div class="kpi"><small>DISC Reports</small><strong>${s.totals.reports}</strong></div>
+        <div class="kpi"><small>AI Coach Qs</small><strong>${s.totals.chats}</strong></div>
+        <div class="kpi accent"><small>Human Rev (PayPal)</small><strong>$${Number(rev.humanUsd || 0).toFixed(2)}</strong></div>
+        <div class="kpi dark"><small>AI-Agent Rev (x402)</small><strong>$${Number(rev.agentUsd || 0).toFixed(2)}</strong></div>`;
+
+      document.getElementById('p1-funnel').innerHTML = `
+        <div><strong>AI Discovery Probes:</strong> ${fn.probes} · <strong>402 Challenges:</strong> ${fn.x402Challenges} · <strong>Paid x402 Calls:</strong> ${fn.paidCalls}</div>`;
+
       if (window.Chart) {
-        const tl = stats.timeline || [];
+        const tl = s.timeline || [];
         const ctx1 = document.getElementById('activity-chart')?.getContext('2d');
         if (ctx1) {
           if (activityChartInst) activityChartInst.destroy();
@@ -347,223 +605,138 @@
               labels: tl.map(t => t.label),
               datasets: [
                 { label: 'Visits', data: tl.map(t => t.visits), backgroundColor: 'rgba(57,55,71,0.22)', borderColor: '#393747', borderWidth: 1.5, borderRadius: 4 },
-                { label: 'DISC Reports', data: tl.map(t => t.reports), type: 'line', borderColor: '#F26F24', backgroundColor: 'rgba(242,111,36,0.14)', borderWidth: 2.5, tension: 0.3, fill: true, pointRadius: 3 }
+                { label: 'Reports', data: tl.map(t => t.reports), type: 'line', borderColor: '#F26F24', backgroundColor: 'rgba(242,111,36,0.14)', borderWidth: 2.5, tension: 0.3, fill: true }
               ]
             },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
-              scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-            }
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
           });
         }
-
-        const pc = stats.discPrimaryCounts || { D: 0, I: 0, S: 0, C: 0 };
+        const pc = s.discPrimaryCounts || { D: 0, I: 0, S: 0, C: 0 };
         const ctx2 = document.getElementById('styles-chart')?.getContext('2d');
         if (ctx2) {
           if (stylesChartInst) stylesChartInst.destroy();
           stylesChartInst = new Chart(ctx2, {
             type: 'doughnut',
             data: {
-              labels: ['D (Dominance)', 'I (Influence)', 'S (Steadiness)', 'C (Conscientious)'],
-              datasets: [{
-                data: [pc.D || 0, pc.I || 0, pc.S || 0, pc.C || 0],
-                backgroundColor: ['#DC2626', '#CA8A04', '#16A34A', '#2563EB'],
-                borderWidth: 2,
-                borderColor: '#ffffff'
-              }]
+              labels: ['D', 'I', 'S', 'C'],
+              datasets: [{ data: [pc.D || 0, pc.I || 0, pc.S || 0, pc.C || 0], backgroundColor: ['#DC2626', '#CA8A04', '#16A34A', '#2563EB'], borderWidth: 2, borderColor: '#FFFFFF' }]
             },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
-            }
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
           });
         }
       }
 
-      const tops = stats.topStyles || [];
-      document.getElementById('top-styles-pills').innerHTML = tops.length
-        ? tops.map(([code, cnt]) => `<span class="style-pill" style="background:${styleBg(code)};">${esc(code)} × ${cnt}</span>`).join('')
-        : '<span style="color:var(--muted);">No style data in this range yet.</span>';
+      document.getElementById('top-styles-pills').innerHTML = (s.topStyles || []).map(([code, cnt]) =>
+        `<span class="style-pill" style="background:${styleBg(code)};">${esc(code)} x ${cnt}</span>`).join('') || '<span style="color:var(--muted);font-size:0.78rem;">No styles yet.</span>';
       return { ok: true };
     }
 
+    let p2Counts = { reports: 0, users: 0, promos: 0 };
+    function refreshP2Badges() {
+      document.getElementById('p2-badges').innerHTML = `
+        <span class="count-pill">${p2Counts.reports} reports</span>
+        <span class="count-pill">${p2Counts.users} users</span>
+        <span class="count-pill">${p2Counts.promos} codes</span>`;
+    }
+
     async function loadReports() {
-      const res = await fetch('/api/admin/reports?limit=150', { headers: { 'x-admin-key': key } });
+      const res = await fetch('/api/admin/reports?limit=150', { headers: authHeaders(false) });
       if (!res.ok) return;
-      const d = await res.json();
-      cachedReports = d.reports || [];
+      cachedReports = (await res.json()).reports || [];
+      p2Counts.reports = cachedReports.length;
+      refreshP2Badges();
       renderReportsTable();
     }
 
-    window.renderReportsTable = function() {
+    function renderReportsTable() {
       const q = (document.getElementById('rep-search')?.value || '').trim().toLowerCase();
-      const list = q
-        ? cachedReports.filter(r =>
-            (r.person_name || '').toLowerCase().includes(q) ||
-            (r.user_email || '').toLowerCase().includes(q) ||
-            (r.style_code || '').toLowerCase().includes(q) ||
-            (r.scores_text || '').toLowerCase().includes(q)
-          )
-        : cachedReports;
+      const list = q ? cachedReports.filter(r =>
+        (r.person_name || '').toLowerCase().includes(q) || (r.user_email || '').toLowerCase().includes(q) || (r.style_code || '').toLowerCase().includes(q)
+      ) : cachedReports;
       document.getElementById('reports-body').innerHTML = list.map((r, idx) => `
         <tr>
-          <td style="white-space:nowrap;color:var(--muted);font-size:0.8rem;">${esc(String(r.created_at || '').slice(0, 16).replace('T', ' '))}</td>
-          <td>
-            <strong>${esc(r.person_name)}</strong>
-            <div style="font-size:0.78rem;color:var(--muted);">${esc(r.user_email || 'Guest')} · ${esc(r.focus)}</div>
-          </td>
+          <td style="white-space:nowrap;color:var(--muted);">${esc(String(r.created_at || '').slice(0,16).replace('T',' '))}</td>
+          <td><strong>${esc(r.person_name)}</strong><div style="font-size:0.75rem;color:var(--muted);">${esc(r.user_email || 'Guest')} · ${esc(r.focus)}</div></td>
           <td><span class="style-pill" style="background:${styleBg(r.style_code)};">${esc(r.style_code)}</span></td>
           <td>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="score-mono">${esc(r.scores_text || '—')}</span>
-              ${r.scores_text ? `<button class="btn btn-outline" style="padding:3px 7px;font-size:0.75rem;" onclick="copyReportScores('${esc(r.scores_text)}')">📋</button>` : ''}
-            </div>
+            <span class="score-mono">${esc(r.scores_text || '-')}</span>
+            ${r.scores_text ? `<button class="btn btn-white btn-sm" data-act="copy-scores" data-scores="${esc(r.scores_text)}">Copy</button>` : ''}
           </td>
           <td>
             <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-              <input id="rep-em-${idx}" type="email" value="${esc(r.user_email || '')}" placeholder="recipient@email.com" style="min-width:175px;padding:5px 8px;font-size:0.8rem;" />
-              <button class="btn btn-orange" id="rep-send-btn-${idx}" style="padding:5px 10px;font-size:0.78rem;white-space:nowrap;" onclick="resendReportPdf('${esc(r.id)}', ${idx})">📧 Send PDF</button>
+              <button class="btn btn-dark btn-sm" data-act="download-recovery-md" data-id="${esc(r.id)}">.md</button>
+              <input id="rep-em-${idx}" type="email" value="${esc(r.user_email || '')}" placeholder="email@domain.com" style="min-width:155px;padding:5px 7px;font-size:0.78rem;" />
+              <button class="btn btn-orange btn-sm" data-act="resend-pdf" data-id="${esc(r.id)}" data-idx="${idx}">Send PDF</button>
             </div>
           </td>
-        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted);">No saved reports found yet.</td></tr>';
-    };
-
-    window.copyReportScores = function(txt) {
-      navigator.clipboard?.writeText(txt).then(() => {
-        const msg = document.getElementById('rep-msg');
-        msg.style.color = '#16a34a';
-        msg.textContent = '📋 Copied scores: ' + txt;
-      });
-    };
-
-    window.resendReportPdf = async function(id, idx) {
-      const emailEl = document.getElementById('rep-em-' + idx);
-      const btnEl = document.getElementById('rep-send-btn-' + idx);
-      const msg = document.getElementById('rep-msg');
-      const email = (emailEl?.value || '').trim();
-      if (!email || !email.includes('@')) {
-        msg.style.color = '#dc2626';
-        msg.textContent = '⚠ Enter a valid email address first.';
-        emailEl?.focus();
-        return;
-      }
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ PDF...'; }
-      msg.style.color = '#393747';
-      msg.textContent = `Generating Executive PDF (with live QR codes) & sending to ${email} (~8–15s)...`;
-      try {
-        const res = await fetch('/api/admin/reports/' + encodeURIComponent(id) + '/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
-          body: JSON.stringify({ email })
-        });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.error || 'Failed to send PDF');
-        msg.style.color = '#16a34a';
-        msg.textContent = `✅ Sent ${d.filename} (${d.pages || '?'} pages) to ${d.to}!`;
-      } catch (err) {
-        msg.style.color = '#dc2626';
-        msg.textContent = '⚠ ' + err.message;
-      } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '📧 Send PDF'; }
-      }
-    };
-
-    let cachedPromos = [];
-    const SITE_ORIGIN = window.location.origin;
-    function promoMagicLink(code) { return `${SITE_ORIGIN}/?code=${encodeURIComponent(code)}`; }
-
-    async function loadPromos() {
-      const res = await fetch('/api/admin/promos', { headers: { 'x-admin-key': key } });
-      const d = await res.json();
-      cachedPromos = d.codes || [];
-      const used = cachedPromos.filter(c => c.used).length;
-      const sentPending = cachedPromos.filter(c => !c.used && c.sentTo).length;
-      const unsent = cachedPromos.length - used - sentPending;
-      document.getElementById('promo-summary').textContent = `Total: ${cachedPromos.length} · Unsent Available: ${unsent} · Sent (Awaiting Use): ${sentPending} · Redeemed: ${used}`;
-      document.getElementById('promos-body').innerHTML = cachedPromos.map((c, idx) => {
-        const statusHtml = c.used
-          ? `<span style="color:#64748b;">✔ Used by ${esc(c.usedByEmail || 'user')} (${String(c.usedAt||'').slice(0,10)})</span>`
-          : c.sentTo
-            ? `<span style="color:#2563eb;font-weight:700;">📨 Sent to ${esc(c.sentTo)}</span>`
-            : `<span style="color:#16a34a;font-weight:700;">✅ Available</span>`;
-        const sendCell = c.used
-          ? `<span style="color:var(--muted);font-size:0.82rem;">Already redeemed</span>`
-          : `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-               <input id="promo-em-${idx}" type="email" value="${esc(c.sentTo || '')}" placeholder="relative@email.com" style="min-width:185px;padding:6px 9px;font-size:0.82rem;" />
-               <button class="btn btn-orange" id="promo-send-btn-${idx}" style="padding:6px 10px;font-size:0.8rem;" onclick="sendPromoEmail('${esc(c.code)}', ${idx})">${c.sentTo ? '📧 Resend' : '📧 Send'}</button>
-             </div>`;
-        return `<tr>
-          <td>
-            <strong style="font-family:monospace;font-size:0.94rem;">${esc(c.code)}</strong>
-            <div style="font-size:0.74rem;color:var(--muted);">${esc(c.label || 'Gift')} · +${c.credits || 1} cr</div>
-          </td>
-          <td>${sendCell}</td>
-          <td>${statusHtml}</td>
-          <td style="white-space:nowrap;">
-            ${!c.used ? `<button class="btn btn-outline" style="padding:5px 8px;font-size:0.78rem;" onclick="copyPromoLink('${esc(c.code)}')" title="Copy built-in magic link">🔗 Link</button> ` : ''}
-            ${!c.used ? `<button class="btn btn-outline" style="padding:5px 8px;font-size:0.78rem;" onclick="copyRawCode('${esc(c.code)}')" title="Copy raw code">Copy</button> ` : ''}
-            <button class="btn btn-outline" style="padding:5px 8px;font-size:0.78rem;color:#dc2626;" onclick="delPromo('${esc(c.code)}')">✕</button>
-          </td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="4" style="color:var(--muted);">No gift codes generated yet. Click "Generate Unique Codes" to create 50 one-use codes!</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted);">No saved reports found.</td></tr>';
     }
 
-    window.copyPromoLink = function(code) {
-      const link = promoMagicLink(code);
-      navigator.clipboard?.writeText(link).then(() => {
-        const msg = document.getElementById('promo-msg');
-        msg.style.color = '#16a34a';
-        msg.textContent = `🔗 Copied built-in gift link: ${link}`;
-      });
-    };
-    window.copyRawCode = function(code) {
-      navigator.clipboard?.writeText(code).then(() => {
-        const msg = document.getElementById('promo-msg');
-        msg.style.color = '#16a34a';
-        msg.textContent = `📋 Copied code: ${code}`;
-      });
-    };
-    window.sendPromoEmail = async function(code, idx) {
-      const emailEl = document.getElementById('promo-em-' + idx);
-      const btnEl = document.getElementById('promo-send-btn-' + idx);
-      const msg = document.getElementById('promo-msg');
-      const email = (emailEl?.value || '').trim();
-      if (!email || !email.includes('@')) {
-        msg.style.color = '#dc2626';
-        msg.textContent = '⚠ Please type a valid email address first.';
-        emailEl?.focus();
-        return;
-      }
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳...'; }
-      msg.style.color = '#393747';
-      msg.textContent = `Sending gift code ${code} + built-in link to ${email}...`;
+    async function resendReportPdf(id, idx, btn) {
+      const email = (document.getElementById('rep-em-' + idx)?.value || '').trim();
+      const msg = document.getElementById('rep-msg');
+      if (!email || !email.includes('@')) { msg.style.color = 'var(--warn)'; msg.textContent = 'Enter a valid email first.'; return; }
+      btn.disabled = true; btn.textContent = 'Sending...';
       try {
-        const res = await fetch('/api/admin/promos/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
-          body: JSON.stringify({ code, email })
-        });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.error || 'Failed to send');
-        msg.style.color = '#16a34a';
-        msg.textContent = `✅ Sent ${code} with built-in link to ${email}!`;
-        loadPromos();
-      } catch (err) {
-        msg.style.color = '#dc2626';
-        msg.textContent = '⚠ ' + err.message;
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '📧 Send'; }
-      }
-    };
-    window.genPromos = async function() {
+        const r = await fetch('/api/admin/reports/' + encodeURIComponent(id) + '/send', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ email }) });
+        const d = await r.json();
+        msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+        msg.textContent = r.ok ? `Sent ${d.filename} (${d.pages} pages) to ${d.to}.` : (d.error || 'Failed');
+      } finally { btn.disabled = false; btn.textContent = 'Send PDF'; }
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/admin/users', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const users = (await res.json()).users || [];
+      p2Counts.users = users.length;
+      refreshP2Badges();
+      document.getElementById('users-body').innerHTML = users.map(u => {
+        const trialActive = u.trial_until && new Date(u.trial_until).getTime() > Date.now();
+        const badge = u.is_vip ? '<span class="tag tag-agent">VIP Unlimited</span>' : trialActive ? `<span class="tag tag-ok">Trial (${esc(String(u.trial_until).slice(0,10))})</span>` : '<span class="tag">Standard</span>';
+        return `<tr>
+          <td><strong>${esc(u.user_email || u.user_id)}</strong></td>
+          <td>${badge}</td>
+          <td><strong>${u.credits ?? 0}</strong></td>
+          <td>${u.match_credits ?? 0}</td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn ${u.is_vip ? 'btn-white' : 'btn-orange'} btn-sm" data-act="user-upd" data-uid="${esc(u.user_id)}" data-patch='${JSON.stringify({ isVip: !u.is_vip })}'>${u.is_vip ? 'Remove VIP' : 'Make VIP'}</button>
+            <button class="btn btn-dark btn-sm" data-act="user-upd" data-uid="${esc(u.user_id)}" data-patch='{"trialDays":7}'>+7d Trial</button>
+            <button class="btn btn-white btn-sm" data-act="user-upd" data-uid="${esc(u.user_id)}" data-patch='${JSON.stringify({ credits: (u.credits || 0) + 1 })}'>+1 Pt</button>
+            <button class="btn btn-white btn-sm" data-act="user-upd" data-uid="${esc(u.user_id)}" data-patch='${JSON.stringify({ credits: (u.credits || 0) + 5 })}'>+5 Pts</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:var(--muted);">No signed-in users yet.</td></tr>';
+    }
+
+    async function loadPromos() {
+      const res = await fetch('/api/admin/promos', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      cachedPromos = (await res.json()).codes || [];
+      p2Counts.promos = cachedPromos.length;
+      refreshP2Badges();
+      const used = cachedPromos.filter(c => c.used).length;
+      const sent = cachedPromos.filter(c => !c.used && c.sentTo).length;
+      document.getElementById('promo-summary').textContent = `Total: ${cachedPromos.length} · Available: ${cachedPromos.length - used - sent} · Sent: ${sent} · Redeemed: ${used}`;
+      document.getElementById('promos-body').innerHTML = cachedPromos.map((c, idx) => {
+        const st = c.used ? `<span class="tag">Used by ${esc(c.usedByEmail || 'user')}</span>` : c.sentTo ? `<span class="tag tag-agent">Sent to ${esc(c.sentTo)}</span>` : '<span class="tag tag-ok">Available</span>';
+        const sendCell = c.used ? '<span style="color:var(--muted);">Redeemed</span>' : `<div style="display:flex;gap:5px;flex-wrap:wrap;"><input id="promo-em-${idx}" type="email" value="${esc(c.sentTo || '')}" placeholder="relative@email.com" style="min-width:160px;padding:5px 7px;font-size:0.78rem;" /><button class="btn btn-orange btn-sm" data-act="promo-send" data-code="${esc(c.code)}" data-idx="${idx}">${c.sentTo ? 'Resend' : 'Send'}</button></div>`;
+        return `<tr>
+          <td><strong style="font-family:monospace;">${esc(c.code)}</strong><div style="font-size:0.72rem;color:var(--muted);">${esc(c.label || 'Gift')} · +${c.credits || 1} cr</div></td>
+          <td>${sendCell}</td>
+          <td>${st}</td>
+          <td style="white-space:nowrap;">
+            ${!c.used ? `<button class="btn btn-white btn-sm" data-act="promo-link" data-code="${esc(c.code)}">Link</button> <button class="btn btn-white btn-sm" data-act="promo-copy" data-code="${esc(c.code)}">Copy</button> ` : ''}
+            <button class="btn btn-danger btn-sm" data-act="promo-del" data-code="${esc(c.code)}">Delete</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="4" style="color:var(--muted);">No gift codes yet.</td></tr>';
+    }
+
+    async function genPromos() {
       const msg = document.getElementById('promo-msg');
-      msg.style.color = '#393747';
-      msg.textContent = 'Generating unique one-use codes...';
-      const res = await fetch('/api/admin/promos/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+      const r = await fetch('/api/admin/promos/generate', {
+        method: 'POST', headers: authHeaders(true),
         body: JSON.stringify({
           count: +document.getElementById('promo-count').value || 50,
           credits: +document.getElementById('promo-credits').value || 1,
@@ -571,123 +744,191 @@
           prefix: document.getElementById('promo-prefix').value || 'HG'
         })
       });
-      const d = await res.json();
-      msg.style.color = res.ok ? '#16a34a' : '#dc2626';
-      msg.textContent = res.ok ? `✔ Generated ${d.count} unique single-use codes!` : ('Error: ' + d.error);
+      const d = await r.json();
+      msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+      msg.textContent = r.ok ? `Generated ${d.count} unique single-use codes.` : (d.error || 'Error');
       loadPromos();
-    };
-    window.copyUnusedPromos = function() {
-      const list = cachedPromos.filter(c => !c.used).map((c, i) => `${i + 1}. ${c.code} — ${promoMagicLink(c.code)}`).join('\n');
-      if (!list) { alert('No unused codes to copy.'); return; }
-      navigator.clipboard?.writeText(list).then(() => {
-        document.getElementById('promo-msg').style.color = '#16a34a';
-        document.getElementById('promo-msg').textContent = `📋 Copied ${cachedPromos.filter(c=>!c.used).length} unused codes + built-in links!`;
-      });
-    };
-    window.copyWhatsAppInvite = function() {
-      const first = cachedPromos.find(c => !c.used && !c.sentTo) || cachedPromos.find(c => !c.used);
-      if (!first) { alert('Generate codes first.'); return; }
-      const link = promoMagicLink(first.code);
-      const txt = `🎁 هدية خاصة لك — تقرير تحليل الشخصية المهني والقيادي (DISC) بقيمة 150 ريال مجاناً!\n\nاضغط على رابط الهدية المباشر (الكود مدمج تلقائياً):\n${link}\n\nكودك الخاص (لاستخدام واحد فقط): ${first.code}\n\nسجّل الدخول بحساب Google وسيُفعّل تقريرك المجاني فوراً، وبمجرد إكمال الـ24 سؤالاً سيصلك تقريرك التنفيذي الكامل (PDF) على بريدك الإلكتروني مباشرة ✨`;
-      navigator.clipboard?.writeText(txt).then(() => {
-        document.getElementById('promo-msg').style.color = '#16a34a';
-        document.getElementById('promo-msg').textContent = `💬 Copied ready WhatsApp invite with built-in link for ${first.code}!`;
-      });
-    };
-    window.delPromo = async (code) => {
-      await fetch('/api/admin/promos/' + encodeURIComponent(code), { method: 'DELETE', headers: { 'x-admin-key': key } });
-      loadPromos();
-    };
-
-    async function loadUsers() {
-      const res = await fetch('/api/admin/users', { headers: { 'x-admin-key': key } });
-      const d = await res.json();
-      const users = d.users || [];
-      document.getElementById('users-body').innerHTML = users.map(u => {
-        const trialActive = u.trial_until && new Date(u.trial_until).getTime() > Date.now();
-        const badge = u.is_vip ? '👑 VIP' : trialActive ? `🎁 Trial (${String(u.trial_until).slice(0,10)})` : 'Standard';
-        return `<tr>
-          <td>${esc(u.user_email || u.user_id)}</td>
-          <td><strong>${badge}</strong></td>
-          <td>${u.credits}</td>
-          <td>${u.match_credits}</td>
-          <td style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button class="btn btn-navy" onclick="updUser('${esc(u.user_id)}',{isVip:${!u.is_vip}})">${u.is_vip ? 'Remove VIP' : '👑 Make VIP'}</button>
-            <button class="btn btn-outline" onclick="grantTrial('${esc(u.user_id)}')">🎁 +7d Trial</button>
-            <button class="btn btn-outline" onclick="updUser('${esc(u.user_id)}',{credits:${(u.credits||0)+5}})">+5 Pts</button>
-          </td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="5">No signed-in users yet.</td></tr>';
     }
 
-    window.grantTrial = (userId) => updUser(userId, { trialUntil: new Date(Date.now() + 7*86400000).toISOString() });
-    window.updUser = async function(userId, body) {
-      const res = await fetch('/api/admin/users/update', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
-        body: JSON.stringify({ userId, ...body })
-      });
-      const d = await res.json();
-      document.getElementById('user-msg').textContent = res.ok ? '✔ Updated!' : ('Error: ' + d.error);
-      loadUsers();
-    };
-
-    async function loadSupport() {
-      const res = await fetch('/api/admin/support', { headers: { 'x-admin-key': key } });
-      const d = await res.json();
-      document.getElementById('support-list').innerHTML = (d.messages || []).map(m => `
-        <div class="row">
-          <div><strong>[${esc(m.category)}] ${esc(m.name)} (${esc(m.email)})</strong><div>${esc(m.message)}</div></div>
-          <button class="btn btn-outline" onclick="resolveMsg('${esc(m.id)}')">${m.status === 'resolved' ? '✔ Resolved' : 'Mark Resolved'}</button>
-        </div>`).join('') || '<div style="color:var(--muted);">No support messages yet.</div>';
+    async function sendPromoEmail(code, idx, btn) {
+      const email = (document.getElementById('promo-em-' + idx)?.value || '').trim();
+      const msg = document.getElementById('promo-msg');
+      if (!email || !email.includes('@')) { msg.style.color = 'var(--warn)'; msg.textContent = 'Enter a valid email first.'; return; }
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const r = await fetch('/api/admin/promos/send', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ code, email }) });
+        const d = await r.json();
+        msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+        msg.textContent = r.ok ? `Sent ${code} to ${email}.` : (d.error || 'Failed');
+        loadPromos();
+      } finally { btn.disabled = false; }
     }
-    window.resolveMsg = async (id) => {
-      await fetch('/api/admin/support/' + encodeURIComponent(id) + '/status', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ status: 'resolved' }) });
-      loadSupport();
-    };
+
+    let p3Counts = { queued: 0, articles: 0 };
+    function refreshP3Badges() {
+      document.getElementById('p3-badges').innerHTML = `<span class="count-pill">${p3Counts.queued} queued</span><span class="count-pill">${p3Counts.articles} articles</span>`;
+    }
+
+    async function loadDirectives() {
+      const res = await fetch('/api/admin/directives', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const list = (await res.json()).directives || [];
+      p3Counts.queued = list.filter(x => x.status === 'queued').length;
+      document.getElementById('directives-list').innerHTML = list.map(d => `
+        <div class="row-item">
+          <div>
+            <span class="tag">${esc(d.directive_type)}</span>
+            <span class="tag">${esc(d.language)}</span>
+            <span class="tag ${d.status === 'done' ? 'tag-ok' : ''}">${esc(d.status)}</span>
+            <strong style="margin-inline-start:6px;">${esc(d.title)}</strong>
+            ${d.notes ? `<div style="font-size:0.78rem;color:var(--muted);">${esc(d.notes)}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:5px;">
+            ${d.status !== 'done' ? `<button class="btn btn-white btn-sm" data-act="directive-status" data-id="${esc(d.id)}" data-status="done">Mark Done</button>` : ''}
+            <button class="btn btn-danger btn-sm" data-act="directive-del" data-id="${esc(d.id)}">Delete</button>
+          </div>
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No directives queued yet.</div>';
+      refreshP3Badges();
+    }
+
+    async function addDirective() {
+      const msg = document.getElementById('dir-msg');
+      const r = await fetch('/api/admin/directives', {
+        method: 'POST', headers: authHeaders(true),
+        body: JSON.stringify({
+          directiveType: document.getElementById('dir-type').value,
+          language: document.getElementById('dir-lang').value,
+          title: document.getElementById('dir-title').value,
+          notes: document.getElementById('dir-notes').value
+        })
+      });
+      const d = await r.json();
+      msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+      msg.textContent = r.ok ? 'Directive queued.' : (d.error || 'Error');
+      if (r.ok) { document.getElementById('dir-title').value = ''; document.getElementById('dir-notes').value = ''; loadDirectives(); }
+    }
 
     async function loadArticles() {
-      const res = await fetch('/api/admin/seo/articles', { headers: { 'x-admin-key': key } });
-      const d = await res.json();
-      document.getElementById('seo-list').innerHTML = (d.articles || []).map(a => `
-        <div class="row">
-          <a href="/articles/${encodeURIComponent(a.slug)}" target="_blank" style="font-weight:700;color:var(--navy);">${esc(a.title)} ↗</a>
+      const res = await fetch('/api/admin/seo/articles', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const list = (await res.json()).articles || [];
+      document.getElementById('seo-list').innerHTML = list.map(a => `
+        <div class="row-item">
+          <a href="/articles/${encodeURIComponent(a.slug)}" target="_blank" style="font-weight:700;color:var(--charcoal);text-decoration:none;">${esc(a.title)}</a>
           <div style="display:flex;gap:6px;">
-            <button class="btn btn-outline" onclick="upgradeArt('${esc(a.slug)}')">↻ Upgrade</button>
-            <button class="btn btn-outline" style="color:#dc2626;" onclick="delArt('${esc(a.id || a.slug)}')">Delete</button>
+            <button class="btn btn-white btn-sm" data-act="upgrade-art" data-slug="${esc(a.slug)}">Upgrade</button>
+            <button class="btn btn-danger btn-sm" data-act="del-art" data-id="${esc(a.id || a.slug)}">Delete</button>
           </div>
-        </div>`).join('') || '<div style="color:var(--muted);">No articles published yet.</div>';
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No articles yet.</div>';
+      p3Counts.articles = list.length;
+      refreshP3Badges();
     }
-    window.genArticle = async function() {
+
+    async function genArticle(btn) {
       const msg = document.getElementById('seo-msg');
-      msg.textContent = 'Writing article with Gemini (15–25s)...';
-      const res = await fetch('/api/admin/seo/generate', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
-        body: JSON.stringify({ topic: document.getElementById('seo-topic').value, language: document.getElementById('seo-lang').value })
-      });
-      const d = await res.json();
-      msg.innerHTML = res.ok ? `Published! <a href="${esc(d.url)}" target="_blank">Open ↗</a>` : ('Error: ' + esc(d.error));
-      loadArticles();
-    };
-    window.runAutopilot = async function() {
+      btn.disabled = true; msg.style.color = 'var(--charcoal)'; msg.textContent = 'Generating article...';
+      try {
+        const r = await fetch('/api/admin/seo/generate', {
+          method: 'POST', headers: authHeaders(true),
+          body: JSON.stringify({ topic: document.getElementById('seo-topic').value, language: document.getElementById('seo-lang').value })
+        });
+        const d = await r.json();
+        msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+        msg.innerHTML = r.ok ? `Published! <a href="${esc(d.url)}" target="_blank">Open</a>` : esc(d.error || 'Failed');
+        loadArticles();
+      } finally { btn.disabled = false; }
+    }
+
+    async function runAutopilot(btn) {
       const msg = document.getElementById('seo-msg');
-      msg.textContent = 'Running 1 autonomous SEO article...';
-      const res = await fetch('/api/admin/seo/autopilot-step', { method: 'POST', headers: { 'x-admin-key': key } });
+      btn.disabled = true; msg.style.color = 'var(--charcoal)'; msg.textContent = 'Running autopilot article...';
+      try {
+        const r = await fetch('/api/admin/seo/autopilot-step', { method: 'POST', headers: authHeaders(false) });
+        const d = await r.json();
+        msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)';
+        msg.innerHTML = r.ok ? `Published! <a href="${esc(d.url)}" target="_blank">Open</a>` : esc(d.error || 'Failed');
+        loadArticles();
+      } finally { btn.disabled = false; }
+    }
+
+    async function upgradeArt(slug, btn) {
+      btn.disabled = true; btn.textContent = 'Upgrading...';
+      try {
+        await fetch('/api/admin/seo/upgrade/' + encodeURIComponent(slug), { method: 'POST', headers: authHeaders(false) });
+        loadArticles();
+      } finally { btn.disabled = false; btn.textContent = 'Upgrade'; }
+    }
+
+    let p4Counts = { fb: 0, sup: 0, flagged: 0 };
+    function refreshP4Badges() {
+      const open = p4Counts.fb + p4Counts.sup + p4Counts.flagged;
+      document.getElementById('p4-badges').innerHTML = `
+        <span class="count-pill ${open ? 'alert' : ''}">${open} open items</span>
+        <span class="count-pill">${p4Counts.fb} voice</span>
+        <span class="count-pill">${p4Counts.sup} support</span>`;
+    }
+
+    async function loadFeedback() {
+      const res = await fetch('/api/admin/feedback', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const list = (await res.json()).items || [];
+      p4Counts.fb = list.filter(x => x.status === 'open').length;
+      refreshP4Badges();
+      document.getElementById('feedback-list').innerHTML = list.map(f => `
+        <div class="row-item">
+          <div style="flex:1;">
+            <span class="tag ${f.client_type === 'ai_agent' ? 'tag-agent' : ''}">${esc(f.client_type)}</span>
+            <span class="tag">${esc(f.category)}</span>
+            <span class="tag ${f.status === 'open' ? 'tag-warn' : 'tag-ok'}">${esc(f.status)}</span>
+            <strong style="margin-inline-start:6px;">${esc(f.agent_name || f.user_email || 'Guest')}</strong>
+            <span style="font-size:0.75rem;color:var(--muted);"> · ${esc(f.route || '/')} · ${esc(String(f.created_at||'').slice(0,16).replace('T',' '))}</span>
+            <div style="margin-top:4px;font-size:0.84rem;">${esc(f.message)}</div>
+          </div>
+          <button class="btn btn-white btn-sm" data-act="feedback-status" data-id="${esc(f.id)}" data-status="${f.status === 'open' ? 'resolved' : 'open'}">${f.status === 'open' ? 'Resolve' : 'Reopen'}</button>
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No human or AI-agent feedback submitted yet.</div>';
+    }
+
+    async function loadReviews() {
+      const res = await fetch('/api/admin/reviews', { headers: authHeaders(false) });
+      if (!res.ok) return;
       const d = await res.json();
-      msg.innerHTML = res.ok ? `Published! <a href="${esc(d.url)}" target="_blank">Open ↗</a>` : ('Error: ' + esc(d.error));
-      loadArticles();
-    };
-    window.upgradeArt = async function(slug) {
-      const msg = document.getElementById('seo-msg');
-      msg.textContent = `Upgrading ${slug}...`;
-      const res = await fetch('/api/admin/seo/upgrade/' + encodeURIComponent(slug), { method: 'POST', headers: { 'x-admin-key': key } });
-      const d = await res.json();
-      msg.innerHTML = res.ok ? `Upgraded! <a href="${esc(d.url)}" target="_blank">Open ↗</a>` : ('Error: ' + esc(d.error));
-      loadArticles();
-    };
-    window.delArt = async (id) => {
-      await fetch('/api/admin/seo/articles/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-key': key } });
-      loadArticles();
-    };
+      const list = d.reviews || [];
+      p4Counts.flagged = list.filter(r => r.status === 'flagged').length;
+      refreshP4Badges();
+      document.getElementById('rev-admin-summary').textContent = `Total: ${list.length} · Approved: ${list.filter(r=>r.status==='approved').length} · Flagged: ${p4Counts.flagged}`;
+      document.getElementById('reviews-body').innerHTML = list.map(r => `<tr>
+        <td><span class="tag ${r.status === 'flagged' ? 'tag-warn' : r.status === 'approved' ? 'tag-ok' : ''}">${esc(r.status)}</span></td>
+        <td><strong>${esc(r.displayName)}</strong><div style="font-size:0.74rem;color:var(--muted);">${esc(r.accuratePoint || '')}</div></td>
+        <td>${r.rating}/5</td>
+        <td style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${r.status !== 'approved' ? `<button class="btn btn-dark btn-sm" data-act="review-mod" data-id="${esc(r.id)}" data-payload='{"status":"approved"}'>Approve</button>` : ''}
+          <button class="btn btn-white btn-sm" data-act="review-mod" data-id="${esc(r.id)}" data-payload='${JSON.stringify({ featured: !r.featured })}'>${r.featured ? 'Unfeature' : 'Feature'}</button>
+          <button class="btn btn-danger btn-sm" data-act="review-mod" data-id="${esc(r.id)}" data-payload='{"action":"delete"}'>Delete</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No reviews yet.</td></tr>';
+    }
+
+    async function loadSupport() {
+      const res = await fetch('/api/admin/support', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const list = (await res.json()).messages || [];
+      p4Counts.sup = list.filter(m => m.status !== 'resolved').length;
+      refreshP4Badges();
+      document.getElementById('support-list').innerHTML = list.map(m => `
+        <div class="row-item">
+          <div style="flex:1;">
+            <span class="tag ${m.status === 'resolved' ? 'tag-ok' : 'tag-warn'}">${esc(m.category)} · ${esc(m.status || 'open')}</span>
+            <strong style="margin-inline-start:6px;">${esc(m.name || m.email || 'Guest')}</strong>
+            <div style="margin-top:4px;font-size:0.83rem;">${esc(m.message)}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            ${m.email ? `<a class="btn btn-white btn-sm" href="mailto:${encodeURIComponent(m.email)}">Email</a>` : ''}
+            <button class="btn btn-dark btn-sm" data-act="support-status" data-id="${esc(m.id)}" data-status="${m.status === 'resolved' ? 'open' : 'resolved'}">${m.status === 'resolved' ? 'Reopen' : 'Resolve'}</button>
+          </div>
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No support messages yet.</div>';
+    }
+
+    if (key) { document.getElementById('admin-key').value = key; unlock(); }
   </script>
 </body>
 </html>
