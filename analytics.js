@@ -62,6 +62,15 @@ export function trackError({ category = "http_5xx", route = "", message = "", us
   });
 }
 
+export function trackAgentDiscovery(req, { endpoint = "", status = 200, details = "" } = {}) {
+  const ua = String(req?.headers?.["user-agent"] || "").slice(0, 80);
+  logEvent("agent_discovery", {
+    mode: status === 402 ? "x402_challenge" : "agent_probe",
+    styleCode: String(endpoint || "").slice(0, 64),
+    meta: { status, ua, details: String(details || "").slice(0, 140) }
+  });
+}
+
 function pad2(n) {
   return String(n).padStart(2, "0");
 }

@@ -14,6 +14,8 @@ import { CORE_STYLES } from "./disc-data.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
+import { computeDiscScoreMicro, computeDiscTeamMatrixMicro } from "./disc-micro.js";
+import { registerDiscMcpRoutes } from "./mcp-server.js";
 import { getNasserSamplePdfBuffer, getNasserSampleReport, renderNasserSamplePageHtml } from "./disc-sample.js";
 import { computeReviewMetrics, moderateReviewWithAI, summarizeReviewsWithAI } from "./reviews-agent.js";
 import { getLastEmailStatus, isMailerConfigured, queueReportEmail, sendGiftInviteEmail, sendReportEmailNow, sendTestEmail, verifyMailerConnection } from "./mailer.js";
@@ -55,7 +57,7 @@ import {
   updateSupportMessageStatus
 } from "./db.js";
 import { capturePayPalOrder, createPayPalOrder, getPublicPayPalConfig, isPayPalConfigured } from "./paypal.js";
-import { getAnalyticsSummary, trackChat, trackError, trackPayment, trackReport, trackVisit } from "./analytics.js";
+import { getAnalyticsSummary, trackAgentDiscovery, trackChat, trackError, trackPayment, trackReport, trackVisit } from "./analytics.js";
 import { hasAnyAiKey } from "./ai-failover.js";
 import {
   generateDiscSeoArticleWithGemini,
@@ -80,6 +82,9 @@ const SOLANA_FACILITATOR_URL = (process.env.SOLANA_FACILITATOR_URL || "https://f
 const DISC_PRICE = process.env.DISC_X402_PRICE || "$0.50";
 const MATCH_PRICE = process.env.DISC_MATCH_X402_PRICE || "$0.50";
 const CHAT_PRICE = process.env.DISC_CHAT_X402_PRICE || "$0.10";
+const SCORE_MICRO_PRICE = process.env.DISC_SCORE_X402_PRICE || "$0.05";
+const TEAM_MATRIX_PRICE = process.env.DISC_TEAM_MATRIX_X402_PRICE || "$0.25";
+const PDF_X402_PRICE = process.env.DISC_PDF_X402_PRICE || "$0.50";
 
 let x402Middleware = (_req, res) => res.status(503).json({ error: "x402 middleware unavailable" });
 let x402Ready = false;
@@ -89,6 +94,18 @@ if (SOLANA_PAY_TO) {
     const accepts = (price) => [{ scheme: "exact", price, network: SOLANA_NETWORK, payTo: SOLANA_PAY_TO }];
     x402Middleware = paymentMiddlewareFromConfig(
       {
+        "POST /disc-score": {
+          accepts: accepts(SCORE_MICRO_PRICE),
+          description: "Fast deterministic <15ms psychometric DISC scoring from 24 answers or direct scores — Adapted & Natural graphs (1-99), burnout stretch shifts, 8-Zone wheel coordinates, 12 behavioral tendencies & optional SVG ($0.05 USDC)"
+        },
+        "POST /disc-team-matrix": {
+          accepts: accepts(TEAM_MATRIX_PRICE),
+          description: "Fast deterministic <25ms HR/Team DISC Balance Engine for 2-15 members — quadrant coverage, missing-quadrant blind spots, Pace vs Priority ratio, diversity score & pairwise tension matrix ($0.25 USDC)"
+        },
+        "POST /disc-pdf": {
+          accepts: accepts(PDF_X402_PRICE),
+          description: "Generate a publication-grade 24-page Executive DISC A4 PDF (binary application/pdf or base64 JSON) with clickable TOC, dual graphs, 12 tendencies & printable workbook ($0.50 USDC)"
+        },
         "POST /disc-profile": {
           accepts: accepts(DISC_PRICE),
           description: "HotGraphic Qualified 24-Question DISC Behavioral Profile (EN/AR, Male/Female, Work/Social/Family) — Dual Adapted & Natural Graphs, 8-Zone Wheel SVG, Word Sketch, 12 Behavioral Tendencies, Stress Guide & 4-Arena Adaptability Playbook"
@@ -643,8 +660,62 @@ app.get("/api/disc/sample-pdf", async (req, res) => {
   }
 });
 
-// Paid AI-Agent Solana x402 Routes (/paid/*)
-app.use("/paid", x402Middleware);
+// Paid AI-Agent Solana x402 Routes (/paid/* — also logs unpaid 402 discovery challenges)
+app.use("/paid", (req, res, next) => {
+  res.on("finish", () => {
+    if (res.statusCode === 402) {
+      trackAgentDiscovery(req, { endpoint: `/paid${req.path}`, status: 402 });
+    }
+  });
+  next();
+}, x402Middleware);
+app.post("/paid/disc-score", (req, res) => {
+  try {
+    const result = computeDiscScoreMicro(req.body || {});
+    trackReport({ mode: "x402-score", styleCode: result.combinedCode, language: result.subject.language, revenueUsd: 0.05 });
+    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: SCORE_MICRO_PRICE, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.post("/paid/disc-team-matrix", (req, res) => {
+  try {
+    const result = computeDiscTeamMatrixMicro(req.body || {});
+    trackReport({ mode: "x402-team-matrix", styleCode: `${result.memberCount}M-${result.dominantQuadrant}`, language: req.body?.language === "ar" ? "ar" : "en", revenueUsd: 0.25 });
+    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: TEAM_MATRIX_PRICE, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.post("/paid/disc-pdf", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const report = await generateDiscReport(body);
+    const { buffer, pages } = await generateExecutivePdfBuffer(report);
+    const safeName = String(report.person?.full_name || "Executive").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 28) || "Executive";
+    const filename = `HotGraphic-DISC-${safeName}.pdf`;
+    trackReport({ mode: "x402-pdf", styleCode: report.scoring?.combinedCode || "", language: report.person?.language || "en", revenueUsd: 0.5 });
+    if (String(body.return_format || "").toLowerCase() === "base64") {
+      return res.json({
+        ok: true,
+        mode: "paid-x402",
+        paidTo: SOLANA_PAY_TO,
+        price: PDF_X402_PRICE,
+        filename,
+        pages,
+        combinedCode: report.scoring?.combinedCode || "",
+        pdfBase64: buffer.toString("base64")
+      });
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.setHeader("X-PDF-Pages", String(pages || 0));
+    res.send(buffer);
+  } catch (err) {
+    trackError({ category: "pdf_fail", route: "/paid/disc-pdf", message: err.message });
+    res.status(400).json({ error: err.message });
+  }
+});
 app.post("/paid/disc-profile", async (req, res) => {
   try {
     const report = await generateDiscReport(req.body || {});
@@ -937,27 +1008,112 @@ app.get("/articles/:slug", async (req, res) => {
   res.type("html").send(renderSingleArticlePage(art, getBaseUrl(req), await listSeoArticles(12)));
 });
 app.get("/sitemap.xml", async (req, res) => res.type("application/xml").send(renderSitemapXml(await listSeoArticles(100), getBaseUrl(req))));
-app.get("/llms.txt", async (req, res) => res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req), false)));
-app.get("/llms-full.txt", async (req, res) => res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req), true)));
+app.get("/llms.txt", async (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/llms.txt", status: 200 });
+  res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req), false));
+});
+app.get("/llms-full.txt", async (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/llms-full.txt", status: 200 });
+  res.type("text/plain; charset=utf-8").send(renderLlmsTxt(await listSeoArticles(100), getBaseUrl(req), true));
+});
+
+// Remote Streamable-HTTP MCP Server (GET /mcp manifest + POST /mcp JSON-RPC 2.0)
+registerDiscMcpRoutes(app, {
+  getBaseUrl,
+  port: PORT,
+  solanaNetwork: SOLANA_NETWORK,
+  solanaPayTo: SOLANA_PAY_TO,
+  trackAgentDiscovery,
+  getPublicQuestions,
+  getNasserSampleSummary: async (lang) => {
+    const r = await getNasserSampleReport(lang);
+    return {
+      subject: r.person,
+      combinedCode: r.scoring?.combinedCode,
+      adapted: r.scoring?.adapted,
+      natural: r.scoring?.natural,
+      sampleUrl: `https://disc.hotgraphicksa.com/sample${lang === "en" ? "?lang=en" : ""}`,
+      samplePdfUrl: `https://disc.hotgraphicksa.com/api/disc/sample-pdf?lang=${lang}`
+    };
+  }
+});
+
 app.get("/.well-known/x402", (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/.well-known/x402", status: 200 });
   const b = getBaseUrl(req);
   res.json({
     version: 1,
-    resources: [`POST ${b}/paid/disc-profile`, `POST ${b}/paid/disc-chat`, `POST ${b}/paid/disc-match`, `POST ${b}/paid/disc-match-chat`],
-    openapi: `${b}/openapi.json`
+    resources: [
+      `POST ${b}/paid/disc-score`,
+      `POST ${b}/paid/disc-team-matrix`,
+      `POST ${b}/paid/disc-pdf`,
+      `POST ${b}/paid/disc-profile`,
+      `POST ${b}/paid/disc-chat`,
+      `POST ${b}/paid/disc-match`,
+      `POST ${b}/paid/disc-match-chat`
+    ],
+    openapi: `${b}/openapi.json`,
+    mcp: `${b}/mcp`,
+    openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
+    instructions: "Fast deterministic psychometric APIs: POST /paid/disc-score ($0.05 USDC, <15ms 24Q dual-graph + 12 tendencies + burnout stretch) and POST /paid/disc-team-matrix ($0.25 USDC, 2-15 member HR team balance & conflict matrix). Full reports & PDFs: POST /paid/disc-profile ($0.50), POST /paid/disc-pdf ($0.50), POST /paid/disc-match ($0.50), and AI coach chats ($0.10). Remote MCP server at /mcp."
   });
 });
 app.get("/.well-known/agent.json", (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/.well-known/agent.json", status: 200 });
   const b = getBaseUrl(req);
   res.json({
     name: "HotGraphic Executive DISC Behavioral Agent",
-    description: "Generates dual-graph Adapted & Natural DISC reports, 12 behavioral tendencies, 2-person Team/Manager compatibility guides, and live AI Work Coaching (Arabic & English).",
+    description: "Deterministic psychometric DISC scoring ($0.05 USDC), 2-15 member HR team balance matrix ($0.25 USDC), full dual-graph Adapted & Natural DISC profiles & A4 PDFs ($0.50 USDC), 2-person Team/Manager compatibility guides, and live AI Work Coaching (Arabic & English) via Solana x402 & remote MCP.",
     url: b,
+    mcpEndpoint: `${b}/mcp`,
+    openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
+    provider: { organization: "HotGraphic", url: "https://disc.hotgraphicksa.com/start" },
+    version: "2.0.0",
     documentationUrl: `${b}/openapi.json`,
-    authentication: { schemes: ["x402"], network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO }
+    capabilities: { streaming: false, pushNotifications: false, mcp: true },
+    authentication: { schemes: ["x402"], network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO },
+    skills: [
+      {
+        id: "disc-score",
+        name: "Deterministic Dual-Graph DISC Psychometric Scorer",
+        description: "Compute Adapted & Natural scores (1-99), burnout stretch shifts, 8-Zone wheel coords, and 12 behavioral tendencies (<15ms, $0.05 USDC via POST /paid/disc-score).",
+        tags: ["disc", "psychometrics", "burnout", "hr", "utility", "micro-api"]
+      },
+      {
+        id: "disc-team-matrix",
+        name: "Deterministic HR & Team Behavioral Balance Matrix",
+        description: "Analyze 2-15 team members for quadrant coverage, blind-spot alerts, Pace vs Priority balance, and pairwise tension norms (<25ms, $0.25 USDC via POST /paid/disc-team-matrix).",
+        tags: ["disc", "team-dynamics", "hr", "management", "utility"]
+      },
+      {
+        id: "disc-pdf",
+        name: "Executive 24-Page DISC A4 PDF Exporter",
+        description: "Render a print-ready clickable-TOC Executive DISC A4 PDF in binary or base64 ($0.50 USDC via POST /paid/disc-pdf).",
+        tags: ["disc", "pdf", "executive-report", "utility"]
+      },
+      {
+        id: "disc-profile",
+        name: "Executive Dual-Graph DISC Behavioral Profile",
+        description: "Full dual-graph DISC profile with Word Sketch, 12 tendencies, productivity plan, and 4-Arena playbook ($0.50 USDC via POST /paid/disc-profile).",
+        tags: ["disc", "personality", "coaching", "arabic", "english"]
+      },
+      {
+        id: "disc-match",
+        name: "Two-Person Team, Manager & Partner DISC Match",
+        description: "Positive Pace & Priority compatibility playbook with Dual-Plot Wheel SVG ($0.50 USDC via POST /paid/disc-match).",
+        tags: ["disc", "compatibility", "team", "leadership", "coaching"]
+      },
+      {
+        id: "disc-chat",
+        name: "Live AI DISC Executive & Team Coach",
+        description: "Grounded career, negotiation, and team dynamics coaching ($0.10 USDC via POST /paid/disc-chat or /paid/disc-match-chat).",
+        tags: ["disc", "coach", "leadership", "ai-agent"]
+      }
+    ]
   });
 });
 app.get("/openapi.json", (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/openapi.json", status: 200 });
   const b = getBaseUrl(req);
   const payment402 = {
     description: "Payment Required — x402 Solana Mainnet USDC payment header required"
@@ -966,9 +1122,9 @@ app.get("/openapi.json", (req, res) => {
     openapi: "3.1.0",
     info: {
       title: "HotGraphic Executive DISC Behavioral & Team Intelligence API",
-      version: "1.0.0",
+      version: "2.0.0",
       description:
-        "Qualified 24-question DISC behavioral profile (Adapted & Natural graphs, 8-zone Wheel SVG, Word Sketch Levels 1-6, 12 behavioral tendencies, 6-step actionable productivity plan, 4-arena adaptability playbook), 2-person Team/Manager/Partner compatibility match, and Live AI Work Coach in Arabic & English.",
+        "Fast $0.05 deterministic DISC scoring, $0.25 2-15 member HR team balance matrix, $0.50 executive A4 PDF & full dual-graph DISC profiles, 2-person compatibility match, and Live AI Work Coach in Arabic & English. Remote MCP available at /mcp.",
       contact: {
         name: "HotGraphic DISC Support",
         email: "HotGraphic.KSA@gmail.com",
@@ -977,6 +1133,123 @@ app.get("/openapi.json", (req, res) => {
     },
     servers: [{ url: b }],
     paths: {
+      "/paid/disc-score": {
+        post: {
+          operationId: "scoreDiscMicro",
+          tags: ["Utility"],
+          summary: `Deterministic Dual-Graph DISC Psychometric Scorer (${SCORE_MICRO_PRICE} USDC)`,
+          description: "Zero-LLM, <15ms psychometric engine scoring 24 forced-choice answers or direct Adapted/Natural scores into 1-99 graphs, burnout stretch gaps, 8-Zone wheel coordinates, 12 behavioral tendencies, and optional SVG.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    full_name: { type: "string", example: "Nasser Al-Jubaili" },
+                    language: { type: "string", enum: ["en", "ar"], default: "en" },
+                    focus: { type: "string", enum: ["work", "social", "family"], default: "work" },
+                    include_svg: { type: "boolean", default: false },
+                    directScores: {
+                      type: "object",
+                      properties: {
+                        adapted: { type: "object", required: ["D", "I", "S", "C"], properties: { D: { type: "integer" }, I: { type: "integer" }, S: { type: "integer" }, C: { type: "integer" } } },
+                        natural: { type: "object", required: ["D", "I", "S", "C"], properties: { D: { type: "integer" }, I: { type: "integer" }, S: { type: "integer" }, C: { type: "integer" } } }
+                      }
+                    },
+                    answers: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["id", "most", "least"],
+                        properties: { id: { type: "integer" }, most: { type: "string" }, least: { type: "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Deterministic DISC scoring JSON with 12 tendencies and burnout stretch analysis" },
+            "402": payment402
+          }
+        }
+      },
+      "/paid/disc-team-matrix": {
+        post: {
+          operationId: "computeDiscTeamMatrix",
+          tags: ["Utility"],
+          summary: `Deterministic 2-15 Member HR & Team Behavioral Balance Matrix (${TEAM_MATRIX_PRICE} USDC)`,
+          description: "Zero-LLM, <25ms organizational team analyzer returning D/I/S/C quadrant coverage, missing-quadrant blind spots, Pace vs. Priority balance, diversity score, and pairwise collaboration norms.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["members"],
+                  properties: {
+                    team_name: { type: "string", example: "Product & Engineering" },
+                    language: { type: "string", enum: ["en", "ar"], default: "en" },
+                    members: {
+                      type: "array",
+                      minItems: 2,
+                      maxItems: 15,
+                      items: {
+                        type: "object",
+                        required: ["name"],
+                        properties: {
+                          name: { type: "string", example: "Nasser" },
+                          role: { type: "string", example: "Lead Designer" },
+                          style: { type: "string", enum: ["D", "Di", "Dc", "I", "Id", "Is", "S", "Si", "Sc", "C", "Cd", "Cs"], example: "Cs" },
+                          scores: { type: "object", properties: { D: { type: "integer" }, I: { type: "integer" }, S: { type: "integer" }, C: { type: "integer" } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Team balance, blind-spot alerts, and pairwise tension matrix JSON" },
+            "402": payment402
+          }
+        }
+      },
+      "/paid/disc-pdf": {
+        post: {
+          operationId: "generateDiscExecutivePdf",
+          tags: ["Utility"],
+          summary: `Generate Executive 24-Page DISC A4 PDF (${PDF_X402_PRICE} USDC)`,
+          description: "Generates a publication-grade 24-page Executive DISC A4 PDF with clickable Table of Contents, dual graphs, 12 tendencies, and printable coaching workbook. Returns binary application/pdf by default, or JSON with pdfBase64 when return_format='base64'.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["full_name"],
+                  properties: {
+                    full_name: { type: "string", example: "Nasser Al-Jubaili" },
+                    gender: { type: "string", enum: ["male", "female"], default: "male" },
+                    focus: { type: "string", enum: ["work", "social", "family"], default: "work" },
+                    language: { type: "string", enum: ["en", "ar"], default: "en" },
+                    return_format: { type: "string", enum: ["pdf", "base64"], default: "pdf" },
+                    directScores: { type: "object" },
+                    answers: { type: "array" }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Binary A4 PDF file or JSON containing pdfBase64" },
+            "402": payment402
+          }
+        }
+      },
       "/paid/disc-profile": {
         post: {
           operationId: "generateDiscProfile",
