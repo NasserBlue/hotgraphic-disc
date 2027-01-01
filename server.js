@@ -1,4 +1,5 @@
 import "dotenv/config";
+import crypto from "crypto";
 import path from "path";
 import express from "express";
 import { fileURLToPath } from "url";
@@ -31,6 +32,7 @@ import {
   getUserFromRequest,
   getUserReportById,
   grantUserCredits,
+  hasPaymentOrder,
   isSupabaseConfigured,
   listAllReportsAdmin,
   listPromoCodes,
@@ -50,7 +52,8 @@ import {
   updateSupportMessageStatus
 } from "./db.js";
 import { capturePayPalOrder, createPayPalOrder, getPublicPayPalConfig, isPayPalConfigured } from "./paypal.js";
-import { getAnalyticsSummary, trackChat, trackPayment, trackReport, trackVisit } from "./analytics.js";
+import { getAnalyticsSummary, trackChat, trackError, trackPayment, trackReport, trackVisit } from "./analytics.js";
+import { hasAnyAiKey } from "./ai-failover.js";
 import {
   generateDiscSeoArticleWithGemini,
   renderArticlesHubPage,
@@ -65,7 +68,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 4022);
 const LAUNCH_MODE = (process.env.LAUNCH_MODE || "paid").toLowerCase() === "free" ? "free" : "paid";
-const ADMIN_KEY = (process.env.ADMIN_KEY || "996774").trim();
+const ADMIN_KEY = (process.env.ADMIN_KEY || "").trim();
 
 // Solana Mainnet x402 (PayAI Free Facilitator -> Decaf Wallet)
 const SOLANA_NETWORK = (process.env.SOLANA_NETWORK || "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp").trim();
@@ -134,9 +137,53 @@ function getBaseUrl(req) {
   return `${proto}://${req.get("host")}`;
 }
 
+function getClientIp(req) {
+  return String(req?.headers?.["x-forwarded-for"] || req?.ip || req?.socket?.remoteAddress || "unknown").split(",")[0].trim();
+}
+
+function safeCompareKey(a, b) {
+  if (!a || !b) return false;
+  const hA = crypto.createHash("sha256").update(String(a)).digest();
+  const hB = crypto.createHash("sha256").update(String(b)).digest();
+  return crypto.timingSafeEqual(hA, hB);
+}
+
+const adminFailMap = new Map();
+const supportRateMap = new Map();
+const capturingOrders = new Set();
+
+function checkRateLimit(map, ip, maxCount, windowMs) {
+  const now = Date.now();
+  if (map.size > 1000) {
+    for (const [k, v] of map.entries()) {
+      if (now > v.resetAt) map.delete(k);
+    }
+  }
+  const entry = map.get(ip);
+  if (!entry || now > entry.resetAt) {
+    map.set(ip, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, remaining: maxCount - 1 };
+  }
+  entry.count += 1;
+  return { allowed: entry.count <= maxCount, remaining: Math.max(0, maxCount - entry.count) };
+}
+
 function requireAdmin(req, res, next) {
-  const key = String(req.headers["x-admin-key"] || req.query.key || "").trim();
-  if (!key || key !== ADMIN_KEY) return res.status(401).json({ error: "Unauthorized — invalid ADMIN_KEY" });
+  if (!ADMIN_KEY) {
+    return res.status(503).json({ error: "Admin dashboard disabled — ADMIN_KEY is not configured on the server." });
+  }
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const failEntry = adminFailMap.get(ip);
+  if (failEntry && now < failEntry.resetAt && failEntry.count >= 12) {
+    return res.status(429).json({ error: "Too many failed admin attempts. Please wait 15 minutes." });
+  }
+  const key = String(req.headers["x-admin-key"] || "").trim();
+  if (!safeCompareKey(key, ADMIN_KEY)) {
+    checkRateLimit(adminFailMap, ip, 12, 15 * 60 * 1000);
+    return res.status(401).json({ error: "Unauthorized — invalid ADMIN_KEY" });
+  }
+  adminFailMap.delete(ip);
   next();
 }
 
@@ -222,16 +269,33 @@ app.post("/api/paypal/create-order", async (req, res) => {
 });
 
 app.post("/api/paypal/capture-order", async (req, res) => {
+  const orderId = String(req.body?.orderId || "").trim();
+  let lockAcquired = false;
   try {
     const user = await getUserFromRequest(req);
     if (!user) return res.status(401).json({ error: "Sign in required." });
-    const cap = await capturePayPalOrder(req.body?.orderId);
+    if (!orderId) return res.status(400).json({ error: "Missing PayPal orderId." });
+    if (capturingOrders.has(orderId) || (await hasPaymentOrder(orderId))) {
+      return res.status(409).json({ error: "This PayPal order was already credited to your account." });
+    }
+    capturingOrders.add(orderId);
+    lockAcquired = true;
+    const cap = await capturePayPalOrder(orderId);
+    if (cap.ownerUserId && cap.ownerUserId !== user.id) {
+      return res.status(403).json({ error: "Order does not belong to the signed-in user." });
+    }
+    const isNew = await recordPaymentOrder({ orderId: cap.orderId, user, packId: cap.packId, amountUsd: cap.amountUsd, creditsGranted: cap.creditsGranted });
+    if (!isNew) {
+      return res.status(409).json({ error: "This PayPal order was already credited." });
+    }
     const bal = await grantUserCredits(user, cap.creditsGranted);
-    await recordPaymentOrder({ orderId: cap.orderId, user, packId: cap.packId, amountUsd: cap.amountUsd, creditsGranted: cap.creditsGranted });
     trackPayment({ provider: "paypal", revenueUsd: cap.amountUsd, credits: cap.creditsGranted, user });
     res.json({ ok: true, ...cap, ...bal });
   } catch (err) {
+    trackError({ category: "paypal_fail", route: "/api/paypal/capture-order", message: err.message });
     res.status(400).json({ error: err.message });
+  } finally {
+    if (lockAcquired) capturingOrders.delete(orderId);
   }
 });
 
@@ -250,7 +314,8 @@ app.post("/api/disc/generate", async (req, res) => {
     }
 
     const report = await generateDiscReport(req.body || {});
-    if (!report.aiLive && process.env.GEMINI_API_KEY?.trim()) {
+    if (!report.aiLive && hasAnyAiKey()) {
+      trackError({ category: "ai_503", route: "/api/disc/generate", message: "All AI providers failed for DISC report (zero points charged)", user });
       const ar = String(req.body?.language || "ar") !== "en";
       return res.status(503).json({
         retryable: true,
@@ -292,7 +357,8 @@ app.post("/api/disc/match", async (req, res) => {
   try {
     const user = await getUserFromRequest(req);
     const report = await generateDiscMatchReport(req.body || {});
-    if (!report.aiLive && process.env.GEMINI_API_KEY?.trim()) {
+    if (!report.aiLive && hasAnyAiKey()) {
+      trackError({ category: "ai_503", route: "/api/disc/match", message: "All AI providers failed for DISC match", user });
       const ar = String(req.body?.language || "ar") !== "en";
       return res.status(503).json({
         retryable: true,
@@ -330,13 +396,20 @@ app.post("/api/disc/chat", async (req, res) => {
     const sess = chatSessions.get(String(chatToken || "").trim());
     if (sess) {
       if (sess.remaining <= 0) return res.status(402).json({ error: "All 10 included AI Coach questions have been used for this session." });
-      sess.remaining -= 1;
       const reply = await askDiscCoach({ report, question, history });
+      if (reply.aiLive) {
+        sess.remaining -= 1;
+      } else {
+        trackError({ category: "ai_fallback", route: "/api/disc/chat", message: reply.error || "DISC coach returned offline fallback (zero chat credit deducted)", user });
+      }
       trackChat({ mode: "web", language: report?.person?.language || report?.language || "ar", user });
       return res.json({ ...reply, remainingCredits: sess.remaining });
     }
     if (!user && LAUNCH_MODE !== "free") return res.status(401).json({ error: "Sign in to chat with the AI Coach." });
     const reply = await askDiscCoach({ report, question, history });
+    if (!reply.aiLive) {
+      trackError({ category: "ai_fallback", route: "/api/disc/chat", message: reply.error || "DISC coach returned offline fallback", user });
+    }
     trackChat({ mode: "web", language: report?.person?.language || report?.language || "ar", user });
     res.json({ ...reply, remainingCredits: 9 });
   } catch (err) {
@@ -362,6 +435,7 @@ app.post("/api/disc/pdf", async (req, res) => {
     res.send(buffer);
   } catch (err) {
     console.error("PDF generation error:", err);
+    trackError({ category: "pdf_fail", route: "/api/disc/pdf", message: err.message });
     res.status(500).json({ error: "PDF generation failed: " + err.message });
   }
 });
@@ -369,6 +443,10 @@ app.post("/api/disc/pdf", async (req, res) => {
 // Support Inbox
 app.post("/api/support", async (req, res) => {
   try {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(supportRateMap, ip, 10, 15 * 60 * 1000).allowed) {
+      return res.status(429).json({ error: "Too many support requests. Please wait a few minutes and try again." });
+    }
     const { category, name, email, message } = req.body || {};
     if (!String(message || "").trim()) return res.status(400).json({ error: "Please write your message." });
     const saved = await saveSupportMessage({ category, name, email, message });
@@ -500,6 +578,7 @@ app.get("/api/disc/sample-pdf", async (req, res) => {
     res.setHeader("X-PDF-Pages", String(pages || 0));
     res.send(buffer);
   } catch (err) {
+    trackError({ category: "pdf_fail", route: "/api/disc/sample-pdf", message: err.message });
     res.status(500).json({ error: "Sample PDF failed: " + err.message });
   }
 });

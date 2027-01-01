@@ -21,56 +21,10 @@ import {
   buildTendencyNarrative
 } from "./disc-reference-data.js";
 
-const GEMINI_POOLS = [
-  { model: "gemini-3.5-flash", disableThinking: true },
-  { model: "gemini-3.5-flash-lite", disableThinking: false },
-  { model: "gemini-3.1-flash-lite", disableThinking: false }
-];
+import { callAiJson } from "./ai-failover.js";
 
 async function callGeminiJson(prompt, timeoutMs = 55000) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return { ok: false, error: "GEMINI_API_KEY missing" };
-
-  let lastErr = "Gemini unavailable";
-  for (const pool of GEMINI_POOLS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const generationConfig = {
-        temperature: 0.55,
-        responseMimeType: "application/json",
-        maxOutputTokens: 6500
-      };
-      if (pool.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(pool.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig
-          })
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        lastErr = data.error?.message || `HTTP ${res.status}`;
-        continue;
-      }
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const text = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-      const parsed = JSON.parse(text.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
-      return { ok: true, model: pool.model, data: parsed };
-    } catch (err) {
-      lastErr = err.name === "AbortError" ? `Timeout (${pool.model})` : err.message;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  return { ok: false, error: lastErr };
+  return callAiJson({ prompt, temperature: 0.55, maxTokens: 6500, timeoutMs });
 }
 
 function buildFullWordSketchMatrix(lang = "ar") {

@@ -3,58 +3,25 @@
  * Grounded directly in the user's Adapted + Natural DISC scores, 12 tendencies, or 2-person Match report.
  */
 
-const GEMINI_POOLS = [
-  { model: "gemini-3.5-flash", disableThinking: true },
-  { model: "gemini-3.5-flash-lite", disableThinking: false },
-  { model: "gemini-3.1-flash-lite", disableThinking: false }
-];
+import { callAiChat, hasAnyAiKey } from "./ai-failover.js";
 
 async function runCoachPrompt(systemInstruction, history, question) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    return { aiLive: false, answer: "AI Coach requires GEMINI_API_KEY." };
+  if (!hasAnyAiKey()) {
+    return { aiLive: false, answer: "AI Coach requires an AI API key." };
   }
-
-  const contents = [];
-  for (const turn of (history || []).slice(-6)) {
-    if (turn?.text) {
-      contents.push({
-        role: turn.role === "assistant" ? "model" : "user",
-        parts: [{ text: String(turn.text).slice(0, 1200) }]
-      });
-    }
+  const res = await callAiChat({
+    systemInstruction,
+    history,
+    question,
+    temperature: 0.65,
+    maxTokens: 1200,
+    timeoutMs: 30000,
+    jsonMode: false
+  });
+  if (res.ok && res.text) {
+    return { aiLive: true, model: res.model, answer: res.text };
   }
-  contents.push({ role: "user", parts: [{ text: String(question || "").slice(0, 1200) }] });
-
-  for (const pool of GEMINI_POOLS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
-    try {
-      const generationConfig = { temperature: 0.65, maxOutputTokens: 1200 };
-      if (pool.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(pool.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents,
-            generationConfig
-          })
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) continue;
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const answer = (parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "").trim();
-      if (answer) return { aiLive: true, model: pool.model, answer };
-    } catch {} finally {
-      clearTimeout(timer);
-    }
-  }
-  return { aiLive: false, answer: "Coach is momentarily busy — please ask again in a moment." };
+  return { aiLive: false, error: res.error, answer: "Coach is momentarily busy — please ask again in a moment." };
 }
 
 export async function askDiscCoach({ report, question, history = [] }) {

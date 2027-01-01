@@ -58,7 +58,10 @@
       </svg>
       <span>HotGraphic DISC — Owner Dashboard</span>
     </strong>
-    <a href="/" style="color:#FFFFFF;text-decoration:none;font-weight:700;">← Back to App</a>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button id="logout-btn" class="btn btn-outline" style="display:none;background:rgba(255,255,255,0.12);color:#FFFFFF;border-color:rgba(255,255,255,0.28);" onclick="logoutAdmin()">Sign Out</button>
+      <a href="/" style="color:#FFFFFF;text-decoration:none;font-weight:700;">← Back to App</a>
+    </div>
   </header>
   <main class="wrap">
     <div class="card" id="login-box">
@@ -71,6 +74,9 @@
     </div>
 
     <div id="dash" style="display:none;">
+      <!-- Silent-Error Watchdog Strip (Last 24h) -->
+      <div id="watchdog-bar" style="margin-bottom:14px;"></div>
+
       <!-- Interactive Analytics & Graphs with Time Range Filter -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -194,12 +200,13 @@
   </main>
 
   <script>
-    let key = localStorage.getItem('disc_admin_key') || '';
+    let key = sessionStorage.getItem('disc_admin_key') || '';
+    localStorage.removeItem('disc_admin_key');
     let activeRange = '7d';
     let activityChartInst = null;
     let stylesChartInst = null;
     let cachedReports = [];
-    const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const styleBg = (code) => {
       const ch = String(code || '').trim().toUpperCase()[0];
       if (ch === 'D') return '#DC2626';
@@ -212,13 +219,32 @@
 
     async function unlock() {
       key = document.getElementById('admin-key').value.trim();
-      const ok = await loadStats(activeRange);
-      if (!ok) { document.getElementById('login-err').textContent = 'Invalid ADMIN_KEY'; return; }
-      localStorage.setItem('disc_admin_key', key);
+      const result = await loadStats(activeRange);
+      if (!result.ok) {
+        document.getElementById('login-err').textContent =
+          result.status === 503 || result.status === 429
+            ? (result.error || 'Admin temporarily unavailable')
+            : 'Invalid ADMIN_KEY';
+        return;
+      }
+      sessionStorage.setItem('disc_admin_key', key);
+      localStorage.removeItem('disc_admin_key');
+      document.getElementById('login-err').textContent = '';
       document.getElementById('login-box').style.display = 'none';
       document.getElementById('dash').style.display = 'block';
+      document.getElementById('logout-btn').style.display = 'inline-block';
       loadReports(); loadUsers(); loadPromos(); loadReviewsAdmin(); loadSupport(); loadArticles();
     }
+
+    window.logoutAdmin = function() {
+      key = '';
+      sessionStorage.removeItem('disc_admin_key');
+      localStorage.removeItem('disc_admin_key');
+      document.getElementById('admin-key').value = '';
+      document.getElementById('dash').style.display = 'none';
+      document.getElementById('logout-btn').style.display = 'none';
+      document.getElementById('login-box').style.display = 'block';
+    };
 
     async function loadReviewsAdmin() {
       const res = await fetch('/api/admin/reviews', { headers: { 'x-admin-key': key } });
@@ -275,8 +301,34 @@
 
     async function loadStats(range = '7d') {
       const res = await fetch('/api/admin/stats?range=' + encodeURIComponent(range), { headers: { 'x-admin-key': key } });
-      if (!res.ok) return false;
+      if (!res.ok) {
+        let errMsg = '';
+        try { const errBody = await res.json(); errMsg = errBody?.error || ''; } catch {}
+        return { ok: false, status: res.status, error: errMsg };
+      }
       const stats = await res.json();
+      const al = stats.alerts24h || { count: 0, byCategory: {}, recent: [] };
+      const wdEl = document.getElementById('watchdog-bar');
+      if (wdEl) {
+        const alertIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+        const okIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+        if (al.count > 0) {
+          const cats = Object.entries(al.byCategory || {}).map(([c, n]) => `${esc(c)}: ${n}`).join(' · ');
+          const items = (al.recent || []).slice(0, 5).map(e => `<div style="font-size:0.78rem;margin-top:4px;opacity:0.95;">• <b>${esc(e.category)}</b> (${esc(String(e.at||'').slice(11,16))} UTC) — ${esc(e.message)}</div>`).join('');
+          wdEl.innerHTML = `<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:12px;padding:12px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="display:inline-flex;align-items:center;gap:7px;">${alertIcon}<span>Watchdog Alert: ${al.count} error(s) in the last 24h</span></strong>
+              <span style="font-size:0.8rem;font-weight:700;">${cats}</span>
+            </div>
+            ${items}
+          </div>`;
+        } else {
+          wdEl.innerHTML = `<div style="background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:12px;padding:9px 14px;font-size:0.84rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span style="display:inline-flex;align-items:center;gap:7px;">${okIcon}<span>System Watchdog: Healthy · 0 errors in last 24h (PDF, AI, Email, PayPal)</span></span>
+            <span style="font-weight:500;opacity:0.85;">Storage: ${esc(stats.storage || 'live')}</span>
+          </div>`;
+        }
+      }
       document.getElementById('kpis').innerHTML = `
         <div class="kpi"><span>Visits (${esc(range)})</span><strong>${stats.totals.visits}</strong></div>
         <div class="kpi"><span>DISC Reports (${esc(range)})</span><strong>${stats.totals.reports}</strong></div>
@@ -335,7 +387,7 @@
       document.getElementById('top-styles-pills').innerHTML = tops.length
         ? tops.map(([code, cnt]) => `<span class="style-pill" style="background:${styleBg(code)};">${esc(code)} × ${cnt}</span>`).join('')
         : '<span style="color:var(--muted);">No style data in this range yet.</span>';
-      return true;
+      return { ok: true };
     }
 
     async function loadReports() {

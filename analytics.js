@@ -53,6 +53,15 @@ export function trackPayment({ provider = "paypal", revenueUsd = 0, credits = 1,
   logEvent("payment", { mode: provider, revenueUsd, user, meta: { credits } });
 }
 
+export function trackError({ category = "http_5xx", route = "", message = "", user = null, meta = {} } = {}) {
+  logEvent("error", {
+    mode: String(category || "error").slice(0, 40),
+    styleCode: String(route || "").slice(0, 64),
+    user,
+    meta: { ...meta, message: String(message || "Unknown error").slice(0, 300) }
+  });
+}
+
 function pad2(n) {
   return String(n).padStart(2, "0");
 }
@@ -101,6 +110,9 @@ export async function getAnalyticsSummary({ range = "7d" } = {}) {
   let visits = 0, reports = 0, chats = 0, revenueUsd = 0;
   const styleCounts = {};
   const discPrimaryCounts = { D: 0, I: 0, S: 0, C: 0 };
+  const cutoff24h = now - 24 * 3600 * 1000;
+  const alertsByCat = {};
+  const recentAlerts = [];
 
   // Pre-build contiguous timeline buckets so charts have smooth, gap-free X-axes
   const buckets = new Map();
@@ -143,6 +155,17 @@ export async function getAnalyticsSummary({ range = "7d" } = {}) {
     } else if (r.event_type === "chat") {
       chats++;
       if (b) b.chats++;
+    } else if (r.event_type === "error" && ts >= cutoff24h) {
+      const cat = String(r.mode || "error");
+      alertsByCat[cat] = (alertsByCat[cat] || 0) + 1;
+      if (recentAlerts.length < 8) {
+        recentAlerts.push({
+          at: r.created_at,
+          category: cat,
+          route: r.style_code || "",
+          message: r.meta?.message || "Unknown error"
+        });
+      }
     }
 
     const rev = Number(r.revenue_usd || 0);
@@ -165,6 +188,11 @@ export async function getAnalyticsSummary({ range = "7d" } = {}) {
   return {
     range: cleanRange,
     totals: { visits, reports, chats, revenueUsd: Number(revenueUsd.toFixed(2)) },
+    alerts24h: {
+      count: Object.values(alertsByCat).reduce((a, b) => a + b, 0),
+      byCategory: alertsByCat,
+      recent: recentAlerts
+    },
     timeline,
     discPrimaryCounts,
     topStyles: Object.entries(styleCounts).sort((a, b) => b[1] - a[1]).slice(0, 10),

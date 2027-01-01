@@ -8,6 +8,7 @@
 
 import nodemailer from "nodemailer";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
+import { trackError } from "./analytics.js";
 
 function esc(s) {
   return String(s || "")
@@ -372,6 +373,7 @@ export function queueReportEmail({ to, report }) {
       console.log(`[mailer] Sent executive PDF (${filename}) to ${recipient}`);
     } catch (err) {
       lastEmailStatus = { ok: false, at: new Date().toISOString(), to: recipient, error: err.message };
+      trackError({ category: "email_fail", route: "queueReportEmail", message: err.message, meta: { to: recipient } });
       console.error(`[mailer] Failed to email PDF to ${recipient}:`, err.message);
     }
   });

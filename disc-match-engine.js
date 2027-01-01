@@ -6,12 +6,7 @@
 import { computeWheelPoint, resolveStylePattern, styleCodeToApproxScores } from "./disc-scoring.js";
 import { CORE_STYLES, STYLE_ARCHETYPES } from "./disc-data.js";
 import { buildMatchWheelSvg } from "./disc-svg.js";
-
-const GEMINI_POOLS = [
-  { model: "gemini-3.5-flash", disableThinking: true },
-  { model: "gemini-3.5-flash-lite", disableThinking: false },
-  { model: "gemini-3.1-flash-lite", disableThinking: false }
-];
+import { callAiJson } from "./ai-failover.js";
 
 function normalizePerson(p, fallbackName) {
   const name = String(p?.full_name || p?.name || fallbackName).trim();
@@ -110,7 +105,6 @@ export async function generateDiscMatchReport(payload = {}) {
     lang
   });
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
   const prompt = ar
     ? `أنت خبير معتمد في تحليل فرق العمل وتوافق أنماط DISC (بأسلوب عملي، إيجابي، بدون نسب مئوية محبطة، ومركّز على القاعدة البلاتينية: عامل الآخرين بالطريقة التي يفضّلونها).
 اصنع دليل تفاهم وتكامل عملي بين:
@@ -161,34 +155,11 @@ Return ONLY strict JSON:
   let aiModel = "fallback";
   let guide = null;
 
-  if (apiKey) {
-    for (const pool of GEMINI_POOLS) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 45000);
-      try {
-        const generationConfig = { temperature: 0.55, responseMimeType: "application/json", maxOutputTokens: 3500 };
-        if (pool.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(pool.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig })
-          }
-        );
-        const data = await res.json();
-        if (!res.ok) continue;
-        const parts = data.candidates?.[0]?.content?.parts || [];
-        const text = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-        guide = JSON.parse(text.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
-        aiLive = true;
-        aiModel = pool.model;
-        break;
-      } catch {} finally {
-        clearTimeout(timer);
-      }
-    }
+  const aiRes = await callAiJson({ prompt, temperature: 0.55, maxTokens: 3500, timeoutMs: 45000 });
+  if (aiRes.ok && aiRes.data) {
+    guide = aiRes.data;
+    aiLive = true;
+    aiModel = aiRes.model;
   }
 
   if (!guide) {

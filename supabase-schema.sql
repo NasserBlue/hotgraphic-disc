@@ -79,6 +79,15 @@ CREATE TABLE IF NOT EXISTS disc_support_messages (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Deny-by-default Row Level Security (only backend service_role accesses private DISC tables)
+ALTER TABLE disc_saved_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disc_user_credits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disc_payment_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disc_usage_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disc_seo_articles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disc_seo_agent_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disc_support_messages ENABLE ROW LEVEL SECURITY;
+
 -- Ensure backend service_role always has full read/write permissions even with RLS enabled
 GRANT ALL ON TABLE
   disc_saved_reports,

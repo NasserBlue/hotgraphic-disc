@@ -9,6 +9,7 @@
  */
 
 import { CORE_STYLES } from "./disc-data.js";
+import { callAiChat, hasAnyAiKey } from "./ai-failover.js";
 
 function esc(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -437,14 +438,8 @@ export function renderSitemapXml(articles = [], baseUrl = "https://disc.hotgraph
 }
 
 export async function generateDiscSeoArticleWithGemini({ topic, language = "ar", keywords = "", preserveSlug = "", existingArticles = [] }) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) throw new Error("GEMINI_API_KEY is required.");
+  if (!hasAnyAiKey()) throw new Error("At least one AI API key (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY / DEEPSEEK_API_KEY) is required.");
   const ar = language !== "en";
-  const attempts = [
-    { model: "gemini-3.5-flash", disableThinking: true },
-    { model: "gemini-3.5-flash-lite", disableThinking: false },
-    { model: "gemini-3.1-flash-lite", disableThinking: false }
-  ];
 
   const linksBlock = (existingArticles || []).slice(0, 10).map((a) => `- /articles/${a.slug} (${a.title})`).join("\n");
   const prompt = ar
@@ -506,40 +501,30 @@ HTML:
 5. Finish with <h2>Frequently Asked Questions (Click to Reveal)</h2> containing 4-5 interactive <details class="faq-item"><summary>...</summary><div class="faq-ans">...</div></details> items.
 Never cut off any list, and never claim a free trial for the $40 / 150 SAR individual report.)`;
 
-  let lastErr = "Gemini unavailable";
-  for (const att of attempts) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 55000);
-    try {
-      const generationConfig = { temperature: 0.68, maxOutputTokens: 8192 };
-      if (att.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(att.model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig })
-      });
-      const data = await res.json();
-      if (!res.ok) { lastErr = data.error?.message || `HTTP ${res.status}`; continue; }
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const raw = (parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "").replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
-      const pick = (l) => (raw.match(new RegExp(`^${l}:\\s*(.+)$`, "im"))?.[1] || "").trim();
-      const idx = raw.search(/^HTML:\s*/im);
-      const bodyHtml = (idx >= 0 ? raw.slice(idx).replace(/^HTML:\s*/i, "") : raw).replace(/^```html\s*/i, "").replace(/```\s*$/, "").replace(/<script[\s\S]*?<\/script>/gi, "").trim();
-      if (bodyHtml.length < 200) { lastErr = "Short body"; continue; }
-      return {
-        title: pick("TITLE") || topic,
-        slug: preserveSlug ? slugify(preserveSlug) : slugify(pick("SLUG") || topic),
-        meta_description: pick("META") || pick("TITLE") || topic,
-        keywords: pick("KEYWORDS") || keywords || topic,
-        language: ar ? "ar" : "en",
-        body_html: bodyHtml
-      };
-    } catch (err) {
-      lastErr = err.message;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw new Error(lastErr);
+  const res = await callAiChat({
+    question: prompt,
+    temperature: 0.68,
+    maxTokens: 8192,
+    maxQuestionChars: 16000,
+    timeoutMs: 55000,
+    jsonMode: false
+  });
+  if (!res.ok) throw new Error(res.error || "AI SEO article generation failed");
+  const raw = String(res.text || "").replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
+  const pick = (l) => (raw.match(new RegExp(`^${l}:\\s*(.+)$`, "im"))?.[1] || "").trim();
+  const idx = raw.search(/^HTML:\s*/im);
+  const bodyHtml = (idx >= 0 ? raw.slice(idx).replace(/^HTML:\s*/i, "") : raw)
+    .replace(/^```html\s*/i, "")
+    .replace(/```\s*$/, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .trim();
+  if (bodyHtml.length < 200) throw new Error("Generated article body was too short");
+  return {
+    title: pick("TITLE") || topic,
+    slug: preserveSlug ? slugify(preserveSlug) : slugify(pick("SLUG") || topic),
+    meta_description: pick("META") || pick("TITLE") || topic,
+    keywords: pick("KEYWORDS") || keywords || topic,
+    language: ar ? "ar" : "en",
+    body_html: bodyHtml
+  };
 }

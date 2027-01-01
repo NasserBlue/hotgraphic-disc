@@ -215,10 +215,36 @@ export async function adminSetUserBalances({ email, userId, credits, matchCredit
   return row;
 }
 
+const PROCESSED_ORDERS_LOCAL = new Set();
+
+export async function hasPaymentOrder(orderId) {
+  const id = String(orderId || "").trim();
+  if (!id) return false;
+  if (PROCESSED_ORDERS_LOCAL.has(id)) return true;
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin
+      .from("disc_payment_orders")
+      .select("order_id")
+      .eq("order_id", id)
+      .maybeSingle();
+    if (data?.order_id) {
+      PROCESSED_ORDERS_LOCAL.add(id);
+      return true;
+    }
+  }
+  return false;
+}
+
 export async function recordPaymentOrder({ orderId, user, provider = "paypal", packId = "pack_1", amountUsd = 0, creditsGranted = 1 }) {
-  if (!supabaseAdmin) return;
-  await supabaseAdmin.from("disc_payment_orders").upsert({
-    order_id: String(orderId),
+  const id = String(orderId || "").trim();
+  if (!id) return false;
+  if (!supabaseAdmin) {
+    if (PROCESSED_ORDERS_LOCAL.has(id)) return false;
+    PROCESSED_ORDERS_LOCAL.add(id);
+    return true;
+  }
+  const { error } = await supabaseAdmin.from("disc_payment_orders").insert({
+    order_id: id,
     user_id: user?.id || null,
     user_email: user?.email || "",
     provider,
@@ -227,6 +253,15 @@ export async function recordPaymentOrder({ orderId, user, provider = "paypal", p
     credits_granted: Number(creditsGranted) || 1,
     status: "paid"
   });
+  if (error) {
+    if (error.code === "23505" || /duplicate key/i.test(error.message || "")) {
+      PROCESSED_ORDERS_LOCAL.add(id);
+      return false;
+    }
+    throw new Error(`Payment order record failed: ${error.message}`);
+  }
+  PROCESSED_ORDERS_LOCAL.add(id);
+  return true;
 }
 
 // Saved Reports

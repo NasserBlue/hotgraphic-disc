@@ -81,11 +81,13 @@ export async function capturePayPalOrder(orderId) {
   const cap = unit?.payments?.captures?.[0];
   const paidUsd = Number(cap?.amount?.value || unit?.amount?.value || 0);
   const customId = String(cap?.custom_id || unit?.custom_id || "");
-  const packId = customId.split("|")[0] || "pack_1";
+  const [rawPackId, ownerUserId = ""] = customId.split("|");
+  const packId = rawPackId || "pack_1";
   // Verify credits from actual captured amount so client cannot tamper
   const matched = getCreditPacks().find((p) => Math.abs(Number(p.priceUsd) - paidUsd) < 0.05) || getPackById(packId);
   return {
     orderId: data.id,
+    ownerUserId: String(ownerUserId || "").trim(),
     packId: matched.id,
     creditsGranted: matched.credits,
     amountUsd: paidUsd
