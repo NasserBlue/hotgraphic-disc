@@ -74,7 +74,7 @@ import {
   updateSupportMessageStatus
 } from "./db.js";
 import { capturePayPalOrder, createPayPalOrder, getPublicPayPalConfig, isPayPalConfigured } from "./paypal.js";
-import { getAnalyticsSummary, trackAgentDiscovery, trackChat, trackError, trackPayment, trackReport, trackVisit } from "./analytics.js";
+import { getAnalyticsSummary, getDiscLogsCsv, resetDiscLogs, trackAgentDiscovery, trackChat, trackError, trackPayment, trackReport, trackVisit } from "./analytics.js";
 import { hasAnyAiKey } from "./ai-failover.js";
 import {
   generateDiscSeoArticleWithGemini,
@@ -819,6 +819,38 @@ app.get("/api/admin/reports/:id/recovery.md", requireAdmin, async (req, res) => 
   res.setHeader("Content-Type", "text/markdown; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-DISC-Recovery-${slug}.md"`);
   res.send(md);
+});
+
+app.get("/api/admin/reports/:id/pdf", requireAdmin, async (req, res) => {
+  try {
+    const row = await getReportByIdAdmin(req.params.id);
+    if (!row || !row.report_json) return res.status(404).json({ error: "Saved report not found." });
+    const { buffer, pages } = await generateExecutivePdfBuffer(row.report_json);
+    const slug = String(row.person_name || row.style_code || row.id || "Report").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 28) || "Report";
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-DISC-${slug}.pdf"`);
+    res.setHeader("X-PDF-Pages", String(pages || 0));
+    res.setHeader("Cache-Control", "no-store");
+    res.send(buffer);
+  } catch (err) {
+    console.error("Admin DISC report PDF failed:", err);
+    res.status(500).json({ error: "Report PDF generation failed." });
+  }
+});
+
+app.get("/api/admin/logs.csv", requireAdmin, async (req, res) => {
+  const csv = await getDiscLogsCsv({
+    range: req.query.range || "all",
+    from: req.query.from || "",
+    to: req.query.to || ""
+  });
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="hotgraphic_disc_logs_${new Date().toISOString().slice(0, 10)}.csv"`);
+  res.send(csv);
+});
+
+app.post("/api/admin/reset-logs", requireAdmin, async (_req, res) => {
+  res.json(await resetDiscLogs());
 });
 
 app.get("/api/admin/promos.csv", requireAdmin, async (req, res) => {

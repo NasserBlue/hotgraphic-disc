@@ -3,7 +3,7 @@
  * Keeps the installed app 100% live-connected to disc.hotgraphicksa.com (real-time credits, reports & updates)
  * while enabling native Android/Chrome/Edge installation and fast icon/asset caching.
  */
-const CACHE_NAME = "hotgraphic-disc-v4";
+const CACHE_NAME = "hotgraphic-disc-v5";
 const SHELL_ASSETS = [
   "/icon-192.png",
   "/icon-512.png",

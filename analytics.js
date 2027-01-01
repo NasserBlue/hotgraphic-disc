@@ -236,6 +236,41 @@ export async function getAnalyticsSummary({ range = "7d", from = "", to = "" } =
     timeline,
     discPrimaryCounts,
     topStyles: Object.entries(styleCounts).sort((a, b) => b[1] - a[1]).slice(0, 10),
-    recent: rows.slice(0, 100)
+    recent: rows.slice(0, 120)
   };
+}
+
+function csvCellSafe(v) {
+  let s = String(v ?? "").replace(/\r?\n/g, " ");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+export async function getDiscLogsCsv({ range = "all", from = "", to = "" } = {}) {
+  const summary = await getAnalyticsSummary({ range, from, to });
+  const header = ["created_at", "event_type", "mode", "user_email", "style_or_endpoint", "language", "revenue_usd", "details"];
+  const rows = (summary.recent || []).map((r) => {
+    const details = r.meta?.details || r.meta?.message || r.meta?.referrer || r.meta?.ua || "";
+    return [
+      r.created_at || "",
+      r.event_type || "",
+      r.mode || "",
+      r.user_email || "",
+      r.style_code || "",
+      r.language || "",
+      r.revenue_usd || 0,
+      details
+    ].map(csvCellSafe).join(",");
+  });
+  return "\uFEFF" + [header.join(","), ...rows].join("\n");
+}
+
+export async function resetDiscLogs() {
+  if (supabaseAdmin) {
+    await supabaseAdmin.from("disc_usage_logs").delete().neq("event_type", "__never__");
+  }
+  try {
+    if (fs.existsSync(LOCAL_LOG)) fs.writeFileSync(LOCAL_LOG, "[]", "utf8");
+  } catch {}
+  return { ok: true };
 }

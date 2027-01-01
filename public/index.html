@@ -598,7 +598,7 @@
         </p>
         <div class="hg-hero-actions">
           <a class="btn btn-orange" href="/sample" id="tool-hero-sample" style="text-decoration:none;white-space:nowrap;">شاهد مثالاً حقيقياً</a>
-          <a class="btn btn-outline" href="/start" id="tool-hero-more" style="text-decoration:none;white-space:nowrap;">تفاصيل التقرير ↗</a>
+          <a class="btn btn-outline" href="/start" id="tool-hero-more" style="text-decoration:none;white-space:nowrap;">تفاصيل التقرير →</a>
         </div>
       </div>
       <div class="hg-hero-visual" aria-hidden="true">
@@ -640,7 +640,7 @@
         <span class="hg-step-num is-active">1</span>
         <div>
           <div class="hg-step-title" id="hg-step1-t">أجب عن 24 سؤالاً</div>
-          <div class="hg-step-desc" id="hg-step1-d">5 دقائق · اختر الأكثر ✔ والأقل ✖ لكل بطاقة</div>
+          <div class="hg-step-desc" id="hg-step1-d">5 دقائق · اختر الأكثر ✓ والأقل ✗ لكل بطاقة</div>
         </div>
       </div>
       <div class="hg-step">
@@ -672,7 +672,7 @@
 
     <!-- Collapsible Saved Reports -->
     <details id="saved-bar" class="card no-print" style="display:none;padding:12px 18px;">
-      <summary style="cursor:pointer;font-weight:700;" id="saved-summary">📁 تقاريري المحفوظة (0)</summary>
+      <summary style="cursor:pointer;font-weight:700;" id="saved-summary">تقاريري المحفوظة (0)</summary>
       <div id="saved-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
     </details>
 
@@ -718,21 +718,21 @@
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-          <button class="btn btn-navy" id="mode-q24" onclick="setInputMode('q24')">📝 اختبار الـ24 سؤالاً (موصى به)</button>
-          <button class="btn btn-outline" id="mode-direct" onclick="setInputMode('direct')">⚡ لديّ درجات DISC مسبقة</button>
+          <button class="btn btn-navy" id="mode-q24" onclick="setInputMode('q24')">اختبار الـ24 سؤالاً (موصى به)</button>
+          <button class="btn btn-outline" id="mode-direct" onclick="setInputMode('direct')">لديّ درجات DISC مسبقة</button>
         </div>
 
         <!-- 24-Question Guided Wizard -->
         <div id="box-q24">
           <!-- Animated Quick How-To-Answer Visual Demo -->
           <details class="howto-box" id="howto-details" open>
-            <summary id="howto-summary">💡 كيف تجيب بشكل صحيح؟ (مثال متحرك سريع — لكل سؤال: اختر 1 الأكثر ✔ و 1 الأقل ✖) <span>▾</span></summary>
+            <summary id="howto-summary">كيف تجيب بشكل صحيح؟ (مثال متحرك سريع — لكل سؤال: اختر 1 الأكثر ✓ و 1 الأقل ✗) <span>▾</span></summary>
             <div class="demo-stage" id="howto-demo-stage"></div>
           </details>
 
           <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
             <span id="q-progress-txt">0 / 24 مكتمل</span>
-            <span style="color:var(--muted);" id="q-rule-txt">اختر (الأكثر شبهاً ✔) و(الأقل شبهاً ✖) لكل بطاقة</span>
+            <span style="color:var(--muted);" id="q-rule-txt">اختر (الأكثر شبهاً ✓) و(الأقل شبهاً ✗) لكل بطاقة</span>
           </div>
           <div class="progress-wrap"><div class="progress-fill" id="q-progress-fill"></div></div>
           <div class="q-dots" id="q-dots"></div>
@@ -748,7 +748,7 @@
           <p style="margin-top:0;font-size:0.88rem;color:var(--muted);" id="t-direct-hint">أدخل درجاتك السابقة (من 1 إلى 99) في الخانات الملوّنة، أو الصق الدرجات كنص سريع دفعة واحدة:</p>
           <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
             <input id="quick-paste-scores" oninput="applyQuickPasteScores(true)" onpaste="setTimeout(()=>applyQuickPasteScores(true),20)" style="flex:1;min-width:220px;direction:ltr;" placeholder="Quick Paste: D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89  or  58,12,19,93 / 50,10,66,89" />
-            <button class="btn btn-navy" id="btn-apply-paste" type="button" onclick="applyQuickPasteScores(false)">📋 لصق وتعبئة سريعة</button>
+            <button class="btn btn-navy" id="btn-apply-paste" type="button" onclick="applyQuickPasteScores(false)">لصق وتعبئة سريعة</button>
           </div>
           <div id="paste-msg" style="font-size:0.82rem;font-weight:700;margin-bottom:8px;"></div>
           <div class="grid-2">
@@ -776,7 +776,7 @@
         <div id="disc-status" style="margin-top:12px;font-weight:700;font-size:0.9rem;"></div>
         <div style="margin-top:14px;">
           <button class="btn btn-orange" style="width:100%;padding:14px;font-size:1.04rem;" id="btn-gen-disc" onclick="submitDisc()">
-            ✨ استخراج تقرير DISC التنفيذي الكامل
+            استخراج تقرير DISC التنفيذي الكامل
           </button>
         </div>
         </div><!-- /#disc-form-body -->
@@ -858,7 +858,7 @@
 
         <div id="match-status" style="margin-top:12px;font-weight:700;font-size:0.9rem;"></div>
         <button class="btn btn-orange" style="width:100%;padding:14px;font-size:1.02rem;margin-top:12px;" id="btn-gen-match" onclick="submitMatch()">
-          🤝 استخراج دليل التوافق والتكيّف المهني (مجاني)
+          استخراج دليل التوافق والتكيّف المهني (مجاني)
         </button>
       </div>
 
@@ -885,7 +885,7 @@
   <div class="modal-bg" id="topup-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;" id="topup-title">⚡ شحن رصيد النقاط الشامل (Universal Points)</h3>
+        <h3 style="margin:0;" id="topup-title">شحن رصيد النقاط الشامل (Universal Points)</h3>
         <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeTopupModal()">✕</button>
       </div>
       <p style="font-size:0.86rem;color:var(--muted);" id="topup-desc">التقرير التنفيذي الكامل (150 ر.س / $40) يشمل ملف PDF تفاعلي + المستشار الذكي. توافق الشخصين مجاني دائماً!</p>
@@ -893,7 +893,7 @@
       <div id="paypal-btn-slot" style="margin-top:16px;"></div>
       <div id="topup-msg" style="margin-top:10px;font-weight:700;font-size:0.88rem;"></div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
-        <button class="btn btn-outline" style="width:100%;" onclick="closeTopupModal();openRedeemModal();" id="topup-gift-link">🎟️ لديك كود هدية؟ فعّله هنا مجاناً</button>
+        <button class="btn btn-outline" style="width:100%;" onclick="closeTopupModal();openRedeemModal();" id="topup-gift-link">لديك كود هدية؟ فعّله هنا مجاناً</button>
       </div>
     </div>
   </div>
@@ -902,7 +902,7 @@
   <div class="modal-bg" id="redeem-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;" id="redeem-title">🎟️ تفعيل كود هدية (استخدام واحد)</h3>
+        <h3 style="margin:0;" id="redeem-title">تفعيل كود هدية (استخدام واحد)</h3>
         <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeRedeemModal()">✕</button>
       </div>
       <p style="font-size:0.86rem;color:var(--muted);" id="redeem-desc">أدخل كود الهدية الخاص بك لإضافة رصيد تقرير DISC التنفيذي مباشرة إلى حسابك.</p>
@@ -918,7 +918,7 @@
   <div class="modal-bg" id="support-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;" id="sup-title">💬 الدعم والتواصل (HotGraphic.KSA@gmail.com)</h3>
+        <h3 style="margin:0;" id="sup-title">الدعم والتواصل (HotGraphic.KSA@gmail.com)</h3>
         <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeSupport()">✕</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
@@ -1073,17 +1073,17 @@
       el.style.background = '#FFF5EE';
       el.style.borderColor = '#F26F24';
       el.innerHTML = lang === 'ar'
-        ? `<div style="font-weight:700;color:#393747;">🎁 كود هديتك جاهز للتفعيل التلقائي (<strong style="font-family:monospace;color:#393747;">${esc(code)}</strong>) — سجّل الدخول بحساب Google لإضافة تقريرك المجاني فوراً!</div>
-           <button class="btn btn-orange" onclick="handleAuthClick()">🔐 تسجيل الدخول وتفعيل الهدية</button>`
-        : `<div style="font-weight:700;color:#393747;">🎁 Your gift code (<strong style="font-family:monospace;color:#393747;">${esc(code)}</strong>) is ready — sign in with Google to activate your free report automatically!</div>
-           <button class="btn btn-orange" onclick="handleAuthClick()">🔐 Sign In & Activate Gift</button>`;
+        ? `<div style="font-weight:700;color:#393747;">كود هديتك جاهز للتفعيل التلقائي (<strong style="font-family:monospace;color:#393747;">${esc(code)}</strong>) — سجّل الدخول بحساب Google لإضافة تقريرك المجاني فوراً!</div>
+           <button class="btn btn-orange" onclick="handleAuthClick()">تسجيل الدخول وتفعيل الهدية</button>`
+        : `<div style="font-weight:700;color:#393747;">Your gift code (<strong style="font-family:monospace;color:#393747;">${esc(code)}</strong>) is ready — sign in with Google to activate your free report automatically!</div>
+           <button class="btn btn-orange" onclick="handleAuthClick()">Sign In & Activate Gift</button>`;
     }
 
     async function tryAutoRedeemPendingCode() {
       const code = getPendingGiftCode();
       if (!code || !currentUser || !sessionToken || autoRedeemRunning) return;
       autoRedeemRunning = true;
-      renderGiftBanner(`<div style="font-weight:700;color:#393747;">⏳ ${lang === 'ar' ? `جاري تفعيل كود الهدية ${esc(code)} تلقائياً...` : `Activating your gift code ${esc(code)} automatically...`}</div>`, 'orange');
+      renderGiftBanner(`<div style="font-weight:700;color:#393747;">${lang === 'ar' ? `جاري تفعيل كود الهدية ${esc(code)} تلقائياً...` : `Activating your gift code ${esc(code)} automatically...`}</div>`, 'orange');
       try {
         const res = await fetch('/api/promo/redeem', {
           method: 'POST',
@@ -1094,7 +1094,7 @@
         setPendingGiftCode('');
         if (!res.ok) {
           renderGiftBanner(
-            `<div style="font-weight:700;color:#854d0e;">⚠ ${esc(d.error || 'Could not redeem code')} (${esc(code)})</div>
+            `<div style="font-weight:700;color:#854d0e;">${esc(d.error || 'Could not redeem code')} (${esc(code)})</div>
              <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="document.getElementById('gift-banner').style.display='none'">✕</button>`,
             'warn'
           );
@@ -1103,14 +1103,14 @@
         await refreshWalletAndSaved();
         renderGiftBanner(
           lang === 'ar'
-            ? `<div style="font-weight:800;color:#166534;">🎉 تم تفعيل كود الهدية (${esc(code)}) تلقائياً! أُضيف +${d.creditsGranted} رصيد تقرير مجاني إلى حسابك (الرصيد الحالي: ${d.credits}) — ابدأ اختبار الـ24 سؤالاً الآن!</div>
+            ? `<div style="font-weight:800;color:#166534;">تم تفعيل كود الهدية (${esc(code)}) تلقائياً! أُضيف +${d.creditsGranted} رصيد تقرير مجاني إلى حسابك (الرصيد الحالي: ${d.credits}) — ابدأ اختبار الـ24 سؤالاً الآن!</div>
                <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="document.getElementById('gift-banner').style.display='none'">✕</button>`
-            : `<div style="font-weight:800;color:#166534;">🎉 Gift code (${esc(code)}) activated automatically! Added +${d.creditsGranted} free report credit (Balance: ${d.credits}) — start your 24-question test now!</div>
+            : `<div style="font-weight:800;color:#166534;">Gift code (${esc(code)}) activated automatically! Added +${d.creditsGranted} free report credit (Balance: ${d.credits}) — start your 24-question test now!</div>
                <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="document.getElementById('gift-banner').style.display='none'">✕</button>`,
           'green'
         );
       } catch (err) {
-        renderGiftBanner(`<div style="font-weight:700;color:#dc2626;">⚠ ${esc(err.message)}</div>`, 'warn');
+        renderGiftBanner(`<div style="font-weight:700;color:#dc2626;">${esc(err.message)}</div>`, 'warn');
       } finally {
         autoRedeemRunning = false;
       }
@@ -1294,15 +1294,15 @@
       const captions = ar
         ? [
             'اقرأ العبارات داخل البطاقة واختر إجابتين فقط:',
-            '1️⃣ اضغط (✔ الأكثر) على العبارة الأكثر شبهاً بك فقط',
-            '2️⃣ ثم اضغط (✖ الأقل) على العبارة الأقل شبهاً بك فقط',
-            '✅ ممتاز! هكذا اكتمل السؤال (1 الأكثر + 1 الأقل) وينتقل تلقائياً للتالي!'
+            '1. اضغط (✓ الأكثر) على العبارة الأكثر شبهاً بك فقط',
+            '2. ثم اضغط (✗ الأقل) على العبارة الأقل شبهاً بك فقط',
+            '✓ ممتاز! هكذا اكتمل السؤال (1 الأكثر + 1 الأقل) وينتقل تلقائياً للتالي!'
           ]
         : [
             'Read the statements in each card and make 2 picks:',
-            '1️⃣ Tap (✔ Most) on the ONE statement MOST like you',
-            '2️⃣ Then tap (✖ Least) on the ONE statement LEAST like you',
-            '✅ Done! Each question needs 1 Most + 1 Least — then it advances automatically!'
+            '1. Tap (✓ Most) on the ONE statement MOST like you',
+            '2. Then tap (✗ Least) on the ONE statement LEAST like you',
+            '✓ Done! Each question needs 1 Most + 1 Least — then it advances automatically!'
           ];
       const mostOn = step >= 1;
       const leastOn = step >= 2;
@@ -1314,8 +1314,8 @@
           return `<div class="demo-row ${isM ? 'd-most' : isL ? 'd-least' : ''}">
             <span>${txt}</span>
             <div class="demo-btns">
-              <span class="demo-pill ${isM ? 'on-m' : ''}">✔ ${ar ? 'الأكثر' : 'Most'}</span>
-              <span class="demo-pill ${isL ? 'on-l' : ''}">✖ ${ar ? 'الأقل' : 'Least'}</span>
+              <span class="demo-pill ${isM ? 'on-m' : ''}">✓ ${ar ? 'الأكثر' : 'Most'}</span>
+              <span class="demo-pill ${isL ? 'on-l' : ''}">✗ ${ar ? 'الأقل' : 'Least'}</span>
             </div>
           </div>`;
         }).join('')}`;
@@ -1385,10 +1385,10 @@
         const b = await cRes.json();
         currentUserBalance = b;
         let html = '';
-        if (b.isVip) html += `<span class="pill pill-vip">👑 VIP Unlimited</span>`;
-        else if (b.isTrialActive) html += `<span class="pill pill-vip">🎁 7-Day Free Trial</span>`;
-        html += `<span class="pill">⚡ ${lang === 'ar' ? 'رصيد التقارير:' : 'Report Credits:'} ${b.credits}</span>`;
-        html += `<span class="pill" style="background:#dcfce7;color:#166534;">🤝 ${lang === 'ar' ? 'توافق شخصين: مجاني' : '2-Person Match: FREE'}</span>`;
+        if (b.isVip) html += `<span class="pill pill-vip">VIP Unlimited</span>`;
+        else if (b.isTrialActive) html += `<span class="pill pill-vip">7-Day Free Trial</span>`;
+        html += `<span class="pill">${lang === 'ar' ? 'رصيد التقارير:' : 'Report Credits:'} ${b.credits}</span>`;
+        html += `<span class="pill" style="background:#dcfce7;color:#166534;">${lang === 'ar' ? 'توافق شخصين: مجاني' : '2-Person Match: FREE'}</span>`;
         document.getElementById('wallet-pills').innerHTML = html;
         updateAccessGate();
       }
@@ -1511,7 +1511,7 @@
       }
       const thMore = document.getElementById('tool-hero-more');
       if (thMore) {
-        thMore.textContent = ar ? 'تفاصيل التقرير ↗' : 'Report Details ↗';
+        thMore.textContent = ar ? 'تفاصيل التقرير →' : 'Report Details →';
         thMore.href = ar ? '/start' : '/start?lang=en';
       }
       const s1t = document.getElementById('hg-step1-t');
@@ -1521,7 +1521,7 @@
       const s3t = document.getElementById('hg-step3-t');
       const s3d = document.getElementById('hg-step3-d');
       if (s1t) s1t.textContent = ar ? 'أجب عن 24 سؤالاً' : 'Answer 24 Questions';
-      if (s1d) s1d.textContent = ar ? '5 دقائق · اختر الأكثر ✔ والأقل ✖ لكل بطاقة' : '5 mins · Pick Most ✔ & Least ✖ per card';
+      if (s1d) s1d.textContent = ar ? '5 دقائق · اختر الأكثر ✓ والأقل ✗ لكل بطاقة' : '5 mins · Pick Most ✓ & Least ✗ per card';
       if (s2t) s2t.textContent = ar ? 'المخططان المتكيّف والفطري' : 'Dual Adapted & Natural Graphs';
       if (s2d) s2d.textContent = ar ? '12 ميلاً سلوكياً وعجلة الأنماط ومصفوفة الكلمات' : '12 tendencies, Pattern Wheel & Word Sketch';
       if (s3t) s3t.textContent = ar ? 'PDF تنفيذي + توافق فرق مجاني' : 'Executive PDF + Free Team Match';
@@ -1558,15 +1558,15 @@
         ? [['work', 'العمل والقيادة'], ['social', 'الحياة الاجتماعية'], ['family', 'الأسرة']]
         : [['work', 'Work & Leadership'], ['social', 'Social Life'], ['family', 'Family']]);
 
-      document.getElementById('mode-q24').textContent = ar ? '📝 اختبار الـ24 سؤالاً (موصى به)' : '📝 24-Question Test (Recommended)';
-      document.getElementById('mode-direct').textContent = ar ? '⚡ لديّ درجات DISC مسبقة' : '⚡ I Have Existing DISC Scores';
+      document.getElementById('mode-q24').textContent = ar ? 'اختبار الـ24 سؤالاً (موصى به)' : '24-Question Test (Recommended)';
+      document.getElementById('mode-direct').textContent = ar ? 'لديّ درجات DISC مسبقة' : 'I Have Existing DISC Scores';
       const htSum = document.getElementById('howto-summary');
       if (htSum) htSum.innerHTML = ar
-        ? '💡 كيف تجيب بشكل صحيح؟ (مثال متحرك سريع — لكل سؤال: اختر 1 الأكثر ✔ و 1 الأقل ✖) <span>▾</span>'
-        : '💡 How to Answer (Quick Animated Example — Pick 1 MOST ✔ and 1 LEAST ✖ per Card) <span>▾</span>';
+        ? 'كيف تجيب بشكل صحيح؟ (مثال متحرك سريع — لكل سؤال: اختر 1 الأكثر ✓ و 1 الأقل ✗) <span>▾</span>'
+        : 'How to Answer (Quick Animated Example — Pick 1 MOST ✓ and 1 LEAST ✗ per Card) <span>▾</span>';
       renderHowtoDemoFrame();
       updateAccessGate();
-      document.getElementById('q-rule-txt').textContent = ar ? 'اختر (الأكثر شبهاً ✔) و(الأقل شبهاً ✖) لكل بطاقة' : 'Pick MOST like you (✔) and LEAST like you (✖) for each card';
+      document.getElementById('q-rule-txt').textContent = ar ? 'اختر (الأكثر شبهاً ✓) و(الأقل شبهاً ✗) لكل بطاقة' : 'Pick MOST like you (✓) and LEAST like you (✗) for each card';
       document.getElementById('btn-prev-q').textContent = ar ? 'السابق' : 'Previous';
       document.getElementById('btn-next-q').textContent = ar ? 'التالي' : 'Next';
 
@@ -1574,14 +1574,14 @@
       document.getElementById('t-direct-hint').textContent = ar
         ? 'أدخل درجاتك السابقة (من 1 إلى 99) في الخانات الملوّنة، أو الصق الدرجات كنص سريع دفعة واحدة:'
         : 'Enter your existing DISC scores (1–99) in the color-coded fields below, or quick-paste all 8 scores at once:';
-      document.getElementById('btn-apply-paste').textContent = ar ? '📋 لصق وتعبئة سريعة' : '📋 Apply Scores';
+      document.getElementById('btn-apply-paste').textContent = ar ? 'لصق وتعبئة سريعة' : 'Apply Scores';
       document.getElementById('lbl-graph1').textContent = ar ? 'Graph I — النمط المتكيّف (Adapted · العمل)' : 'Graph I — Adapted Style (Public / Work)';
       document.getElementById('lbl-graph2').textContent = ar ? 'Graph II — النمط الفطري (Natural · الطبيعي)' : 'Graph II — Natural Style (Core / Instinctive)';
       document.querySelectorAll('.tag-D').forEach(el => el.textContent = ar ? 'D الحازم' : 'D Dominant');
       document.querySelectorAll('.tag-I').forEach(el => el.textContent = ar ? 'I المؤثر' : 'I Influencing');
       document.querySelectorAll('.tag-S').forEach(el => el.textContent = ar ? 'S الثابت' : 'S Steady');
       document.querySelectorAll('.tag-C').forEach(el => el.textContent = ar ? 'C الدقيق' : 'C Conscientious');
-      document.getElementById('btn-gen-disc').textContent = ar ? '✨ استخراج تقرير DISC التنفيذي الكامل' : '✨ Generate Full Executive DISC Report';
+      document.getElementById('btn-gen-disc').textContent = ar ? 'استخراج تقرير DISC التنفيذي الكامل' : 'Generate Full Executive DISC Report';
 
       // Tab 2: 2-Person Match
       document.getElementById('tm-h').textContent = ar
@@ -1608,20 +1608,20 @@
       setSelectOptions('mb-style', styleOpts);
       const bfa = document.getElementById('btn-find-a'); if (bfa) bfa.textContent = ar ? 'لا تعرف نمطه؟ اكتشفه بنقرتين' : 'Not sure of their style? 2-Tap Finder';
       const bfb = document.getElementById('btn-find-b'); if (bfb) bfb.textContent = ar ? 'لا تعرف نمطه؟ اكتشفه بنقرتين' : 'Not sure of their style? 2-Tap Finder';
-      document.getElementById('btn-gen-match').textContent = ar ? '🤝 استخراج دليل التوافق والتكيّف المهني (مجاني)' : '🤝 Generate Team & Partner Compatibility Guide (FREE)';
+      document.getElementById('btn-gen-match').textContent = ar ? 'استخراج دليل التوافق والتكيّف المهني (مجاني)' : 'Generate Team & Partner Compatibility Guide (FREE)';
 
       // Modals
-      document.getElementById('topup-title').textContent = ar ? '⚡ باقات تقارير DISC التنفيذية' : '⚡ Executive DISC Report Packs';
+      document.getElementById('topup-title').textContent = ar ? 'باقات تقارير DISC التنفيذية' : 'Executive DISC Report Packs';
       document.getElementById('topup-desc').textContent = ar
         ? 'التقرير التنفيذي الكامل (150 ر.س / $40) يشمل ملف PDF تفاعلي + المستشار الذكي. توافق الشخصين مجاني دائماً!'
         : 'Full Executive DISC Report (150 SAR / $40) includes clickable PDF + Live AI Coach. 2-Person Match is always FREE!';
-      document.getElementById('topup-gift-link').textContent = ar ? '🎟️ لديك كود هدية؟ فعّله هنا مجاناً' : '🎟️ Have a Gift Code? Redeem it here';
-      document.getElementById('redeem-title').textContent = ar ? '🎟️ تفعيل كود هدية (استخدام واحد)' : '🎟️ Redeem Single-Use Gift Code';
+      document.getElementById('topup-gift-link').textContent = ar ? 'لديك كود هدية؟ فعّله هنا مجاناً' : 'Have a Gift Code? Redeem it here';
+      document.getElementById('redeem-title').textContent = ar ? 'تفعيل كود هدية (استخدام واحد)' : 'Redeem Single-Use Gift Code';
       document.getElementById('redeem-desc').textContent = ar
         ? 'أدخل كود الهدية الخاص بك لإضافة رصيد تقرير DISC التنفيذي مباشرة إلى حسابك.'
         : 'Enter your single-use gift code to add an Executive DISC Report credit instantly to your account.';
       document.getElementById('redeem-btn').textContent = ar ? 'تفعيل' : 'Redeem';
-      document.getElementById('sup-title').textContent = ar ? '💬 الدعم والتواصل (HotGraphic.KSA@gmail.com)' : '💬 Support & Contact (HotGraphic.KSA@gmail.com)';
+      document.getElementById('sup-title').textContent = ar ? 'الدعم والتواصل (HotGraphic.KSA@gmail.com)' : 'Support & Contact (HotGraphic.KSA@gmail.com)';
       setSelectOptions('sup-cat', ar
         ? [['general', 'استفسار عام'], ['payment', 'مشكلة دفع أو نقاط'], ['feedback', 'اقتراح تطوير']]
         : [['general', 'General Inquiry'], ['payment', 'Payment / Points Issue'], ['feedback', 'Product Feedback']]);
@@ -1678,8 +1678,8 @@
           <span class="q-num-badge">${ar ? `السؤال ${q.id} من 24` : `Question ${q.id} of 24`}</span>
         </div>
         <div class="q-pick-status">
-          <span class="q-st-pill ${cur.most ? 'ok-m' : ''}">${cur.most ? (ar ? '✔ تم اختيار الأكثر' : '✔ Most Picked') : (ar ? '⬜ اختر 1 عبارة (الأكثر ✔)' : '⬜ Pick 1 MOST (✔)')}</span>
-          <span class="q-st-pill ${cur.least ? 'ok-l' : ''}">${cur.least ? (ar ? '✖ تم اختيار الأقل' : '✖ Least Picked') : (ar ? '⬜ اختر 1 عبارة (الأقل ✖)' : '⬜ Pick 1 LEAST (✖)')}</span>
+          <span class="q-st-pill ${cur.most ? 'ok-m' : ''}">${cur.most ? (ar ? '✓ تم اختيار الأكثر' : '✓ Most Picked') : (ar ? '☐ اختر 1 عبارة (الأكثر ✓)' : '☐ Pick 1 MOST (✓)')}</span>
+          <span class="q-st-pill ${cur.least ? 'ok-l' : ''}">${cur.least ? (ar ? '✗ تم اختيار الأقل' : '✗ Least Picked') : (ar ? '☐ اختر 1 عبارة (الأقل ✗)' : '☐ Pick 1 LEAST (✗)')}</span>
         </div>
         ${q.options.map(opt => {
           const isM = cur.most === opt.code;
@@ -1688,8 +1688,8 @@
             <div class="opt-row ${isM ? 'is-most' : isL ? 'is-least' : ''}">
               <div class="opt-text">${esc(opt.text)}</div>
               <div class="opt-picks">
-                <button class="pick-btn most ${isM ? 'active' : ''}" onclick="pickAnswer(${q.id}, 'most', '${opt.code}')">✔ ${lang === 'ar' ? 'الأكثر' : 'Most'}</button>
-                <button class="pick-btn least ${isL ? 'active' : ''}" onclick="pickAnswer(${q.id}, 'least', '${opt.code}')">✖ ${lang === 'ar' ? 'الأقل' : 'Least'}</button>
+                <button class="pick-btn most ${isM ? 'active' : ''}" onclick="pickAnswer(${q.id}, 'most', '${opt.code}')">✓ ${lang === 'ar' ? 'الأكثر' : 'Most'}</button>
+                <button class="pick-btn least ${isL ? 'active' : ''}" onclick="pickAnswer(${q.id}, 'least', '${opt.code}')">✗ ${lang === 'ar' ? 'الأقل' : 'Least'}</button>
               </div>
             </div>`;
         }).join('')}
@@ -1868,7 +1868,7 @@
 
       btn.disabled = true;
       st.style.color = '#393747';
-      st.textContent = lang === 'ar' ? '⏳ جاري حساب الرسوم البيانية الـ12 وكتابة تقريرك التنفيذي (15–30 ثانية)...' : '⏳ Computing dual graphs, 12 tendencies & writing your executive report (15–30s)...';
+      st.textContent = lang === 'ar' ? 'جاري حساب الرسوم البيانية الـ12 وكتابة تقريرك التنفيذي (15–30 ثانية)...' : 'Computing dual graphs, 12 tendencies & writing your executive report (15–30s)...';
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
@@ -1880,8 +1880,8 @@
             saveDraft({ pendingAutoSubmit: 'disc' });
             st.style.color = '#393747';
             st.textContent = lang === 'ar'
-              ? '🔐 تم حفظ جميع إجاباتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقريرك فور عودتك...'
-              : '🔐 All your answers are safely saved! Redirecting to Google Sign-In — your report will generate automatically when you return...';
+              ? 'تم حفظ جميع إجاباتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقريرك فور عودتك...'
+              : 'All your answers are safely saved! Redirecting to Google Sign-In — your report will generate automatically when you return...';
             setTimeout(() => handleAuthClick(), 500);
             return;
           }
@@ -1894,13 +1894,13 @@
         discHistory = [];
         st.style.color = '#16a34a';
         st.textContent = d.emailQueued && d.emailedTo
-          ? (lang === 'ar' ? `📧 تم إرسال نسخة PDF من التقرير تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `📧 A ready PDF copy of your report has been emailed to ${d.emailedTo}`)
+          ? (lang === 'ar' ? `تم إرسال نسخة PDF من التقرير تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `A ready PDF copy of your report has been emailed to ${d.emailedTo}`)
           : '';
         renderDiscReport(d.report, d.emailQueued ? d.emailedTo : '');
         refreshWalletAndSaved();
       } catch (err) {
         st.style.color = '#dc2626';
-        st.textContent = '⚠ ' + err.message;
+        st.textContent = '' + err.message;
       } finally {
         btn.disabled = false;
       }
@@ -1922,7 +1922,7 @@
         document.getElementById('nat-S').value = nums[6];
         document.getElementById('nat-C').value = nums[7];
         msg.style.color = '#16a34a';
-        msg.textContent = `✔ ${lang === 'ar' ? 'تمت تعبئة الدرجات الـ8 تلقائياً!' : 'Auto-filled all 8 Adapted & Natural scores!'}`;
+        msg.textContent = `✓ ${lang === 'ar' ? 'تمت تعبئة الدرجات الـ8 تلقائياً!' : 'Auto-filled all 8 Adapted & Natural scores!'}`;
       } else if (!silent && nums.length >= 4) {
         ['adp','nat'].forEach(p => {
           document.getElementById(p+'-D').value = nums[0];
@@ -1931,7 +1931,7 @@
           document.getElementById(p+'-C').value = nums[3];
         });
         msg.style.color = '#16a34a';
-        msg.textContent = `✔ ${lang === 'ar' ? 'تمت تعبئة الدرجات الـ4 في كلا الرسمين!' : 'Filled 4 scores into both graphs!'}`;
+        msg.textContent = `✓ ${lang === 'ar' ? 'تمت تعبئة الدرجات الـ4 في كلا الرسمين!' : 'Filled 4 scores into both graphs!'}`;
       } else if (!silent) {
         msg.style.color = '#dc2626';
         msg.textContent = lang === 'ar' ? 'الصق 8 أرقام (مثال: D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89).' : 'Paste 8 numbers (e.g. D:58 I:12 S:19 C:93 / D:50 I:10 S:66 C:89).';
@@ -2050,14 +2050,14 @@
       out.innerHTML = `
         <div class="card">
           <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px;">
-            <button class="btn btn-orange" onclick="downloadExecutivePdf('disc', this)">📥 ${ar ? 'تحميل التقرير PDF جاهز (مع فهرس تفاعلي وأرقام صفحات)' : 'Download Ready Executive PDF (Clickable TOC)'}</button>
+            <button class="btn btn-orange" onclick="downloadExecutivePdf('disc', this)">${ar ? 'تحميل التقرير PDF جاهز (مع فهرس تفاعلي وأرقام صفحات)' : 'Download Ready Executive PDF (Clickable TOC)'}</button>
             <button class="btn btn-navy" onclick="shareDiscCompareWhatsApp(${JSON.stringify({ name: r.person?.full_name || '', style: (sc.naturalPattern || 'C').slice(0, 2), gender: r.person?.gender || 'male' }).replace(/"/g, '&quot;')})">${ar ? 'شارك «قارن نمطك معي» (واتساب)' : 'Compare With Me (WhatsApp)'}</button>
             <button class="btn btn-outline" onclick="copyDiscCompareLink(${JSON.stringify({ name: r.person?.full_name || '', style: (sc.naturalPattern || 'C').slice(0, 2), gender: r.person?.gender || 'male' }).replace(/"/g, '&quot;')})">${ar ? 'نسخ رابط المقارنة' : 'Copy Invite Link'}</button>
-            <button class="btn btn-outline" onclick="copyMyDiscScores()">📋 ${ar ? 'نسخ درجاتي كنص' : 'Copy My Scores'}</button>
-            <button class="btn btn-outline" onclick="downloadAgentMd('disc')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
-            <button class="btn btn-outline" onclick="document.getElementById('disc-report-out').style.display='none';window.scrollTo(0,0);">${ar ? '🔄 اختبار جديد' : '🔄 New Assessment'}</button>
+            <button class="btn btn-outline" onclick="copyMyDiscScores()">${ar ? 'نسخ درجاتي كنص' : 'Copy My Scores'}</button>
+            <button class="btn btn-outline" onclick="downloadAgentMd('disc')">${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
+            <button class="btn btn-outline" onclick="document.getElementById('disc-report-out').style.display='none';window.scrollTo(0,0);">${ar ? 'اختبار جديد' : 'New Assessment'}</button>
           </div>
-          ${emailedTo ? `<div class="no-print" style="background:#f0fdf4;border:1.5px solid #86efac;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:0.9rem;">📧 ${ar ? `يتم الآن إرسال نسخة PDF من هذا التقرير تلقائياً إلى بريدك الإلكتروني: <span dir="ltr">${esc(emailedTo)}</span> (قد تصل خلال دقيقة).` : `A ready Executive PDF copy of this report is being emailed automatically to <span dir="ltr">${esc(emailedTo)}</span> (arrives within ~1 min).`}</div>` : ''}
+          ${emailedTo ? `<div class="no-print" style="background:#f0fdf4;border:1.5px solid #86efac;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:0.9rem;">${ar ? `يتم الآن إرسال نسخة PDF من هذا التقرير تلقائياً إلى بريدك الإلكتروني: <span dir="ltr">${esc(emailedTo)}</span> (قد تصل خلال دقيقة).` : `A ready Executive PDF copy of this report is being emailed automatically to <span dir="ltr">${esc(emailedTo)}</span> (arrives within ~1 min).`}</div>` : ''}
 
           <!-- ==================== EXECUTIVE GEOMETRIC COVER PAGE (PAGE 1) ==================== -->
           <div class="cover-page">
@@ -2142,7 +2142,7 @@
 
             <div class="toc-list">
               <div class="toc-title-bar">
-                <h2 style="margin:0;font-size:1.25rem;">📑 ${ar ? 'فهرس المحتويات التفاعلي' : 'Table of Contents'}</h2>
+                <h2 style="margin:0;font-size:1.25rem;">${ar ? 'فهرس المحتويات التفاعلي' : 'Table of Contents'}</h2>
                 <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">${ar ? 'انقر على أي عنوان للانتقال المباشر · أرقام الصفحات الدقيقة تُضاف تلقائياً في ملف PDF' : 'Click any row to jump · Exact page numbers are auto-generated in the PDF'}</span>
               </div>
 
@@ -2179,7 +2179,7 @@
             <h2>${ar ? 'فهم أنماط DISC الأربعة بالكامل (لكي تفهم نفسك والآخرين من حولك)' : 'Understanding All Four DISC Behavioral Styles'}</h2>
           </div>
 
-          <div class="section-title" id="sec-1-1">🎨 ${ar ? '1.1 الصفات السلوكية والوتيرة والأولوية للأنماط الأربعة' : '1.1 Behavioral Descriptors, Directness & Pace of Each Style'}</div>
+          <div class="section-title" id="sec-1-1">${ar ? '1.1 الصفات السلوكية والوتيرة والأولوية للأنماط الأربعة' : '1.1 Behavioral Descriptors, Directness & Pace of Each Style'}</div>
           <div class="tbl-wrap">
             <table class="disc-tbl">
               <thead>
@@ -2198,7 +2198,7 @@
             </table>
           </div>
 
-          <div class="section-title page-break" id="sec-1-2">🔎 ${ar ? '1.2 نظرة عميقة مقارنة بين الأنماط الأربعة (16 بُعداً — تشمل التصرف عند النزاع والضغط)' : '1.2 A Deeper Look at the Four DISC Styles (16-Row Comparison Matrix)'}</div>
+          <div class="section-title page-break" id="sec-1-2">${ar ? '1.2 نظرة عميقة مقارنة بين الأنماط الأربعة (16 بُعداً — تشمل التصرف عند النزاع والضغط)' : '1.2 A Deeper Look at the Four DISC Styles (16-Row Comparison Matrix)'}</div>
           <div class="tbl-wrap">
             <table class="disc-tbl">
               <thead>
@@ -2225,12 +2225,12 @@
 
           <!-- 1.3 Paired 2-per-page (D+I together, then S+C together) so ZERO tables ever split! -->
           <div class="comm-pair page-break" id="sec-1-3">
-            <div class="section-title" style="margin-top:0;">🗣️ ${ar ? '1.3 دليل التواصل الفعّال مع كل نمط (D و I)' : '1.3 Communicating Effectively With Each Style (D & I)'}</div>
+            <div class="section-title" style="margin-top:0;">${ar ? '1.3 دليل التواصل الفعّال مع كل نمط (D و I)' : '1.3 Communicating Effectively With Each Style (D & I)'}</div>
             ${renderCommTable('D', p1.communicatingWithStyles?.D, ar)}
             ${renderCommTable('I', p1.communicatingWithStyles?.I, ar)}
           </div>
           <div class="comm-pair page-break">
-            <div class="section-title" style="margin-top:0;">🗣️ ${ar ? '1.3 تابع: دليل التواصل الفعّال مع النمطين (S و C)' : '1.3 Continued: Communicating With Styles (S & C)'}</div>
+            <div class="section-title" style="margin-top:0;">${ar ? '1.3 تابع: دليل التواصل الفعّال مع النمطين (S و C)' : '1.3 Continued: Communicating With Styles (S & C)'}</div>
             ${renderCommTable('S', p1.communicatingWithStyles?.S, ar)}
             ${renderCommTable('C', p1.communicatingWithStyles?.C, ar)}
           </div>
@@ -2243,13 +2243,13 @@
 
           <!-- 2.1 Merged Executive Visual Dashboard (Dual eGraphs + Wheel + Energy Stretch cleanly on ONE full page!) -->
           <div class="visual-dash-page" id="sec-2-1">
-            <div class="section-title" style="margin-top:6px;">📊 ${ar ? '2.1 اللوحة البصرية لدرجاتك: الرسوم المزدوجة وعجلة الأنماط وتحليل الطاقة' : '2.1 Your Visual Dashboard: Dual eGraphs, Pattern Wheel & Energy Stretch'}</div>
+            <div class="section-title" style="margin-top:6px;">${ar ? '2.1 اللوحة البصرية لدرجاتك: الرسوم المزدوجة وعجلة الأنماط وتحليل الطاقة' : '2.1 Your Visual Dashboard: Dual eGraphs, Pattern Wheel & Energy Stretch'}</div>
             ${r.visuals.dualBarSvg}
             <div class="visual-dash-bottom">
               <div class="wheel-card">${r.visuals.wheelSvg}</div>
               <div class="box box-warn" style="height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                 <div>
-                  <strong style="font-size:1rem;color:var(--navy);">⚡ ${ar ? 'تحليل فجوة التكيّف والطاقة:' : 'Energy Stretch Analysis:'}</strong>
+                  <strong style="font-size:1rem;color:var(--navy);">${ar ? 'تحليل فجوة التكيّف والطاقة:' : 'Energy Stretch Analysis:'}</strong>
                   <div style="font-size:0.9rem;margin-top:8px;">${esc(n.energyStretchNote || '')}</div>
                 </div>
                 <div style="border-top:1px solid #CA8A04;padding-top:8px;font-size:0.86rem;">
@@ -2260,11 +2260,11 @@
             </div>
           </div>
 
-          <div class="section-title page-break" id="sec-2-2">📌 ${ar ? '2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك' : '2.2 General Characteristics & Style Overview'}</div>
+          <div class="section-title page-break" id="sec-2-2">${ar ? '2.2 الخصائص السلوكية العامة ونظرة شاملة على نمطك' : '2.2 General Characteristics & Style Overview'}</div>
           <div class="box">${(n.generalCharacteristics || []).map(p => `<p style="margin:0 0 10px;">${esc(p)}</p>`).join('')}</div>
           ${so.goals ? `
             <div class="box" style="margin-top:12px;background:#f8fafc;">
-              <strong style="color:var(--orange);font-size:1.02rem;">⭐ ${ar ? `ملخص شخصيتك السلوكية: ${sc.archetype.ar}` : `Your Behavioral Archetype: ${sc.archetype.en}`}</strong>
+              <strong style="color:var(--orange);font-size:1.02rem;">${ar ? `ملخص شخصيتك السلوكية: ${sc.archetype.ar}` : `Your Behavioral Archetype: ${sc.archetype.en}`}</strong>
               <ul style="margin:8px 0 0;">
                 <li><strong>${ar ? 'السمة العاطفية:' : 'Emotional Characteristic:'}</strong> ${esc(so.emotionalCharacteristic)}</li>
                 <li><strong>${ar ? 'الأهداف الرئيسية:' : 'Goals:'}</strong> ${esc(so.goals)}</li>
@@ -2284,7 +2284,7 @@
             sc.adaptedSegments,
             r.wordSketchFullMatrix,
             ar,
-            `<div class="section-title" style="margin-top:0;">🧩 ${ar ? '2.3 خريطة الكلمات السلوكية الكاملة — المستويات 1 إلى 6 (المتكيّف)' : '2.3 Full 6-Level Word Sketch — Adapted Style'}</div>`
+            `<div class="section-title" style="margin-top:0;">${ar ? '2.3 خريطة الكلمات السلوكية الكاملة — المستويات 1 إلى 6 (المتكيّف)' : '2.3 Full 6-Level Word Sketch — Adapted Style'}</div>`
           )}
           <div class="page-break"></div>
           ${renderFullWordSketchTable(
@@ -2292,29 +2292,29 @@
             sc.naturalSegments,
             r.wordSketchFullMatrix,
             ar,
-            `<div class="section-title" style="margin-top:0;">🧩 ${ar ? '2.3 تابع: خريطة الكلمات السلوكية الكاملة — المستويات 1 إلى 6 (الفطري)' : '2.3 Continued: Full 6-Level Word Sketch — Natural Style'}</div>`
+            `<div class="section-title" style="margin-top:0;">${ar ? '2.3 تابع: خريطة الكلمات السلوكية الكاملة — المستويات 1 إلى 6 (الفطري)' : '2.3 Continued: Full 6-Level Word Sketch — Natural Style'}</div>`
           )}
 
-          <div class="section-title page-break" id="sec-2-4">💬 ${ar ? `2.4 دليل التواصل مع ${r.person.full_name} (افعل ولا تفعل)` : `2.4 Communication Tips for Others (DO & DON'T)`}</div>
+          <div class="section-title page-break" id="sec-2-4">${ar ? `2.4 دليل التواصل مع ${r.person.full_name} (افعل ولا تفعل)` : `2.4 Communication Tips for Others (DO & DON'T)`}</div>
           <div class="grid-2">
-            <div class="box box-do"><strong>✅ ${ar ? 'افعل عند التواصل معه:' : 'DO:'}</strong><ul>${(n.communicationDo || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div class="box box-dont"><strong>⛔ ${ar ? 'تجنب عند التواصل معه:' : "DON'T:"}</strong><ul>${(n.communicationDont || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-do"><strong>✓ ${ar ? 'افعل عند التواصل معه:' : 'DO:'}</strong><ul>${(n.communicationDo || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-dont"><strong>✗ ${ar ? 'تجنب عند التواصل معه:' : "DON'T:"}</strong><ul>${(n.communicationDont || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           </div>
 
-          <div class="section-title">🎯 ${ar ? '2.5 المحفزات (الرغبات) والاحتياجات الأساسية' : '2.5 Your Motivations (Wants) & Core Needs'}</div>
+          <div class="section-title">${ar ? '2.5 المحفزات (الرغبات) والاحتياجات الأساسية' : '2.5 Your Motivations (Wants) & Core Needs'}</div>
           <div class="grid-2">
-            <div class="box"><strong>🔥 ${ar ? 'المحفزات والرغبات:' : 'Motivated By:'}</strong><ul>${(n.motivationsWants || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div class="box"><strong>🛡️ ${ar ? 'الاحتياجات الأساسية:' : 'Core Needs:'}</strong><ul>${(n.coreNeeds || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>${ar ? 'المحفزات والرغبات:' : 'Motivated By:'}</strong><ul>${(n.motivationsWants || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>${ar ? 'الاحتياجات الأساسية:' : 'Core Needs:'}</strong><ul>${(n.coreNeeds || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           </div>
 
-          <div class="section-title page-break">🏢 ${ar ? '2.6 القيمة المضافة للمؤسسة وأسلوب العمل والبيئة المثالية' : '2.6 What You Bring to the Organization'}</div>
+          <div class="section-title page-break">${ar ? '2.6 القيمة المضافة للمؤسسة وأسلوب العمل والبيئة المثالية' : '2.6 What You Bring to the Organization'}</div>
           <div class="grid-3">
-            <div class="box"><strong>💪 ${ar ? 'نقاط القوة:' : 'Your Strengths:'}</strong><ul>${(n.organizationStrengths || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div class="box"><strong>⚙️ ${ar ? 'أسلوب العمل:' : 'Work Style Tendencies:'}</strong><ul>${(n.workStyleTendencies || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div class="box"><strong>🌟 ${ar ? 'البيئة المثالية:' : 'Ideal Environment:'}</strong><ul>${(n.idealEnvironment || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>${ar ? 'نقاط القوة:' : 'Your Strengths:'}</strong><ul>${(n.organizationStrengths || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>${ar ? 'أسلوب العمل:' : 'Work Style Tendencies:'}</strong><ul>${(n.workStyleTendencies || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>${ar ? 'البيئة المثالية:' : 'Ideal Environment:'}</strong><ul>${(n.idealEnvironment || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           </div>
 
-          <div class="section-title">🔥 ${ar ? '2.7 السلوك والاحتياجات تحت الضغط وإدارة الخلافات' : '2.7 Your Behavior & Needs Under Stress'}</div>
+          <div class="section-title">${ar ? '2.7 السلوك والاحتياجات تحت الضغط وإدارة الخلافات' : '2.7 Your Behavior & Needs Under Stress'}</div>
           <div class="grid-2">
             <div class="box"><strong>${ar ? 'نظرتك لنفسك:' : 'Potential Self Perception:'}</strong><ul>${(n.underStressSelfView || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
             <div class="box box-warn"><strong>${ar ? 'كيف قد يراك الآخرون تحت الضغط:' : 'Under Stress May Be Perceived As:'}</strong><ul>${(n.underStressOthersView || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -2325,18 +2325,18 @@
           </div>
           ${(n.conflictPatterns || []).length ? `<div class="box" style="margin-top:10px;"><strong>${ar ? 'سلوكك المعتاد عند الخلاف:' : 'Typical Behaviors in Conflict:'}</strong><ul>${n.conflictPatterns.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
 
-          <div class="section-title page-break" id="sec-2-8">🚀 ${ar ? '2.8 مجالات التطوير والنمو العملي' : '2.8 Potential Areas for Improvement'}</div>
+          <div class="section-title page-break" id="sec-2-8">${ar ? '2.8 مجالات التطوير والنمو العملي' : '2.8 Potential Areas for Improvement'}</div>
           <div class="box"><ul>${(n.growthAreas || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
 
-          <div class="section-title">⚡ ${ar ? `2.9 خطة العمل والإنتاجية التطبيقية لـ ${r.person.full_name} (خطوات عملية للعمل والمنزل)` : `2.9 Actionable Productivity & Life-Work Playbook for ${r.person.full_name}`}</div>
+          <div class="section-title">${ar ? `2.9 خطة العمل والإنتاجية التطبيقية لـ ${r.person.full_name} (خطوات عملية للعمل والمنزل)` : `2.9 Actionable Productivity & Life-Work Playbook for ${r.person.full_name}`}</div>
           ${(n.actionableProductivityPlan || []).map((task, idx) => `
             <div class="action-card">
               <strong style="color:var(--navy);font-size:0.98rem;">${idx + 1}. ${esc(task.title)}</strong>
               <div style="font-size:0.86rem;color:var(--orange);font-weight:700;margin:3px 0;">${ar ? 'لماذا تناسب نمطك:' : 'Why this fits your profile:'} ${esc(task.why)}</div>
-              <div style="font-size:0.9rem;color:#334155;">✔ ${esc(task.steps)}</div>
+              <div style="font-size:0.9rem;color:#334155;">✓ ${esc(task.steps)}</div>
             </div>`).join('')}
 
-          <div class="section-title page-break" id="sec-2-10">📈 ${ar ? '2.10 الميول السلوكية الـ12 — الجدول الملخص والتفاصيل البيانية الكاملة' : '2.10 The 12 Behavioral Tendencies — Summary Table & Full Details'}</div>
+          <div class="section-title page-break" id="sec-2-10">${ar ? '2.10 الميول السلوكية الـ12 — الجدول الملخص والتفاصيل البيانية الكاملة' : '2.10 The 12 Behavioral Tendencies — Summary Table & Full Details'}</div>
           <div class="tbl-wrap">
             <table class="disc-tbl">
               <thead>
@@ -2372,7 +2372,7 @@
             <h2>${ar ? 'فهم الآخرين والتكيّف الذكي (القاعدة البلاتينية في 4 بيئات)' : 'Understanding Others & Adaptability'}</h2>
           </div>
 
-          <div class="section-title" id="sec-3-1">🧭 ${ar ? '3.1 القاعدة البلاتينية وسؤالا القوة للتعرف على نمط أي شخص في 30 ثانية' : '3.1 The Platinum Rule & 2 Power Questions to Recognize Any Style'}</div>
+          <div class="section-title" id="sec-3-1">${ar ? '3.1 القاعدة البلاتينية وسؤالا القوة للتعرف على نمط أي شخص في 30 ثانية' : '3.1 The Platinum Rule & 2 Power Questions to Recognize Any Style'}</div>
           <div class="box" style="margin-bottom:12px;">
             <p style="margin-top:0;"><strong>${ar ? 'القاعدة البلاتينية:' : 'The Platinum Rule:'}</strong> ${ar ? 'عامل الآخرين بالطريقة التي يفضّلون هم أن يُعاملوا بها وفق نمطهم، لا وفق نمطك فقط.' : 'Treat others the way THEY want to be treated based on their behavioral style, not just yours.'}</p>
             <ol style="margin:6px 0;">
@@ -2380,56 +2380,56 @@
               <li><strong>${ar ? 'هل هم متحفظون وموجّهون للمهام (Guarded / Task) أم منفتحون وموجّهون للناس (Open / People)؟' : 'Are they GUARDED (task-focused) or OPEN (people-focused)?'}</strong></li>
             </ol>
             <div class="grid-2" style="margin-top:8px;font-size:0.86rem;">
-              <div>🔴 <strong>D:</strong> ${ar ? 'مباشر + متحفظ (سريع ومهام)' : 'Direct + Guarded (Fast & Task)'}</div>
-              <div>🟡 <strong>I:</strong> ${ar ? 'مباشر + منفتح (سريع وناس)' : 'Direct + Open (Fast & People)'}</div>
-              <div>🟢 <strong>S:</strong> ${ar ? 'غير مباشر + منفتح (هادئ وناس)' : 'Indirect + Open (Slower & People)'}</div>
-              <div>🔵 <strong>C:</strong> ${ar ? 'غير مباشر + متحفظ (هادئ ومهام)' : 'Indirect + Guarded (Slower & Task)'}</div>
+              <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#DC2626;margin-inline-end:5px;vertical-align:middle;"></span><strong>D:</strong> ${ar ? 'مباشر + متحفظ (سريع ومهام)' : 'Direct + Guarded (Fast & Task)'}</div>
+              <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#CA8A04;margin-inline-end:5px;vertical-align:middle;"></span><strong>I:</strong> ${ar ? 'مباشر + منفتح (سريع وناس)' : 'Direct + Open (Fast & People)'}</div>
+              <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16A34A;margin-inline-end:5px;vertical-align:middle;"></span><strong>S:</strong> ${ar ? 'غير مباشر + منفتح (هادئ وناس)' : 'Indirect + Open (Slower & People)'}</div>
+              <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563EB;margin-inline-end:5px;vertical-align:middle;"></span><strong>C:</strong> ${ar ? 'غير مباشر + متحفظ (هادئ ومهام)' : 'Indirect + Guarded (Slower & Task)'}</div>
             </div>
           </div>
 
           <!-- 3.2 Crisp Separate Colored Pair Badges (Zero confusing "و"!) -->
-          <div class="section-title" id="sec-3-2">⚡ ${ar ? '3.2 مصادر التوتر بين الأنماط (الوتيرة مقابل الأولوية)' : '3.2 Tension Among the Styles (Pace vs. Priority)'}</div>
+          <div class="section-title" id="sec-3-2">${ar ? '3.2 مصادر التوتر بين الأنماط (الوتيرة مقابل الأولوية)' : '3.2 Tension Among the Styles (Pace vs. Priority)'}</div>
           <div class="grid-3">
             <div class="box">
               <strong>${ar ? '1. اختلاف الوتيرة فقط (Pace)' : '1. PACE Difference'}</strong>
               <div style="margin:8px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
-                <span class="pair-chip">🟢 High S &nbsp;⇄&nbsp; 🟡 High I</span>
-                <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🔴 High D</span>
+                <span class="pair-chip"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16A34A;margin-inline-end:5px;vertical-align:middle;"></span>High S &nbsp;⇄&nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#CA8A04;margin-inline-end:5px;vertical-align:middle;"></span>High I</span>
+                <span class="pair-chip"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563EB;margin-inline-end:5px;vertical-align:middle;"></span>High C &nbsp;⇄&nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#DC2626;margin-inline-end:5px;vertical-align:middle;"></span>High D</span>
               </div>
               <p style="font-size:0.84rem;margin:4px 0 0;color:var(--muted);">${ar ? 'نفس الأولوية الأساسية لكن سرعة التنفيذ والحديث مختلفة.' : 'Same core priority, different execution speed.'}</p>
             </div>
             <div class="box">
               <strong>${ar ? '2. اختلاف الأولوية فقط (Priority)' : '2. PRIORITY Difference'}</strong>
               <div style="margin:8px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
-                <span class="pair-chip">🔴 High D &nbsp;⇄&nbsp; 🟡 High I</span>
-                <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🟢 High S</span>
+                <span class="pair-chip"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#DC2626;margin-inline-end:5px;vertical-align:middle;"></span>High D &nbsp;⇄&nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#CA8A04;margin-inline-end:5px;vertical-align:middle;"></span>High I</span>
+                <span class="pair-chip"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563EB;margin-inline-end:5px;vertical-align:middle;"></span>High C &nbsp;⇄&nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16A34A;margin-inline-end:5px;vertical-align:middle;"></span>High S</span>
               </div>
               <p style="font-size:0.84rem;margin:4px 0 0;color:var(--muted);">${ar ? 'نفس الوتيرة المريحة لكن تركيز على المهام مقابل العلاقات.' : 'Same comfortable pace, task vs. people priority.'}</p>
             </div>
             <div class="box box-warn">
               <strong>${ar ? '3. اختلاف الوتيرة والأولوية معاً' : '3. BOTH Pace & Priority'}</strong>
               <div style="margin:8px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
-                <span class="pair-chip">🟢 High S &nbsp;⇄&nbsp; 🔴 High D</span>
-                <span class="pair-chip">🔵 High C &nbsp;⇄&nbsp; 🟡 High I</span>
+                <span class="pair-chip"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16A34A;margin-inline-end:5px;vertical-align:middle;"></span>High S &nbsp;⇄&nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#DC2626;margin-inline-end:5px;vertical-align:middle;"></span>High D</span>
+                <span class="pair-chip"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563EB;margin-inline-end:5px;vertical-align:middle;"></span>High C &nbsp;⇄&nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#CA8A04;margin-inline-end:5px;vertical-align:middle;"></span>High I</span>
               </div>
               <p style="font-size:0.84rem;margin:4px 0 0;color:var(--muted);">${ar ? 'ثنائيات متقابلة تمنح أقصى تكامل مهني عند التكيّف الواعي!' : 'Diagonal pairs with maximum blind-spot coverage when adapting!'}</p>
             </div>
           </div>
 
-          <div class="section-title page-break" id="sec-3-3">🎛️ ${ar ? '3.3 جداول تعديل المباشرة والانفتاح والوتيرة والأولوية' : '3.3 Modifying Directness, Openness, Pace & Priority'}</div>
+          <div class="section-title page-break" id="sec-3-3">${ar ? '3.3 جداول تعديل المباشرة والانفتاح والوتيرة والأولوية' : '3.3 Modifying Directness, Openness, Pace & Priority'}</div>
           ${renderModifyTable(p3.adaptModifyGuides?.directness, ar)}
           ${renderModifyTable(p3.adaptModifyGuides?.openness, ar)}
           ${renderModifyTable(p3.adaptModifyGuides?.pacePriority, ar)}
 
-          <div class="section-title page-break" id="sec-3-4">🌍 ${ar ? '3.4 الدليل الكامل للتكيّف في 4 بيئات (العمل · المبيعات · الاجتماعي · التعلم)' : '3.4 Full Adaptability Across 4 Arenas (Work, Sales, Social & Learning)'}</div>
+          <div class="section-title page-break" id="sec-3-4">${ar ? '3.4 الدليل الكامل للتكيّف في 4 بيئات (العمل · المبيعات · الاجتماعي · التعلم)' : '3.4 Full Adaptability Across 4 Arenas (Work, Sales, Social & Learning)'}</div>
           ${(r.adaptabilityPlaybook || []).map(st => `
             <div class="box" style="border-top:5px solid ${st.color};margin-bottom:14px;">
               <h3 style="margin:0 0 8px;color:${st.color};">${st.style} — ${esc(st.name)} (${esc(st.pace)} · ${esc(st.priority)})</h3>
               <div class="grid-2" style="font-size:0.86rem;">
-                <div><strong>💼 ${ar ? 'في العمل (ساعدهم على):' : 'At Work (Help Them To):'}</strong><ul>${(st.atWork || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-                <div><strong>🤝 ${ar ? 'في المبيعات والعملاء:' : 'In Sales & Service:'}</strong><ul>${(st.inSales || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-                <div><strong>☕ ${ar ? 'في الحياة الاجتماعية:' : 'In Social Settings:'}</strong><ul>${(st.inSocial || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-                <div><strong>📚 ${ar ? 'في بيئات التعلم:' : 'In Learning Environments:'}</strong><ul>${(st.inLearning || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+                <div><strong>${ar ? 'في العمل (ساعدهم على):' : 'At Work (Help Them To):'}</strong><ul>${(st.atWork || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+                <div><strong>${ar ? 'في المبيعات والعملاء:' : 'In Sales & Service:'}</strong><ul>${(st.inSales || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+                <div><strong>${ar ? 'في الحياة الاجتماعية:' : 'In Social Settings:'}</strong><ul>${(st.inSocial || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+                <div><strong>${ar ? 'في بيئات التعلم:' : 'In Learning Environments:'}</strong><ul>${(st.inLearning || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
               </div>
             </div>`).join('')}
 
@@ -2440,7 +2440,7 @@
           </div>
 
           <!-- 4.1 Complete 8-Section Style Summary Worksheet (Expanded to match Original Page 25 + Action Steps!) -->
-          <div class="section-title" id="sec-4-1">📝 ${ar ? `4.1 ورقة ملخص نمط ${r.person.full_name} الشاملة (8 محاور للمشاركة مع المدير أو الفريق)` : `4.1 Complete Summary Worksheet of ${r.person.full_name}'s Style`}</div>
+          <div class="section-title" id="sec-4-1">${ar ? `4.1 ورقة ملخص نمط ${r.person.full_name} الشاملة (8 محاور للمشاركة مع المدير أو الفريق)` : `4.1 Complete Summary Worksheet of ${r.person.full_name}'s Style`}</div>
           <div class="box">
             <p style="margin-top:0;font-size:0.85rem;color:var(--muted);">${ar ? 'التواصل عملية ثنائية الاتجاه — اختر أهم نقطتين من كل قسم في التقرير ودوّنهما هنا لمشاركتهما مع مديرك أو زملائك أو شريك حياتك:' : 'Communication is a two-way street — transfer your top 2 points from each section of this report to share with coworkers, leaders, or family:'}</p>
             <div class="grid-2" style="font-size:0.86rem;">
@@ -2456,7 +2456,7 @@
           </div>
 
           <!-- 4.2 Tension Among the Styles Relationship Exercise (Original Page 37!) -->
-          <div class="section-title page-break" id="sec-4-2">⚖️ ${ar ? '4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين مهمين في حياتك أو عملك' : '4.2 Tension Among the Styles Relationship Exercise'}</div>
+          <div class="section-title page-break" id="sec-4-2">${ar ? '4.2 تمرين إدارة التوتر وبناء الانسجام مع شخصين مهمين في حياتك أو عملك' : '4.2 Tension Among the Styles Relationship Exercise'}</div>
           <div class="box" style="margin-bottom:10px;background:#FFF5EE;border-color:#F26F24;font-size:0.86rem;">
             <strong>${ar ? 'ملفي السريع:' : 'My Quick Baseline:'}</strong>
             ${ar ? `نمطي: <b>${esc(sc.combinedCode)}</b> · وتيرتي: <b>${esc(sc.primaryNatural.ar.pace)}</b> · أولويتي: <b>${esc(sc.primaryNatural.ar.priority)}</b>` : `My Style: <b>${esc(sc.combinedCode)}</b> · Pace: <b>${esc(sc.primaryNatural.en.pace)}</b> · Priority: <b>${esc(sc.primaryNatural.en.priority)}</b>`}
@@ -2473,7 +2473,7 @@
           </div>
 
           <!-- 4.3 4-Step Adaptability Practice Checklist (Original Page 36!) -->
-          <div class="section-title" id="sec-4-3">🎯 ${ar ? '4.3 خطة تدريب التكيّف العملية (4 خطوات أسبوعية)' : '4.3 4-Step Weekly Adaptability Practice'}</div>
+          <div class="section-title" id="sec-4-3">${ar ? '4.3 خطة تدريب التكيّف العملية (4 خطوات أسبوعية)' : '4.3 4-Step Weekly Adaptability Practice'}</div>
           <div class="box" style="font-size:0.88rem;">
             <ol style="margin:0;padding-inline-start:18px;">
               <li><strong>${ar ? 'حدّد نمط الشخص المقابل بسؤالي القوة:' : 'Identify their style with the 2 Power Questions:'}</strong> ${ar ? 'هل هو مباشر أم هادئ؟ وهل يركّز على المهام أم على الناس؟' : 'Direct vs. Indirect? Guarded/Task vs. Open/People?'}</li>
@@ -2484,7 +2484,7 @@
           </div>
 
           <!-- 4.4 Create a DISC Power Team (Moved cleanly from Part III to Part IV Workbook!) -->
-          <div class="section-title page-break" id="sec-4-4">🏆 ${ar ? '4.4 تمرين بناء فريق القوة المتكامل (Create Your DISC Power Team)' : '4.4 Create Your DISC Power Team'}</div>
+          <div class="section-title page-break" id="sec-4-4">${ar ? '4.4 تمرين بناء فريق القوة المتكامل (Create Your DISC Power Team)' : '4.4 Create Your DISC Power Team'}</div>
           <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">${ar ? 'لمشروعك القادم، حدّد من يغطي كل دور من الأنماط الأربعة في فريقك بحيث يسند كل شخص نقاط ضعف الآخر:' : 'For your next big project, map who brings each DISC strength to your Power Team so every blind spot is covered:'}</p>
           <div class="tbl-wrap">
             <table class="disc-tbl">
@@ -2515,7 +2515,7 @@
           </div>
 
           <div class="chat-wrap no-print">
-            <div class="section-title">🤖 ${ar ? 'المستشار المهني والقيادي المباشر (AI DISC Coach)' : 'Live AI Work, Career & Leadership Coach'}</div>
+            <div class="section-title">${ar ? 'المستشار المهني والقيادي المباشر (AI DISC Coach)' : 'Live AI Work, Career & Leadership Coach'}</div>
             <div class="chat-box">
               <div class="coach-chips">
                 ${(ar
@@ -2548,7 +2548,7 @@
 
       btn.disabled = true;
       st.style.color = '#393747';
-      st.textContent = lang === 'ar' ? '⏳ جاري تحليل الوتيرة والأولوية وبناء دليل التوافق (15–30 ثانية)...' : '⏳ Building Pace & Priority Matrix & Team Compatibility Guide (15–30s)...';
+      st.textContent = lang === 'ar' ? 'جاري تحليل الوتيرة والأولوية وبناء دليل التوافق (15–30 ثانية)...' : 'Building Pace & Priority Matrix & Team Compatibility Guide (15–30s)...';
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
@@ -2569,8 +2569,8 @@
             saveDraft({ pendingAutoSubmit: 'match' });
             st.style.color = '#393747';
             st.textContent = lang === 'ar'
-              ? '🔐 تم حفظ بياناتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقرير التوافق فور عودتك...'
-              : '🔐 Your inputs are safely saved! Redirecting to Google Sign-In — your match report will generate automatically on return...';
+              ? 'تم حفظ بياناتك تلقائياً! جاري تحويلك لتسجيل الدخول بـ Google وسيتم استخراج تقرير التوافق فور عودتك...'
+              : 'Your inputs are safely saved! Redirecting to Google Sign-In — your match report will generate automatically on return...';
             setTimeout(() => handleAuthClick(), 500);
             return;
           }
@@ -2583,13 +2583,13 @@
         matchHistory = [];
         st.style.color = '#16a34a';
         st.textContent = d.emailQueued && d.emailedTo
-          ? (lang === 'ar' ? `📧 تم إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `📧 A ready PDF copy of your match guide has been emailed to ${d.emailedTo}`)
+          ? (lang === 'ar' ? `تم إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: ${d.emailedTo}` : `A ready PDF copy of your match guide has been emailed to ${d.emailedTo}`)
           : '';
         renderMatchReport(d.report, d.emailQueued ? d.emailedTo : '');
         refreshWalletAndSaved();
       } catch (err) {
         st.style.color = '#dc2626';
-        st.textContent = '⚠ ' + err.message;
+        st.textContent = '' + err.message;
       } finally {
         btn.disabled = false;
       }
@@ -2603,28 +2603,28 @@
       out.innerHTML = `
         <div class="card">
           <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px;">
-            <button class="btn btn-orange" onclick="downloadExecutivePdf('match', this)">📥 ${ar ? 'تحميل التقرير PDF جاهز' : 'Download Ready PDF'}</button>
-            <button class="btn btn-outline" onclick="downloadAgentMd('match')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
+            <button class="btn btn-orange" onclick="downloadExecutivePdf('match', this)">${ar ? 'تحميل التقرير PDF جاهز' : 'Download Ready PDF'}</button>
+            <button class="btn btn-outline" onclick="downloadAgentMd('match')">${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
           </div>
-          ${emailedTo ? `<div class="no-print" style="background:#f0fdf4;border:1.5px solid #86efac;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:0.9rem;">📧 ${ar ? `يتم الآن إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: <span dir="ltr">${esc(emailedTo)}</span>.` : `A ready Executive PDF copy of this match guide is being emailed automatically to <span dir="ltr">${esc(emailedTo)}</span>.`}</div>` : ''}
+          ${emailedTo ? `<div class="no-print" style="background:#f0fdf4;border:1.5px solid #86efac;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:0.9rem;">${ar ? `يتم الآن إرسال نسخة PDF من تقرير التوافق تلقائياً إلى بريدك الإلكتروني: <span dir="ltr">${esc(emailedTo)}</span>.` : `A ready Executive PDF copy of this match guide is being emailed automatically to <span dir="ltr">${esc(emailedTo)}</span>.`}</div>` : ''}
           <div class="report-hero">
             <div style="font-size:0.84rem;color:#D1D1D1;font-weight:700;">HotGraphic DISC Compatibility · ${esc(r.relationship_label)}</div>
             <h1 style="margin:6px 0;font-size:1.55rem;color:#FFFFFF;">${esc(g.headline || '')}</h1>
             <p style="margin:6px 0 0;color:#D1D1D1;">${esc(g.synergyOverview || '')}</p>
           </div>
-          <div class="box box-warn" style="margin-bottom:14px;"><strong>⚡ ${esc(r.tension.label)}:</strong> ${esc(r.tension.summary)}</div>
+          <div class="box box-warn" style="margin-bottom:14px;"><strong>${esc(r.tension.label)}:</strong> ${esc(r.tension.summary)}</div>
           ${r.visuals.wheelSvg}
           <div class="grid-2" style="margin-top:16px;">
             <div class="box box-do"><strong>● ${ar ? `كيف يتعامل ${r.personA.full_name} مع ${r.personB.full_name}:` : `How ${r.personA.full_name} Adapts to ${r.personB.full_name}:`}</strong><ul>${(g.howATreatsB || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
             <div class="box box-do"><strong>◆ ${ar ? `كيف يتعامل ${r.personB.full_name} مع ${r.personA.full_name}:` : `How ${r.personB.full_name} Adapts to ${r.personA.full_name}:`}</strong><ul>${(g.howBTreatsA || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           </div>
-          <div class="section-title">⚖️ ${ar ? 'مواقف الاختلاف الواقعية والحل الذكي' : 'Realistic Friction Moments & Smart Fixes'}</div>
-          ${(g.frictionPoints || []).map(f => `<div class="box" style="margin-bottom:8px;"><strong>${esc(f.trigger)}</strong><div style="font-size:0.88rem;color:var(--muted);">${esc(f.whyItHappens)}</div><div style="color:#15803d;font-weight:700;margin-top:4px;">✔ ${esc(f.smartFix)}</div></div>`).join('')}
+          <div class="section-title">${ar ? 'مواقف الاختلاف الواقعية والحل الذكي' : 'Realistic Friction Moments & Smart Fixes'}</div>
+          ${(g.frictionPoints || []).map(f => `<div class="box" style="margin-bottom:8px;"><strong>${esc(f.trigger)}</strong><div style="font-size:0.88rem;color:var(--muted);">${esc(f.whyItHappens)}</div><div style="color:#15803d;font-weight:700;margin-top:4px;">✓ ${esc(f.smartFix)}</div></div>`).join('')}
           <div class="grid-2" style="margin-top:14px;">
-            <div class="box"><strong>🌟 ${ar ? 'مكاسب الفريق القوي معاً:' : 'Power Team Gains:'}</strong><ul>${(g.powerTeamGains || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div class="box box-warn"><strong>🔍 ${ar ? 'نقاط عمياء مشتركة:' : 'Shared Blind Spots:'}</strong><ul>${(g.sharedBlindSpots || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box"><strong>${ar ? 'مكاسب الفريق القوي معاً:' : 'Power Team Gains:'}</strong><ul>${(g.powerTeamGains || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="box box-warn"><strong>${ar ? 'نقاط عمياء مشتركة:' : 'Shared Blind Spots:'}</strong><ul>${(g.sharedBlindSpots || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           </div>
-          <div class="box" style="margin-top:14px;background:#FFF5EE;border-color:#F26F24;"><strong>🏆 ${ar ? 'الاتفاق الذهبي:' : 'Golden Working Agreement:'}</strong> ${esc(g.goldenAgreement || '')}</div>
+          <div class="box" style="margin-top:14px;background:#FFF5EE;border-color:#F26F24;"><strong>${ar ? 'الاتفاق الذهبي:' : 'Golden Working Agreement:'}</strong> ${esc(g.goldenAgreement || '')}</div>
           <div class="no-print" style="margin-top:16px;background:linear-gradient(135deg,#2D2B38,#393747);color:#FFFFFF;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
             <div style="flex:1;min-width:220px;">
               <strong style="color:#FFFFFF;font-size:1rem;">${ar ? 'هل تريد قياس نمطك الدقيق (المتكيّف والفطري) في 5 دقائق؟' : 'Want Your Exact Dual-Graph DISC Profile (Adapted + Natural) in 5 Mins?'}</strong>
@@ -2636,7 +2636,7 @@
             </div>
           </div>
           <div class="chat-wrap no-print">
-            <div class="section-title">🤖 ${ar ? 'مستشار التوافق المباشر (AI Team Coach)' : 'Live AI Team Dynamics Coach'}</div>
+            <div class="section-title">${ar ? 'مستشار التوافق المباشر (AI Team Coach)' : 'Live AI Team Dynamics Coach'}</div>
             <div class="chat-box">
               <div class="coach-chips">
                 ${(ar
@@ -2688,7 +2688,7 @@
       const origHtml = btnEl ? btnEl.innerHTML : '';
       if (btnEl) {
         btnEl.disabled = true;
-        btnEl.innerHTML = ar ? '⏳ جاري تجهيز ملف PDF الجاهز (ثوانٍ قليلة)...' : '⏳ Building Ready Executive PDF...';
+        btnEl.innerHTML = ar ? 'جاري تجهيز ملف PDF الجاهز (ثوانٍ قليلة)...' : 'Building Ready Executive PDF...';
       }
       try {
         const res = await fetch('/api/disc/pdf', {
@@ -2765,13 +2765,13 @@
       if (!currentUser || !sessionToken) {
         if (code) setPendingGiftCode(code);
         msg.style.color = '#393747';
-        msg.textContent = lang === 'ar' ? '🔐 تم حفظ الكود! جاري تسجيل الدخول بـ Google وسيتم تفعيله تلقائياً فور عودتك...' : '🔐 Code saved! Redirecting to Google Sign-In — it will redeem automatically when you return...';
+        msg.textContent = lang === 'ar' ? 'تم حفظ الكود! جاري تسجيل الدخول بـ Google وسيتم تفعيله تلقائياً فور عودتك...' : 'Code saved! Redirecting to Google Sign-In — it will redeem automatically when you return...';
         setTimeout(() => handleAuthClick(), 600);
         return;
       }
       if (!code) { msg.style.color = '#dc2626'; msg.textContent = lang === 'ar' ? 'يرجى إدخال الكود.' : 'Please enter your code.'; return; }
       msg.style.color = '#393747';
-      msg.textContent = lang === 'ar' ? '⏳ جاري التحقق من الكود...' : '⏳ Verifying code...';
+      msg.textContent = lang === 'ar' ? 'جاري التحقق من الكود...' : 'Verifying code...';
       try {
         const res = await fetch('/api/promo/redeem', {
           method: 'POST',
@@ -2782,14 +2782,14 @@
         if (!res.ok) throw new Error(d.error || 'Failed');
         msg.style.color = '#16a34a';
         msg.textContent = lang === 'ar'
-          ? `🎉 تم التفعيل بنجاح! أُضيف +${d.creditsGranted} رصيد تقرير إلى حسابك (الرصيد الحالي: ${d.credits}).`
-          : `🎉 Redeemed! Added +${d.creditsGranted} report credit (New Balance: ${d.credits}).`;
+          ? `تم التفعيل بنجاح! أُضيف +${d.creditsGranted} رصيد تقرير إلى حسابك (الرصيد الحالي: ${d.credits}).`
+          : `Redeemed! Added +${d.creditsGranted} report credit (New Balance: ${d.credits}).`;
         document.getElementById('redeem-code-in').value = '';
         refreshWalletAndSaved();
         setTimeout(closeRedeemModal, 1800);
       } catch (err) {
         msg.style.color = '#dc2626';
-        msg.textContent = '⚠ ' + err.message;
+        msg.textContent = '' + err.message;
       }
     };
 
@@ -2833,7 +2833,7 @@
             const d = await res.json();
             if (res.ok) {
               document.getElementById('topup-msg').style.color = '#16a34a';
-              document.getElementById('topup-msg').textContent = `✔ Added ${d.creditsGranted} points!`;
+              document.getElementById('topup-msg').textContent = `✓ Added ${d.creditsGranted} points!`;
               refreshWalletAndSaved();
               setTimeout(closeTopupModal, 1200);
             }
@@ -2866,7 +2866,7 @@
       });
       const d = await res.json();
       st.style.color = res.ok ? '#16a34a' : '#dc2626';
-      st.textContent = res.ok ? (lang === 'ar' ? '✔ تم استلام رسالتك بنجاح!' : '✔ Message received! We will reply shortly.') : (d.error || 'Error');
+      st.textContent = res.ok ? (lang === 'ar' ? '✓ تم استلام رسالتك بنجاح!' : '✓ Message received! We will reply shortly.') : (d.error || 'Error');
       if (res.ok) { document.getElementById('sup-msg').value = ''; setTimeout(closeSupport, 1200); }
     };
 
@@ -2879,7 +2879,7 @@
       const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" class="star-btn" data-k="${kind}" data-f="${field}" data-v="${n}" onclick="setRevStar('${kind}','${field}',${n})" aria-label="${n} stars">★</button>`).join('');
       return `
         <div class="rev-form-box no-print" id="rev-form-${kind}" dir="${ar ? 'rtl' : 'ltr'}">
-          <h3 style="margin:0 0 6px;color:#393747;">⭐ ${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Honesty & Share Your Real Experience'}</h3>
+          <h3 style="margin:0 0 6px;color:#393747;">${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Honesty & Share Your Real Experience'}</h3>
           <p style="margin:0 0 12px;font-size:0.86rem;color:#737373;">${ar ? 'اختر عدد النجوم وشارك تقييمك الموثّق ليساعد الآخرين على معرفة مصداقية التقرير والفائدة العملية منه (يُنشر تلقائياً بعد فحص سريع بالذكاء الاصطناعي).' : 'Select your star rating and share verified feedback to help future readers trust the report (auto-published after quick AI spam screening).'}</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
@@ -2912,7 +2912,7 @@
             </div>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <button class="btn btn-orange" id="rev-submit-${kind}" onclick="submitVerifiedReview('${kind}','${esc(badge)}')">✨ ${ar ? 'نشر تقييمي الموثّق' : 'Publish Verified Review'}</button>
+            <button class="btn btn-orange" id="rev-submit-${kind}" onclick="submitVerifiedReview('${kind}','${esc(badge)}')">${ar ? 'نشر تقييمي الموثّق' : 'Publish Verified Review'}</button>
             <span id="rev-msg-${kind}" style="font-size:0.86rem;font-weight:700;"></span>
           </div>
         </div>`;
@@ -2931,12 +2931,12 @@
       const ar = lang === 'ar';
       if (!reviewDraftStars[kind].rating || !reviewDraftStars[kind].accuracy) {
         msg.style.color = '#dc2626';
-        msg.textContent = ar ? '⚠ يرجى اختيار عدد النجوم للتقييم العام ومدى الدقة أولاً.' : '⚠ Please select both your Overall and Accuracy star ratings first.';
+        msg.textContent = ar ? 'يرجى اختيار عدد النجوم للتقييم العام ومدى الدقة أولاً.' : 'Please select both your Overall and Accuracy star ratings first.';
         return;
       }
       if (btn) btn.disabled = true;
       msg.style.color = '#393747';
-      msg.textContent = ar ? '🤖 جاري مراجعة ونشر تقييمك...' : '🤖 Reviewing & publishing your feedback...';
+      msg.textContent = ar ? 'جاري مراجعة ونشر تقييمك...' : 'Reviewing & publishing your feedback...';
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
@@ -2960,12 +2960,12 @@
         if (!res.ok) throw new Error(d.error || 'Failed');
         msg.style.color = '#16a34a';
         msg.textContent = d.status === 'approved'
-          ? (ar ? '✅ شكراً لك! تم نشر تقييمك الموثّق مباشرة في قسم آراء القرّاء.' : '✅ Thank you! Your verified review is now live.')
-          : (ar ? '⏳ شكراً لك! تم إرسال تقييمك للمراجعة السريعة.' : '⏳ Thank you! Sent for quick admin review.');
+          ? (ar ? '✓ شكراً لك! تم نشر تقييمك الموثّق مباشرة في قسم آراء القرّاء.' : '✓ Thank you! Your verified review is now live.')
+          : (ar ? 'شكراً لك! تم إرسال تقييمك للمراجعة السريعة.' : 'Thank you! Sent for quick admin review.');
         await loadPublicReviews();
       } catch (err) {
         msg.style.color = '#dc2626';
-        msg.textContent = '⚠ ' + err.message;
+        msg.textContent = '' + err.message;
         if (btn) btn.disabled = false;
       }
     };
@@ -2995,7 +2995,7 @@
               <strong style="font-size:1.15rem;margin-inline-start:6px;">${sum.avgRating} / 5</strong>
               <span style="color:#D1D1D1;font-size:0.86rem;margin-inline-start:8px;">(${sum.count} ${ar ? 'تقييم موثّق' : 'verified reviews'} · ${ar ? 'نسبة الدقة والصدق' : 'Reported Accuracy'} ${sum.accuracyPct}%)</span>
             </div>
-            <span class="pill" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.24);color:#FFFFFF;">🤖 ${ar ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
+            <span class="pill" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.24);color:#FFFFFF;">${ar ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
           </div>
           ${(ar ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:0;color:#D1D1D1;font-size:0.92rem;">${esc(ar ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
         </div>` : '';
@@ -3014,7 +3014,7 @@
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <div>
                   <strong>${esc(r.displayName)}</strong>
-                  <span style="font-size:0.74rem;color:#16A34A;font-weight:800;margin-inline-start:5px;">✔ ${ar ? 'قارئ موثّق' : 'Verified'}</span>
+                  <span style="font-size:0.74rem;color:#16A34A;font-weight:800;margin-inline-start:5px;">✓ ${ar ? 'قارئ موثّق' : 'Verified'}</span>
                 </div>
                 <span class="pill" style="background:#393747;border-color:#393747;color:#FFFFFF;font-size:0.74rem;">${esc(r.styleBadge || 'DISC')}</span>
               </div>
@@ -3022,9 +3022,9 @@
                 <span style="color:#CA8A04;font-size:0.98rem;">${starsStr(r.rating)}</span>
                 <span style="color:var(--muted);">${ar ? 'الدقة:' : 'Accuracy:'} <strong>${r.accuracyRating}/5</strong></span>
               </div>
-              ${r.accuratePoint ? `<div class="rev-q"><strong>✔ ${ar ? 'الأكثر دقة:' : 'Most accurate:'}</strong> ${esc(r.accuratePoint)}</div>` : ''}
-              ${r.attentionPoint ? `<div class="rev-q"><strong>🔍 ${ar ? 'لفت انتباهي:' : 'Worth noting:'}</strong> ${esc(r.attentionPoint)}</div>` : ''}
-              ${r.actionTaken ? `<div class="rev-q"><strong>🚀 ${ar ? 'الخطوة العملية:' : 'Real action taken:'}</strong> ${esc(r.actionTaken)}</div>` : ''}
+              ${r.accuratePoint ? `<div class="rev-q"><strong>✓ ${ar ? 'الأكثر دقة:' : 'Most accurate:'}</strong> ${esc(r.accuratePoint)}</div>` : ''}
+              ${r.attentionPoint ? `<div class="rev-q"><strong>${ar ? 'لفت انتباهي:' : 'Worth noting:'}</strong> ${esc(r.attentionPoint)}</div>` : ''}
+              ${r.actionTaken ? `<div class="rev-q"><strong>${ar ? 'الخطوة العملية:' : 'Real action taken:'}</strong> ${esc(r.actionTaken)}</div>` : ''}
             </div>`).join('')}
         </div>` : `
         <div class="box" style="text-align:center;color:var(--muted);font-size:0.9rem;">
@@ -3033,8 +3033,8 @@
 
       el.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:1.22rem;">⭐ ${ar ? 'تقييمات القرّاء الموثّقين ومثال التقرير الحقيقي' : 'Verified Reader Reviews & Real Sample Report'}</h2>
-          <a class="btn btn-navy" href="${ar ? '/sample' : '/sample?lang=en'}" style="text-decoration:none;">👁️ ${ar ? 'شاهد التقرير الحقيقي الكامل (ناصر الجبيلي — C/Sc)' : 'View Full Real Sample (Nasser Al-Jubaili — C/Sc)'}</a>
+          <h2 style="margin:0;font-size:1.22rem;">${ar ? 'تقييمات القرّاء الموثّقين ومثال التقرير الحقيقي' : 'Verified Reader Reviews & Real Sample Report'}</h2>
+          <a class="btn btn-navy" href="${ar ? '/sample' : '/sample?lang=en'}" style="text-decoration:none;">${ar ? 'شاهد التقرير الحقيقي الكامل (ناصر الجبيلي — C/Sc)' : 'View Full Real Sample (Nasser Al-Jubaili — C/Sc)'}</a>
         </div>
         ${summaryHtml}
         ${cardsHtml}`;
@@ -3078,8 +3078,8 @@
         return;
       }
       alert(lang === 'ar'
-        ? '📲 لتثبيت تطبيق HotGraphic DISC على جوالك (iPhone/iPad):\n\n1️⃣ اضغط على زر المشاركة (⬆️) في أسفل متصفح Safari\n2️⃣ اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen ➕)\n3️⃣ اضغط "إضافة" وسيظهر التطبيق بأيقونته الكاملة على شاشتك!'
-        : '📲 Install HotGraphic DISC on your iPhone/iPad:\n\n1️⃣ Tap the Share button (⬆️) at the bottom of Safari\n2️⃣ Select "Add to Home Screen" (➕)\n3️⃣ Tap Add — it will open full-screen like a native app!');
+        ? 'لتثبيت تطبيق HotGraphic DISC على جوالك (iPhone/iPad):\n\n1. اضغط على زر المشاركة (↑) في أسفل متصفح Safari\n2. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen +)\n3. اضغط "إضافة" وسيظهر التطبيق بأيقونته الكاملة على شاشتك!'
+        : 'Install HotGraphic DISC on your iPhone/iPad:\n\n1. Tap the Share button (↑) at the bottom of Safari\n2. Select "Add to Home Screen" (+)\n3. Tap Add — it will open full-screen like a native app!');
     };
 
     // Anti-Clippy Human Micro-Nudge (fires ONLY after 2+ real friction errors in a session; 1-tap mute)
@@ -3137,5 +3137,6 @@
 
     init();
   </script>
+  <script src="/mcp-connect.js?v=5" defer></script>
 </body>
 </html>
