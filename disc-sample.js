@@ -101,7 +101,7 @@ export function renderNasserSamplePageHtml(report, lang = "ar", reviewsBundle = 
   <style>
     ${pdfCss}
     /* Responsive Web Wrapper Overrides for Full-Length Sample Reading (HotGraphic Locked Palette + Official Fonts) */
-    body { background: #F2F2F2 !important; color: #393747 !important; font-family: ${ar ? '"Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif' : '"Basic Sans", "Inter", system-ui, sans-serif'} !important; font-size: 14.5px !important; line-height: 1.72 !important; }
+    body { background: #F2F2F2 !important; color: #393747 !important; font-family: ${ar ? '"Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif' : '"Basic Sans", "Inter", system-ui, sans-serif'} !important; font-size: 16px !important; line-height: 1.75 !important; }
     h1, h2, h3, h4, .sample-topbar { font-family: ${ar ? '"Janna LT", "Cairo", "Tajawal", Tahoma, sans-serif' : '"Basic Sans Heavy", "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif'}; }
     .sample-topbar {
       position: sticky; top: 0; z-index: 40;

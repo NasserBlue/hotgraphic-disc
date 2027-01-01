@@ -239,9 +239,9 @@ export function renderStyleGuidePage(styleKey, lang = "ar", baseUrl = "https://d
       <h2 style="color:#FFFFFF;border:none;margin-top:0;">${ar ? "اكتشف نمطك الفطري والمتكيّف في تقرير تنفيذي متكامل" : "Get Your Complete Adapted & Natural Executive DISC Report"}</h2>
       <p style="color:#D1D1D1;margin:0 0 14px;font-size:0.94rem;">${ar ? "24 سؤالاً (5 دقائق) · تقرير PDF تنفيذي جاهز مع فهرس تفاعلي + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي" : "24 Questions (5 mins) · Ready-Made Clickable PDF + 12 Tendencies + Actionable Playbook + Live AI Coach"}</p>
       <div class="cta-buffer">
-        <a class="cta-btn" href="/">${ar ? "ابدأ تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+        <a class="cta-btn" href="${ar ? "/" : "/?lang=en"}">${ar ? "ابدأ تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
         <a class="cta-btn" style="background:#393747;color:#FFFFFF;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "View Full Real Sample (Nasser's Report)"}</a>
-        <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "توافق شخصين وفريق العمل (مجاني)" : "2-Person Team Match (100% FREE)"}</a>
+        <a class="cta-btn" style="background:#16A34A;" href="${ar ? "/?tab=match" : "/?tab=match&lang=en"}">${ar ? "توافق شخصين وفريق العمل (مجاني)" : "2-Person Team Match (100% FREE)"}</a>
       </div>
     </div>`;
 
@@ -312,9 +312,9 @@ export function renderSingleArticlePage(article, baseUrl = "https://disc.hotgrap
       <h2 style="color:#FFFFFF;border:none;margin-top:0;">${ar ? "اكتشف نمطك السلوكي المتكيّف والفطري بدقة تنفيذية" : "Unlock Your Full Executive DISC Self Profile"}</h2>
       <p style="color:#D1D1D1;margin:0 0 14px;font-size:0.94rem;">${ar ? "تقرير PDF تنفيذي شامل (الرسوم الثنائية + 12 ميلاً سلوكياً + خطة إنتاجية + دفتر تمارين + مستشار ذكاء اصطناعي) يُرسل مباشرة إلى بريدك الإلكتروني" : "Full Executive PDF (Dual Graphs + 12 Behavioral Tendencies + Productivity Playbook + Printable Workbook + Live AI Coach) emailed instantly."}</p>
       <div class="cta-buffer">
-        <a class="cta-btn" href="/">${ar ? "احصل على تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
+        <a class="cta-btn" href="${ar ? "/" : "/?lang=en"}">${ar ? "احصل على تقريرك التنفيذي الآن (150 ر.س)" : "Get Your Executive Report (150 SAR / $40)"}</a>
         <a class="cta-btn" style="background:#393747;color:#FFFFFF;" href="/sample${ar ? "" : "?lang=en"}">${ar ? "شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "View Full Real Sample (Nasser's Report)"}</a>
-        <a class="cta-btn" style="background:#16A34A;" href="/?tab=match">${ar ? "توافق شخصين وفريق العمل (مجاني)" : "2-Person Team Match (100% FREE)"}</a>
+        <a class="cta-btn" style="background:#16A34A;" href="${ar ? "/?tab=match" : "/?tab=match&lang=en"}">${ar ? "توافق شخصين وفريق العمل (مجاني)" : "2-Person Team Match (100% FREE)"}</a>
       </div>
     </div>`;
   return renderShell({

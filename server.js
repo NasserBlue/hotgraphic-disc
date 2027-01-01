@@ -8,6 +8,9 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { getPublicQuestions } from "./disc-questions.js";
 import { generateDiscReport } from "./disc-engine.js";
+import { scoreDiscAssessment } from "./disc-scoring.js";
+import { buildDualBarChartSvg } from "./disc-svg.js";
+import { CORE_STYLES } from "./disc-data.js";
 import { generateDiscMatchReport } from "./disc-match-engine.js";
 import { askDiscCoach } from "./disc-agent.js";
 import { generateExecutivePdfBuffer } from "./disc-pdf.js";
@@ -123,7 +126,15 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
-app.use(express.static(PUBLIC_DIR));
+app.use(express.static(PUBLIC_DIR, {
+  setHeaders(res, filePath) {
+    if (/\.(html|js|css)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    } else if (/\.(ttf|woff2|png|ico|webp|svg)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "public, max-age=604800");
+    }
+  }
+}));
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#393747"/><path d="M32 32 L12 32 A20 20 0 0 1 32 12 Z" fill="#2563EB"/><path d="M32 32 L32 12 A20 20 0 0 1 52 32 Z" fill="#DC2626"/><path d="M32 32 L52 32 A20 20 0 0 1 32 52 Z" fill="#CA8A04"/><path d="M32 32 L32 52 A20 20 0 0 1 12 32 Z" fill="#16A34A"/><circle cx="32" cy="32" r="9" fill="#393747"/><circle cx="32" cy="32" r="3.6" fill="#F26F24"/></svg>`;
 app.get(["/favicon.ico", "/favicon.svg"], (_req, res) => {
@@ -296,6 +307,55 @@ app.post("/api/paypal/capture-order", async (req, res) => {
     res.status(400).json({ error: err.message });
   } finally {
     if (lockAcquired) capturingOrders.delete(orderId);
+  }
+});
+
+// Free $0-LLM-Cost Core Style & Burnout Stretch Snapshot (Cures Cold Paywall Cliff)
+app.post("/api/disc/preview", (req, res) => {
+  try {
+    const body = req.body || {};
+    const lang = body.language === "en" ? "en" : "ar";
+    const ar = lang !== "en";
+    const fullName = String(body.full_name || "").trim() || (ar ? "زائر" : "Guest");
+    const focus = ["work", "social", "family"].includes(body.focus) ? body.focus : "work";
+    const scoring = scoreDiscAssessment({ answers: body.answers, directScores: body.directScores, focus });
+    const dualBarSvg = buildDualBarChartSvg(scoring, lang);
+    const natKey = scoring.naturalPattern?.[0] || "C";
+    const adpKey = scoring.adaptedPattern?.[0] || natKey;
+    const natMeta = CORE_STYLES[natKey]?.[ar ? "ar" : "en"] || CORE_STYLES.C[ar ? "ar" : "en"];
+    const adpMeta = CORE_STYLES[adpKey]?.[ar ? "ar" : "en"] || natMeta;
+    const shifts = scoring.significantShifts || [];
+    const burnoutNote = shifts.length
+      ? (ar
+          ? `تم رصد فجوة تكيّف واضحة في بيئة العمل (${shifts.map((s) => `${s.trait}: من ${s.natural} فطرياً إلى ${s.adapted} متكيّفاً`).join(" · ")}). هذا التمدد السلوكي يفسر سبب الإرهاق الخفي عندما تطول ساعات الضغط.`
+          : `Notable adaptation stretch detected (${shifts.map((s) => `${s.trait}: ${s.natural} natural → ${s.adapted} adapted`).join(" · ")}). This explains hidden energy drain under prolonged pressure.`)
+      : (ar
+          ? `نمطك المتكيّف (${scoring.adaptedPattern}) منسجم بدرجة مريحة مع نمطك الفطري (${scoring.naturalPattern}) — مما يمنحك استقراراً ممتازاً في الطاقة اليومية.`
+          : `Your Adapted style (${scoring.adaptedPattern}) aligns comfortably with your Natural style (${scoring.naturalPattern}) — supporting steady daily energy.`);
+
+    res.json({
+      ok: true,
+      preview: {
+        fullName,
+        language: lang,
+        focus,
+        combinedCode: scoring.combinedCode,
+        adaptedPattern: scoring.adaptedPattern,
+        naturalPattern: scoring.naturalPattern,
+        archetype: ar ? scoring.archetype.ar : scoring.archetype.en,
+        adapted: scoring.adapted,
+        natural: scoring.natural,
+        significantShifts: shifts,
+        burnoutNote,
+        coreStrength: natMeta.strength,
+        workFocus: adpMeta.focus,
+        pacePriority: `${natMeta.pace} · ${natMeta.priority}`,
+        topDescriptors: (natMeta.descriptors || []).slice(0, 5),
+        dualBarSvg
+      }
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 
@@ -623,8 +683,14 @@ app.post("/paid/disc-match-chat", async (req, res) => {
 });
 
 // Admin Dashboard & APIs (Analytics, VIP, 7-Day Trial, Points, Support, SEO + 1-Click Upgrade)
-app.get(["/start", "/landing"], (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "landing.html")));
-app.get("/admin", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
+app.get(["/start", "/landing"], (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  res.sendFile(path.join(PUBLIC_DIR, "landing.html"));
+});
+app.get("/admin", (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  res.sendFile(path.join(PUBLIC_DIR, "admin.html"));
+});
 app.get("/api/admin/stats", requireAdmin, async (req, res) => {
   const range = String(req.query.range || "7d");
   res.json({ launchMode: LAUNCH_MODE, ...(await getAnalyticsSummary({ range })) });

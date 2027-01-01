@@ -341,6 +341,42 @@
     .gate-box p { margin: 0 auto 18px; max-width: 600px; color: var(--muted); font-size: 0.95rem; line-height: 1.72; }
     .gate-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
+    /* Stage 1 UX Polish: Help Button, Undo Toast, 2-Tap Style Finder, Coach Chips & Free Snapshot Card */
+    .hg-help-btn {
+      width: 36px; height: 36px; min-height: 36px; border-radius: 50%; padding: 0;
+      background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.28);
+      font-weight: 800; font-size: 0.94rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .hg-help-btn:hover { background: rgba(255,255,255,0.22); }
+    .undo-toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 9998;
+      background: #393747; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 11px 16px; display: none; align-items: center; gap: 12px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28); font-size: 0.88rem; font-weight: 700;
+    }
+    .undo-toast.show { display: inline-flex; }
+    .invite-banner {
+      display: none; background: #FFF5EE; border: 1.5px solid var(--orange); color: var(--navy);
+      border-radius: 12px; padding: 11px 15px; margin-bottom: 14px; font-size: 0.88rem; font-weight: 700;
+    }
+    .finder-box {
+      margin-top: 6px; padding: 10px 11px; border: 1px dashed var(--border); border-radius: 10px;
+      background: #FFFFFF; display: none;
+    }
+    .finder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+    .finder-opt {
+      padding: 8px 9px; min-height: 44px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--navy); font-family: inherit; font-size: 0.78rem;
+      font-weight: 700; cursor: pointer; text-align: start; line-height: 1.35;
+    }
+    .finder-opt:hover { border-color: var(--orange); background: var(--orange-soft); }
+    .coach-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .coach-chip {
+      background: #FFFFFF; color: var(--navy); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; min-height: 36px;
+    }
+    .coach-chip:hover { border-color: var(--orange); color: var(--orange); }
+
     /* Verified Reader Reviews, RTL/LTR Star Picker & 3-Card Horizontal Slider */
     .rev-form-box { margin-top: 22px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; }
     .star-row { display: inline-flex; gap: 4px; direction: inherit; }
@@ -367,7 +403,7 @@
     .opt-text { flex: 1; font-size: 0.96rem; font-weight: 600; }
     .opt-picks { display: flex; gap: 6px; flex-shrink: 0; }
     .pick-btn {
-      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: #FFFFFF; color: var(--navy);
+      min-height: 44px; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border); background: #FFFFFF; color: var(--navy);
       font-family: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer;
     }
     .pick-btn.most.active { background: #16A34A; border-color: #16A34A; color: #FFFFFF; }
@@ -545,6 +581,7 @@
         <a class="hg-nav-link" href="/articles" id="nav-guides">الأدلة والمقالات</a>
         <button class="hg-nav-link" style="background:transparent;border:none;font-family:inherit;cursor:pointer;" onclick="openSupport()"><span id="nav-support">الدعم</span></button>
         <button class="hg-lang-btn" onclick="toggleLang()" id="lang-btn">English</button>
+        <button class="hg-help-btn" type="button" onclick="openHelpDrawer()" aria-label="Quick Guide" title="Quick Guide / مساعدة">?</button>
         <span class="auth-buffer"><button class="btn btn-orange" id="auth-btn" onclick="handleAuthClick()">تسجيل الدخول بـ Google</button></span>
       </div>
     </header>
@@ -752,6 +789,7 @@
     <!-- TAB 2: 2-Person Team/Manager/Partner Match -->
     <section id="view-match" style="display:none;">
       <div class="card" id="match-form-card">
+        <div class="invite-banner" id="match-invite-banner"></div>
         <h2 style="margin:0 0 6px;" id="tm-h">توافق أنماط DISC بين شخصين (مدير/موظف · فريق · شركاء · أسرة)</h2>
         <p style="margin:0 0 14px;color:var(--muted);font-size:0.92rem;" id="tm-p">
           اكتشف نقاط التكامل، فجوات الوتيرة والأولوية (Pace & Priority)، وكيف يتكيّف كل طرف مع الآخر بذكاء.
@@ -789,6 +827,8 @@
                 <option value="Cd">Cd — المهندس الحاسم (Architect)</option>
                 <option value="Cs">Cs — الخبير المنهجي (Specialist)</option>
               </select>
+              <button type="button" class="btn btn-outline" id="btn-find-a" style="padding:6px 10px;min-height:36px;font-size:0.78rem;" onclick="toggleStyleFinder('a')">لا تعرف نمطه؟ اكتشفه بنقرتين</button>
+              <div class="finder-box" id="finder-a"></div>
             </div>
           </div>
           <div class="box">
@@ -810,6 +850,8 @@
                 <option value="Cd">Cd — المهندس الحاسم (Architect)</option>
                 <option value="Cs">Cs — الخبير المنهجي (Specialist)</option>
               </select>
+              <button type="button" class="btn btn-outline" id="btn-find-b" style="padding:6px 10px;min-height:36px;font-size:0.78rem;" onclick="toggleStyleFinder('b')">لا تعرف نمطه؟ اكتشفه بنقرتين</button>
+              <div class="finder-box" id="finder-b"></div>
             </div>
           </div>
         </div>
@@ -827,9 +869,17 @@
     <section class="card no-print" id="public-reviews-section" style="margin-top:20px;"></section>
   </main>
 
-  <footer class="app-footer no-print">
-    HotGraphic DISC · <a href="/start">Overview</a> · <a href="/sample">Sample Report</a> · <a href="/?tab=match">Free 2-Person Match</a> · <a href="/articles">Guides</a> · HotGraphic.KSA@gmail.com
-  </footer>
+    <footer class="app-footer no-print">
+      HotGraphic DISC · <a href="/start">Overview</a> · <a href="/sample">Sample Report</a> · <a href="/?tab=match">Free 2-Person Match</a> · <a href="/articles">Guides</a> · HotGraphic.KSA@gmail.com
+    </footer>
+
+    <!-- Quiet Unified ? Help Drawer Modal -->
+    <div class="modal-bg" id="help-modal" onclick="if(event.target===this)closeHelpDrawer()">
+      <div class="modal-card" id="help-modal-body"></div>
+    </div>
+
+    <!-- 5-Second Undo Toast -->
+    <div class="undo-toast" id="undo-toast" role="status" aria-live="polite"></div>
 
   <!-- PayPal Top-Up Modal -->
   <div class="modal-bg" id="topup-modal">
@@ -1107,87 +1157,130 @@
           else onSignedOut();
         });
       }
-      if (p.get('tab') === 'match' || pendingAutoSubmit === 'match') switchTab('match');
+      if (p.get('pa_name') || p.get('pa_style')) {
+        if (p.get('pa_name')) document.getElementById('ma-name').value = p.get('pa_name');
+        if (p.get('pa_gender') === 'female' || p.get('pa_gender') === 'male') document.getElementById('ma-gender').value = p.get('pa_gender');
+        if (p.get('pa_style')) {
+          const stSel = document.getElementById('ma-style');
+          const cleanSt = p.get('pa_style').trim();
+          if (stSel && Array.from(stSel.options).some(o => o.value === cleanSt)) stSel.value = cleanSt;
+        }
+        const inv = document.getElementById('match-invite-banner');
+        if (inv) {
+          const invName = esc(p.get('pa_name') || (lang === 'ar' ? 'صديقك' : 'Your colleague'));
+          inv.style.display = 'block';
+          inv.textContent = lang === 'ar'
+            ? `دعاك ${invName} لمقارنة التوافق السلوكي (DISC)! تم تعبئة بيانات الطرف الأول تلقائياً — اختر سياق العلاقة وأدخل بياناتك في الطرف الثاني مجاناً.`
+            : `${invName} invited you to compare DISC styles! Person A is pre-filled — pick the relationship context and enter your details under Person B (100% FREE).`;
+        }
+        switchTab('match');
+      } else if (p.get('tab') === 'match' || pendingAutoSubmit === 'match') {
+        switchTab('match');
+      }
       if (p.get('redeem') === '1') openRedeemModal();
     }
 
     let currentUserBalance = null;
     let howtoDemoTimer = null;
     let howtoStep = 0;
+    let cachedSavedList = [];
+    let pendingDiscDeleteTimer = null;
+    let pendingDiscDeleteItem = null;
+
+    function retireHowtoDemo() {
+      const det = document.getElementById('howto-details');
+      if (det) det.open = false;
+      if (howtoDemoTimer) { clearInterval(howtoDemoTimer); howtoDemoTimer = null; }
+    }
+
+    window.openHelpDrawer = function() {
+      const ar = lang === 'ar';
+      const box = document.getElementById('help-modal-body');
+      if (!box) return;
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">${ar ? 'دليل سريع في 15 ثانية' : '15-Second Quick Guide'}</h3>
+          <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeHelpDrawer()">✕</button>
+        </div>
+        <ol style="margin:0 0 14px;padding-inline-start:18px;font-size:0.9rem;color:var(--navy);line-height:1.75;">
+          <li><strong>${ar ? 'ابدأ الـ24 سؤالاً مجاناً' : 'Take the 24 Questions Free'}</strong> — ${ar ? 'في كل بطاقة اختر عبارة واحدة «الأكثر» شبهاً بك وواحدة «الأقل» شبهاً بك.' : 'Pick 1 MOST-like-you and 1 LEAST-like-you statement per card.'}</li>
+          <li><strong>${ar ? 'احصل على ملخص نمطك الفوري مجاناً' : 'See Your Instant Style & Burnout Snapshot'}</strong> — ${ar ? 'نعرض لك نمطك الأساسي والرسوم البيانية ومؤشر التكيّف مجاناً، وتفتح التقرير التنفيذي (24 صفحة PDF) متى أردت.' : 'View your core style code, dual bar chart, and adaptation stretch free — unlock the 24-page Executive PDF anytime.'}</li>
+          <li><strong>${ar ? 'توافق فريق العمل مجاني 100%' : '2-Person Team Match is 100% Free'}</strong> — ${ar ? 'أرسل رابط «قارن نمطك معي» عبر واتساب لمديرك أو زميلك أو شريكك.' : 'Send a 1-tap WhatsApp invite link to compare with a manager, teammate, or partner.'}</li>
+        </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-navy" type="button" onclick="replayHowtoFromHelp()">${ar ? 'إعادة عرض المثال المتحرك' : 'Replay Animated Demo'}</button>
+          <a class="btn btn-orange" style="text-decoration:none;" href="${ar ? '/sample' : '/sample?lang=en'}">${ar ? 'شاهد المثال الكامل' : 'View Real Sample'}</a>
+          <button class="btn btn-outline" type="button" onclick="closeHelpDrawer();openSupport();">${ar ? 'الدعم' : 'Support'}</button>
+        </div>`;
+      document.getElementById('help-modal')?.classList.add('open');
+    };
+    window.closeHelpDrawer = function() { document.getElementById('help-modal')?.classList.remove('open'); };
+    window.replayHowtoFromHelp = function() {
+      closeHelpDrawer();
+      switchTab('disc');
+      setInputMode('q24');
+      const det = document.getElementById('howto-details');
+      if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      startHowtoDemoAnimation();
+    };
+
+    window.toggleStyleFinder = function(slot) {
+      const box = document.getElementById('finder-' + slot);
+      if (!box) return;
+      const open = box.style.display === 'block';
+      if (open) { box.style.display = 'none'; return; }
+      const ar = lang === 'ar';
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="font-size:0.78rem;font-weight:800;color:var(--navy);">${ar ? 'اختر الوصف الأقرب لهذا الشخص (الوتيرة × التركيز):' : 'Pick the closest 2-axis match (Pace × Focus):'}</div>
+        <div class="finder-grid">
+          <button type="button" class="finder-opt" onclick="pickFinderStyle('${slot}','D')"><strong style="color:#DC2626;">D · ${ar ? 'سريع + مهام ونتائج' : 'Fast + Tasks & Results'}</strong><br/><span style="color:var(--muted);">${ar ? 'حازم، مباشر، يحب الحسم' : 'Direct, decisive, goal-driven'}</span></button>
+          <button type="button" class="finder-opt" onclick="pickFinderStyle('${slot}','I')"><strong style="color:#CA8A04;">I · ${ar ? 'سريع + أشخاص وتأثير' : 'Fast + People & Energy'}</strong><br/><span style="color:var(--muted);">${ar ? 'متحمس، اجتماعي، ملهم' : 'Enthusiastic, expressive, social'}</span></button>
+          <button type="button" class="finder-opt" onclick="pickFinderStyle('${slot}','S')"><strong style="color:#16A34A;">S · ${ar ? 'هادئ + أشخاص واستقرار' : 'Calm + People & Harmony'}</strong><br/><span style="color:var(--muted);">${ar ? 'صبور، داعم، متعاون' : 'Patient, supportive, steady'}</span></button>
+          <button type="button" class="finder-opt" onclick="pickFinderStyle('${slot}','C')"><strong style="color:#2563EB;">C · ${ar ? 'هادئ + دقة وتحليل' : 'Calm + Quality & Facts'}</strong><br/><span style="color:var(--muted);">${ar ? 'منظم، دقيق، منهجي' : 'Analytical, structured, precise'}</span></button>
+        </div>`;
+    };
+    window.pickFinderStyle = function(slot, code) {
+      const sel = document.getElementById(slot === 'b' ? 'mb-style' : 'ma-style');
+      if (sel) { sel.value = code; saveDraft(); }
+      const box = document.getElementById('finder-' + slot);
+      if (box) box.style.display = 'none';
+    };
 
     function updateAccessGate() {
       const gate = document.getElementById('disc-access-gate');
       const body = document.getElementById('disc-form-body');
       if (!gate || !body) return;
       const ar = lang === 'ar';
-
-      if (cfg?.launchMode === 'free') {
-        gate.style.display = 'none';
-        body.style.display = 'block';
-        return;
-      }
-
-      if (!currentUser) {
-        body.style.display = 'none';
-        gate.style.display = 'block';
-        const pCode = getPendingGiftCode();
-        const codeNote = pCode
-          ? `<div style="display:inline-block;background:#dcfce7;border:1px solid #16a34a;color:#166534;padding:6px 14px;border-radius:10px;font-weight:800;font-size:0.86rem;margin-bottom:14px;">${ar ? `🎁 كود هديتك (${esc(pCode)}) جاهز وسيتفعّل تلقائياً فور تسجيل الدخول!` : `🎁 Your gift code (${esc(pCode)}) is ready and will activate automatically on Sign-In!`}</div>`
-          : '';
-        gate.innerHTML = ar
-          ? `${codeNote}
-             <h3>🔐 سجّل الدخول بحساب Google قبل بدء الـ24 سؤالاً</h3>
-             <p>لحماية وقتك وضمان حفظ إجاباتك والتحقق من رصيدك وإرسال تقريرك التنفيذي الكامل (PDF) إلى بريدك الإلكتروني مباشرة، يرجى تسجيل الدخول أولاً.</p>
-             <div class="gate-actions">
-               <button class="btn btn-orange" style="padding:12px 24px;font-size:0.98rem;" onclick="handleAuthClick()">🔐 تسجيل الدخول بـ Google للبدء</button>
-               <button class="btn btn-outline" style="padding:12px 18px;" onclick="openRedeemModal()">🎟️ لدي كود هدية</button>
-               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample">👁️ شاهد مثالاً حقيقياً قبل الشراء</a>
-               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 توافق شخصين (مجاني)</button>
-             </div>`
-          : `${codeNote}
-             <h3>🔐 Sign In With Google Before Starting the 24 Questions</h3>
-             <p>To protect your time, save your answers safely, verify your report credit, and auto-email your finished Executive PDF, please sign in first.</p>
-             <div class="gate-actions">
-               <button class="btn btn-orange" style="padding:12px 24px;font-size:0.98rem;" onclick="handleAuthClick()">🔐 Sign in with Google to Start</button>
-               <button class="btn btn-outline" style="padding:12px 18px;" onclick="openRedeemModal()">🎟️ I Have a Gift Code</button>
-               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample?lang=en">👁️ View Real Sample Report</a>
-               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 2-Person Match (FREE)</button>
-             </div>`;
-        return;
-      }
-
-      if (!currentUserBalance) {
-        body.style.display = 'none';
-        gate.style.display = 'block';
-        gate.innerHTML = `<div style="font-weight:700;color:var(--navy);padding:12px 0;">⏳ ${ar ? 'جاري التحقق من رصيد حسابك...' : 'Checking your account balance...'}</div>`;
-        return;
-      }
-
-      if (!currentUserBalance.hasUnlimited && (currentUserBalance.credits || 0) <= 0) {
-        body.style.display = 'none';
-        gate.style.display = 'block';
-        gate.innerHTML = ar
-          ? `<h3>⚡ فعّل رصيد التقرير أولاً قبل بدء الـ24 سؤالاً</h3>
-             <p>أنت مسجّل الدخول بحساب <strong>${esc(currentUser.email || '')}</strong> ورصيد تقاريرك الحالي <strong>0</strong>. فعّل كود الهدية أو أضف رصيد التقرير التنفيذي (<strong>150 ر.س</strong>) أولاً حتى لا يضيع وقتك — وسيُفتح لك الاختبار فوراً!</p>
-             <div class="gate-actions">
-               <button class="btn btn-orange" style="padding:12px 22px;font-size:0.96rem;" onclick="openRedeemModal()">🎟️ تفعيل كود هدية</button>
-               <button class="btn btn-navy" style="padding:12px 22px;font-size:0.96rem;" onclick="openTopupModal()">⚡ شراء رصيد التقرير (150 ر.س / $40)</button>
-               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample">👁️ شاهد مثالاً حقيقياً</a>
-               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 جرّب توافق شخصين (مجاني)</button>
-             </div>`
-          : `<h3>⚡ Activate Your Report Credit Before Starting</h3>
-             <p>You are signed in as <strong>${esc(currentUser.email || '')}</strong> with <strong>0</strong> report credits. Redeem your gift code or purchase a report credit (<strong>150 SAR / $40</strong>) first so your time is never wasted — the 24 questions unlock instantly!</p>
-             <div class="gate-actions">
-               <button class="btn btn-orange" style="padding:12px 22px;font-size:0.96rem;" onclick="openRedeemModal()">🎟️ Redeem Gift Code</button>
-               <button class="btn btn-navy" style="padding:12px 22px;font-size:0.96rem;" onclick="openTopupModal()">⚡ Buy Report Credit (150 SAR / $40)</button>
-               <a class="btn btn-outline" style="padding:12px 18px;text-decoration:none;" href="/sample?lang=en">👁️ View Real Sample</a>
-               <button class="btn btn-outline" style="padding:12px 18px;border-color:#16a34a;color:#166534;" onclick="switchTab('match')">🤝 Try 2-Person Match (FREE)</button>
-             </div>`;
-        return;
-      }
-
-      gate.style.display = 'none';
+      // Always keep the 24-question assessment open so visitors get a free Core Style & Burnout Snapshot before paying!
       body.style.display = 'block';
+
+      if (cfg?.launchMode === 'free' || (currentUser && currentUserBalance && (currentUserBalance.hasUnlimited || (currentUserBalance.credits || 0) > 0))) {
+        gate.style.display = 'none';
+        return;
+      }
+
+      const pCode = getPendingGiftCode();
+      gate.style.display = 'block';
+      gate.style.padding = '14px 18px';
+      gate.style.textAlign = 'start';
+      if (pCode) {
+        gate.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="color:#166534;font-weight:800;font-size:0.88rem;">${ar ? `كود هديتك (${esc(pCode)}) جاهز — سجّل الدخول بحساب Google لتفعيله تلقائياً وفتح التقرير التنفيذي الكامل.` : `Gift code (${esc(pCode)}) ready — sign in with Google to activate it automatically.`}</span>
+          <button class="btn btn-orange" style="min-height:38px;padding:7px 15px;font-size:0.84rem;" onclick="handleAuthClick()">${ar ? 'دخول بـ Google وتفعيل الكود' : 'Sign in & Activate'}</button>
+        </div>`;
+      } else {
+        gate.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:0.88rem;color:var(--navy);">
+            <strong>${ar ? 'ابدأ مجاناً الآن بدون تسجيل مسبق:' : 'Start Free Right Now — Zero Wall:'}</strong>
+            <span style="color:var(--muted);">${ar ? 'أجب عن الـ24 سؤالاً لتحصل فوراً على ملخص نمطك والرسوم البيانية ومؤشر الإرهاق مجاناً (تُحفظ إجاباتك تلقائياً)، وافتح التقرير التنفيذي الكامل (24 صفحة PDF) متى شئت.' : 'Complete the 24 questions for a free instant Core Style, Dual Graph & Burnout Snapshot (auto-saved) — unlock the full 24-page Executive PDF whenever ready.'}</span>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            ${!currentUser ? `<button class="btn btn-outline" style="min-height:36px;padding:6px 12px;font-size:0.8rem;" onclick="handleAuthClick()">${ar ? 'دخول بـ Google' : 'Sign in'}</button>` : `<button class="btn btn-orange" style="min-height:36px;padding:6px 12px;font-size:0.8rem;" onclick="openTopupModal()">${ar ? 'شراء رصيد (150 ر.س)' : 'Buy Credit ($40)'}</button>`}
+            <button class="btn btn-outline" style="min-height:36px;padding:6px 12px;font-size:0.8rem;" onclick="openRedeemModal()">${ar ? 'كود هدية' : 'Gift Code'}</button>
+          </div>
+        </div>`;
+      }
     }
 
     function renderHowtoDemoFrame() {
@@ -1279,7 +1372,7 @@
       if (!sb) { alert('Google Auth not configured in .env yet.'); return; }
       if (currentUser) { await sb.auth.signOut(); return; }
       saveDraft();
-      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/' } });
     };
 
     async function refreshWalletAndSaved() {
@@ -1301,19 +1394,24 @@
       }
       if (rRes.ok) {
         const d = await rRes.json();
-        const list = d.reports || [];
-        const bar = document.getElementById('saved-bar');
-        bar.style.display = 'block';
-        document.getElementById('saved-summary').textContent = `${lang === 'ar' ? '📁 تقاريري المحفوظة' : '📁 Saved Reports'} (${list.length})`;
-        document.getElementById('saved-list').innerHTML = list.length ? list.map(r => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--border);border-radius:9px;gap:8px;flex-wrap:wrap;">
-            <span><strong>${esc(r.person_name)}</strong> · <span style="color:var(--orange);font-weight:700;">${esc(r.style_code)}</span></span>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="openSavedReport('${esc(r.id)}')">${lang === 'ar' ? 'فتح' : 'Open'}</button>
-              <button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;color:#dc2626;" onclick="deleteSavedReport('${esc(r.id)}')">✕</button>
-            </div>
-          </div>`).join('') : `<div style="color:var(--muted);font-size:0.86rem;">${lang === 'ar' ? 'لا توجد تقارير محفوظة بعد.' : 'No saved reports yet.'}</div>`;
+        cachedSavedList = d.reports || [];
+        renderSavedReportsList();
       }
+    }
+
+    function renderSavedReportsList() {
+      const list = cachedSavedList || [];
+      const bar = document.getElementById('saved-bar');
+      bar.style.display = 'block';
+      document.getElementById('saved-summary').textContent = `${lang === 'ar' ? 'تقاريري المحفوظة' : 'Saved Reports'} (${list.length})`;
+      document.getElementById('saved-list').innerHTML = list.length ? list.map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--border);border-radius:9px;gap:8px;flex-wrap:wrap;">
+          <span><strong>${esc(r.person_name)}</strong> · <span style="color:var(--orange);font-weight:700;">${esc(r.style_code)}</span></span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="openSavedReport('${esc(r.id)}')">${lang === 'ar' ? 'فتح' : 'Open'}</button>
+            <button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;color:#dc2626;" onclick="deleteSavedReport('${esc(r.id)}')">✕</button>
+          </div>
+        </div>`).join('') : `<div style="color:var(--muted);font-size:0.86rem;">${lang === 'ar' ? 'لا توجد تقارير محفوظة بعد.' : 'No saved reports yet.'}</div>`;
     }
 
     window.openSavedReport = async function(id) {
@@ -1330,9 +1428,43 @@
         renderDiscReport(d.report);
       }
     };
-    window.deleteSavedReport = async function(id) {
-      await fetch('/api/reports/' + encodeURIComponent(id), { method: 'DELETE', headers: { Authorization: 'Bearer ' + sessionToken } });
-      refreshWalletAndSaved();
+    window.deleteSavedReport = function(id) {
+      const ar = lang === 'ar';
+      if (pendingDiscDeleteTimer) {
+        clearTimeout(pendingDiscDeleteTimer);
+        if (pendingDiscDeleteItem) {
+          fetch('/api/reports/' + encodeURIComponent(pendingDiscDeleteItem.id), { method: 'DELETE', headers: { Authorization: 'Bearer ' + sessionToken } }).catch(() => {});
+        }
+      }
+      const idx = cachedSavedList.findIndex(r => String(r.id) === String(id));
+      if (idx === -1) return;
+      pendingDiscDeleteItem = { id, item: cachedSavedList[idx], idx };
+      cachedSavedList.splice(idx, 1);
+      renderSavedReportsList();
+      const toast = document.getElementById('undo-toast');
+      if (toast) {
+        toast.innerHTML = `<span>${ar ? 'تم حذف التقرير المحفوظ' : 'Saved report deleted'}</span><button type="button" class="btn btn-orange" style="padding:5px 12px;min-height:32px;font-size:0.8rem;" onclick="undoDeleteDiscReport()">${ar ? 'تراجع (Undo)' : 'Undo'}</button>`;
+        toast.classList.add('show');
+      }
+      pendingDiscDeleteTimer = setTimeout(async () => {
+        const delId = pendingDiscDeleteItem?.id;
+        pendingDiscDeleteItem = null;
+        pendingDiscDeleteTimer = null;
+        toast?.classList.remove('show');
+        if (delId) {
+          await fetch('/api/reports/' + encodeURIComponent(delId), { method: 'DELETE', headers: { Authorization: 'Bearer ' + sessionToken } }).catch(() => {});
+          refreshWalletAndSaved();
+        }
+      }, 5000);
+    };
+    window.undoDeleteDiscReport = function() {
+      if (!pendingDiscDeleteItem) return;
+      clearTimeout(pendingDiscDeleteTimer);
+      cachedSavedList.splice(pendingDiscDeleteItem.idx, 0, pendingDiscDeleteItem.item);
+      pendingDiscDeleteItem = null;
+      pendingDiscDeleteTimer = null;
+      document.getElementById('undo-toast')?.classList.remove('show');
+      renderSavedReportsList();
     };
 
     window.switchTab = function(tab) {
@@ -1474,6 +1606,8 @@
         : [['D','D — Commander (Dominant)'],['Di','Di — Trailblazer'],['Dc','Dc — Strategist'],['I','I — Energizer (Influencing)'],['Id','Id — Catalyst'],['Is','Is — Harmonizer'],['S','S — Anchor (Steady)'],['Si','Si — Supporter'],['Sc','Sc — Planner'],['C','C — Analyst (Conscientious)'],['Cd','Cd — Architect'],['Cs','Cs — Specialist']];
       setSelectOptions('ma-style', styleOpts);
       setSelectOptions('mb-style', styleOpts);
+      const bfa = document.getElementById('btn-find-a'); if (bfa) bfa.textContent = ar ? 'لا تعرف نمطه؟ اكتشفه بنقرتين' : 'Not sure of their style? 2-Tap Finder';
+      const bfb = document.getElementById('btn-find-b'); if (bfb) bfb.textContent = ar ? 'لا تعرف نمطه؟ اكتشفه بنقرتين' : 'Not sure of their style? 2-Tap Finder';
       document.getElementById('btn-gen-match').textContent = ar ? '🤝 استخراج دليل التوافق والتكيّف المهني (مجاني)' : '🤝 Generate Team & Partner Compatibility Guide (FREE)';
 
       // Modals
@@ -1580,10 +1714,99 @@
       }
       saveDraft();
       renderQuestionStage();
-      // Auto-advance smoothly when both Most & Least are picked
-      if (answers[qid].most && answers[qid].least && currentQIdx < questions.length - 1) {
-        setTimeout(() => { currentQIdx += 1; saveDraft(); renderQuestionStage(); }, 220);
+      // Auto-retire looping Most/Least tutorial once user completes Question 1
+      if (answers[qid].most && answers[qid].least) {
+        if (countCompleted() >= 1) retireHowtoDemo();
+        // Auto-advance smoothly (520ms so tap confirmation registers clearly)
+        if (currentQIdx < questions.length - 1) {
+          setTimeout(() => { currentQIdx += 1; saveDraft(); renderQuestionStage(); }, 520);
+        }
       }
+    };
+
+    function renderDiscPreviewSnapshot(p) {
+      const ar = (p.language || lang) !== 'en';
+      const out = document.getElementById('disc-report-out');
+      out.style.display = 'block';
+      const styleCode = esc(p.combinedCode || '');
+      const shareName = esc(p.fullName || '');
+      const baseStyle = esc((p.naturalPattern || 'C').slice(0, 2));
+      out.innerHTML = `
+        <div class="card" style="border:2px solid var(--orange);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <span class="pill" style="background:var(--orange-soft);border-color:var(--orange);color:var(--navy);">${ar ? 'ملخصك السلوكي الفوري (مجاني 100%)' : 'Your Instant Free DISC Snapshot'}</span>
+              <h2 style="margin:8px 0 4px;font-size:1.5rem;">${shareName} — <span style="color:var(--orange);">${styleCode}</span> (${esc(p.archetype || '')})</h2>
+              <div style="font-size:0.86rem;color:var(--muted);">${esc(p.pacePriority || '')} · ${ar ? 'المتكيّف:' : 'Adapted:'} ${esc(p.adaptedPattern)} · ${ar ? 'الفطري:' : 'Natural:'} ${esc(p.naturalPattern)}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="shareDiscCompareWhatsApp(${JSON.stringify({ name: p.fullName, style: baseStyle }).replace(/"/g, '&quot;')})">${ar ? 'شارك «قارن نمطك معي» (واتساب)' : 'Share "Compare With Me" (WhatsApp)'}</button>
+              <button class="btn btn-outline" onclick="copyDiscCompareLink(${JSON.stringify({ name: p.fullName, style: baseStyle }).replace(/"/g, '&quot;')})">${ar ? 'نسخ رابط المقارنة' : 'Copy Invite Link'}</button>
+            </div>
+          </div>
+
+          <div class="box" style="background:#FFFFFF;margin-bottom:14px;">${p.dualBarSvg || ''}</div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="box" style="border-top:3px solid var(--navy);">
+              <strong>${ar ? 'أبرز نقاط قوتك الفطرية:' : 'Your Core Natural Strength:'}</strong>
+              <p style="margin:6px 0 8px;font-size:0.9rem;color:var(--muted);">${esc(p.coreStrength || '')}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${(p.topDescriptors || []).map(w => `<span class="pill">${esc(w)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="box" style="border-top:3px solid var(--orange);background:var(--orange-soft);">
+              <strong>${ar ? 'مؤشر فجوة التكيّف والإرهاق الوظيفي:' : 'Adaptation Stretch & Burnout Signal:'}</strong>
+              <p style="margin:6px 0 0;font-size:0.9rem;color:var(--navy);">${esc(p.burnoutNote || '')}</p>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,#2D2B38,#393747);color:#FFFFFF;border-radius:14px;padding:22px 24px;text-align:center;">
+            <h3 style="margin:0 0 8px;color:#FFFFFF;font-size:1.2rem;">${ar ? 'إجاباتك محفوظة! افتح التقرير التنفيذي الكامل (24 صفحة A4 PDF)' : 'Your Answers Are Saved! Unlock Your Full 24-Page Executive Report'}</h3>
+            <p style="margin:0 auto 16px;max-width:640px;color:#D1D1D1;font-size:0.9rem;">
+              ${ar ? 'يشمل: الـ12 ميلاً سلوكياً، مصفوفة الكلمات (6 مستويات)، دليل التكيّف في 4 بيئات، خطة الإنتاجية الشخصية، دفتر التمارين القابل للطباعة، ملف PDF مرسل لبريدك، ملف AI (.md)، و10 أسئلة للمستشار الذكي.' : 'Includes: 12 Behavioral Tendencies, 6-Level Word Sketch Matrix, 4-Arena Adaptability Playbook, Productivity Plan, Printable Coaching Workbook, Auto-Emailed A4 PDF, AI (.md) file & Live AI Coach.'}
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              ${!currentUser
+                ? `<button class="btn btn-orange" onclick="pendingAutoSubmit='disc';saveDraft({pendingAutoSubmit:'disc'});handleAuthClick();">${ar ? 'تسجيل الدخول بـ Google لفتح التقرير الكامل' : 'Sign in with Google to Unlock Full Report'}</button>`
+                : `<button class="btn btn-orange" onclick="openTopupModal()">${ar ? 'فتح التقرير الكامل الآن (150 ر.س / $40)' : 'Unlock Full Executive Report (150 SAR / $40)'}</button>`}
+              <button class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#FFFFFF;border-color:rgba(255,255,255,0.35);" onclick="openRedeemModal()">${ar ? 'تفعيل كود هدية' : 'Redeem Gift Code'}</button>
+              <a class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#FFFFFF;border-color:rgba(255,255,255,0.35);text-decoration:none;" href="${ar ? '/sample' : '/sample?lang=en'}">${ar ? 'شاهد المثال الكامل (24 صفحة)' : 'Inspect 24-Page Sample'}</a>
+            </div>
+          </div>
+        </div>`;
+      out.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function buildDiscCompareUrl(info) {
+      const qs = new URLSearchParams({
+        tab: 'match',
+        lang,
+        pa_name: info?.name || '',
+        pa_style: info?.style || 'C',
+        pa_gender: info?.gender === 'female' ? 'female' : 'male'
+      });
+      return `${window.location.origin}/?${qs.toString()}`;
+    }
+    window.shareDiscCompareWhatsApp = function(info) {
+      const ar = lang === 'ar';
+      const link = buildDiscCompareUrl(info);
+      const msg = ar
+        ? `اكتشفت نمطي السلوكي في HotGraphic DISC (${info?.style || 'DISC'})! اضغط على الرابط (بياناتي معبّأة تلقائياً) واختر نمطك لنرى كيف نعمل ونتواصل بأفضل شكل معاً مجاناً:\n${link}`
+        : `I just got my HotGraphic DISC style (${info?.style || 'DISC'})! Tap this link (my style is pre-filled) to run our 100% FREE 2-person compatibility guide:\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+    window.copyDiscCompareLink = function(info) {
+      const ar = lang === 'ar';
+      const link = buildDiscCompareUrl(info);
+      navigator.clipboard?.writeText(link).then(() => {
+        const toast = document.getElementById('undo-toast');
+        if (toast) {
+          toast.innerHTML = `<span>${ar ? 'تم نسخ رابط «قارن نمطك معي»!' : '"Compare With Me" link copied!'}</span>`;
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 3200);
+        }
+      }).catch(() => prompt(ar ? 'انسخ الرابط:' : 'Copy link:', link));
     };
 
     window.submitDisc = async function() {
@@ -1618,6 +1841,29 @@
           adapted: { D: aD, I: aI, S: aS, C: aC },
           natural: { D: nD, I: nI, S: nS, C: nC }
         };
+      }
+
+      // If visitor is a guest or has 0 credits in paid mode, show an instant FREE Core Style & Burnout Snapshot ($0 LLM cost) first!
+      const hasCredit = cfg?.launchMode === 'free' || (currentUser && currentUserBalance && (currentUserBalance.hasUnlimited || (currentUserBalance.credits || 0) > 0));
+      if (!hasCredit) {
+        saveDraft();
+        btn.disabled = true;
+        st.style.color = '#393747';
+        st.textContent = lang === 'ar' ? 'جاري حساب نمطك الأساسي والرسوم البيانية ومؤشر التكيّف (مجاني)...' : 'Computing your instant free DISC Core Style & Burnout Snapshot...';
+        try {
+          const prevRes = await fetch('/api/disc/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const prevData = await prevRes.json();
+          if (!prevRes.ok || !prevData.preview) throw new Error(prevData.error || 'Preview failed');
+          st.style.color = '#16a34a';
+          st.textContent = lang === 'ar' ? 'ظهر ملخص نمطك المجاني بالأسفل! إجاباتك محفوظة بأمان لفتح التقرير التنفيذي الكامل في أي وقت.' : 'Your free DISC snapshot is ready below! Your answers stay safely saved to unlock the full Executive PDF anytime.';
+          renderDiscPreviewSnapshot(prevData.preview);
+        } catch (err) {
+          st.style.color = '#dc2626';
+          st.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+        return;
       }
 
       btn.disabled = true;
@@ -1661,10 +1907,11 @@
     };
 
     window.applyQuickPasteScores = function(silent = false) {
-      const raw = document.getElementById('quick-paste-scores').value.trim();
+      const rawIn = document.getElementById('quick-paste-scores').value.trim();
+      const raw = rawIn.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
       const msg = document.getElementById('paste-msg');
       if (!raw) { if (msg) msg.textContent = ''; return; }
-      const nums = (raw.match(/\d{1,2}/g) || []).map(Number).filter(n => n >= 1 && n <= 99);
+      const nums = (raw.match(/\d{1,3}/g) || []).map(Number).filter(n => n >= 1 && n <= 100).map(n => Math.min(99, n));
       if (nums.length >= 8) {
         document.getElementById('adp-D').value = nums[0];
         document.getElementById('adp-I').value = nums[1];
@@ -1804,6 +2051,8 @@
         <div class="card">
           <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px;">
             <button class="btn btn-orange" onclick="downloadExecutivePdf('disc', this)">📥 ${ar ? 'تحميل التقرير PDF جاهز (مع فهرس تفاعلي وأرقام صفحات)' : 'Download Ready Executive PDF (Clickable TOC)'}</button>
+            <button class="btn btn-navy" onclick="shareDiscCompareWhatsApp(${JSON.stringify({ name: r.person?.full_name || '', style: (sc.naturalPattern || 'C').slice(0, 2), gender: r.person?.gender || 'male' }).replace(/"/g, '&quot;')})">${ar ? 'شارك «قارن نمطك معي» (واتساب)' : 'Compare With Me (WhatsApp)'}</button>
+            <button class="btn btn-outline" onclick="copyDiscCompareLink(${JSON.stringify({ name: r.person?.full_name || '', style: (sc.naturalPattern || 'C').slice(0, 2), gender: r.person?.gender || 'male' }).replace(/"/g, '&quot;')})">${ar ? 'نسخ رابط المقارنة' : 'Copy Invite Link'}</button>
             <button class="btn btn-outline" onclick="copyMyDiscScores()">📋 ${ar ? 'نسخ درجاتي كنص' : 'Copy My Scores'}</button>
             <button class="btn btn-outline" onclick="downloadAgentMd('disc')">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Download AI Agent File (.md)'}</button>
             <button class="btn btn-outline" onclick="document.getElementById('disc-report-out').style.display='none';window.scrollTo(0,0);">${ar ? '🔄 اختبار جديد' : '🔄 New Assessment'}</button>
@@ -2268,6 +2517,12 @@
           <div class="chat-wrap no-print">
             <div class="section-title">🤖 ${ar ? 'المستشار المهني والقيادي المباشر (AI DISC Coach)' : 'Live AI Work, Career & Leadership Coach'}</div>
             <div class="chat-box">
+              <div class="coach-chips">
+                ${(ar
+                  ? ['كيف أقلل الإرهاق الناتج عن فجوة التكيّف؟', 'كيف أفاوض مديراً سريعاً من النمط D؟', 'ما أهم خطوة إنتاجية أبدأ بها هذا الأسبوع؟']
+                  : ['How do I reduce burnout from my adaptation gap?', 'How should I negotiate with a fast High-D manager?', 'What top productivity habit should I start this week?']
+                ).map(q => `<button type="button" class="coach-chip" onclick="askCoachChip('disc', ${JSON.stringify(q).replace(/"/g, '&quot;')})">${esc(q)}</button>`).join('')}
+              </div>
               <div class="chat-log" id="disc-chat-log"></div>
               <div style="display:flex;gap:8px;">
                 <input id="disc-chat-in" placeholder="${ar ? 'اسأل مثلاً: كيف أفاوض مديراً نمطه D؟ أو كيف أطبق خطة الإنتاجية في عملي؟' : 'Ask e.g.: How should I negotiate with a High-D boss?'}" onkeydown="if(event.key==='Enter')sendCoach('disc')" />
@@ -2370,9 +2625,25 @@
             <div class="box box-warn"><strong>🔍 ${ar ? 'نقاط عمياء مشتركة:' : 'Shared Blind Spots:'}</strong><ul>${(g.sharedBlindSpots || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           </div>
           <div class="box" style="margin-top:14px;background:#FFF5EE;border-color:#F26F24;"><strong>🏆 ${ar ? 'الاتفاق الذهبي:' : 'Golden Working Agreement:'}</strong> ${esc(g.goldenAgreement || '')}</div>
+          <div class="no-print" style="margin-top:16px;background:linear-gradient(135deg,#2D2B38,#393747);color:#FFFFFF;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;">
+              <strong style="color:#FFFFFF;font-size:1rem;">${ar ? 'هل تريد قياس نمطك الدقيق (المتكيّف والفطري) في 5 دقائق؟' : 'Want Your Exact Dual-Graph DISC Profile (Adapted + Natural) in 5 Mins?'}</strong>
+              <div style="font-size:0.84rem;color:#D1D1D1;margin-top:3px;">${ar ? 'أجب عن الـ24 سؤالاً مجاناً لرؤية ملخص نمطك ومؤشر الإرهاق فوراً، أو شارك رابط المقارنة مع عضو آخر في فريقك.' : 'Take the 24 questions free for an instant style & burnout snapshot, or invite another teammate to compare.'}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-orange" type="button" onclick="switchTab('disc');window.scrollTo({top:0,behavior:'smooth'});">${ar ? 'ابدأ اختبار الـ24 سؤالاً' : 'Start 24-Question Test'}</button>
+              <button class="btn btn-outline" type="button" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border-color:rgba(255,255,255,0.35);" onclick="shareDiscCompareWhatsApp(${JSON.stringify({ name: r.personA?.full_name || '', style: r.personA?.pattern || 'C', gender: r.personA?.gender || 'male' }).replace(/"/g, '&quot;')})">${ar ? 'دعوة زميل عبر واتساب' : 'Invite via WhatsApp'}</button>
+            </div>
+          </div>
           <div class="chat-wrap no-print">
             <div class="section-title">🤖 ${ar ? 'مستشار التوافق المباشر (AI Team Coach)' : 'Live AI Team Dynamics Coach'}</div>
             <div class="chat-box">
+              <div class="coach-chips">
+                ${(ar
+                  ? ['كيف نبدأ اجتماعاً صعباً بيننا بدون توتر؟', 'ما أفضل طريقة لتوزيع المهام بيننا؟', 'كيف نقدّم ملاحظة نقدية بلطف وفعالية؟']
+                  : ['How should we open a tough meeting smoothly?', 'How should we divide project responsibilities?', 'How do we give constructive feedback without friction?']
+                ).map(q => `<button type="button" class="coach-chip" onclick="askCoachChip('match', ${JSON.stringify(q).replace(/"/g, '&quot;')})">${esc(q)}</button>`).join('')}
+              </div>
               <div class="chat-log" id="match-chat-log"></div>
               <div style="display:flex;gap:8px;">
                 <input id="match-chat-in" placeholder="${ar ? 'اسأل عن موقف محدد في العمل أو التواصل بينكما...' : 'Ask about a real workplace or communication situation...'}" onkeydown="if(event.key==='Enter')sendCoach('match')" />
@@ -2384,6 +2655,11 @@
         </div>`;
       out.scrollIntoView({ behavior: 'smooth' });
     }
+
+    window.askCoachChip = function(kind, qText) {
+      const inp = document.getElementById(kind === 'match' ? 'match-chat-in' : 'disc-chat-in');
+      if (inp) { inp.value = qText; sendCoach(kind); }
+    };
 
     window.sendCoach = async function(kind) {
       const inp = document.getElementById(kind === 'match' ? 'match-chat-in' : 'disc-chat-in');
