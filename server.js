@@ -5,6 +5,7 @@ import express from "express";
 import { fileURLToPath } from "url";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
+import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { getPublicQuestions } from "./disc-questions.js";
 import { generateDiscReport } from "./disc-engine.js";
@@ -93,10 +94,12 @@ const LAUNCH_MODE = (process.env.LAUNCH_MODE || "paid").toLowerCase() === "free"
 loadInitialLaunchMode(LAUNCH_MODE).catch(() => {});
 const ADMIN_KEY = (process.env.ADMIN_KEY || "").trim();
 
-// Solana Mainnet x402 (PayAI Free Facilitator -> Decaf Wallet)
+// Unified Phantom Dual-Chain x402 USDC (Base Mainnet + Solana Mainnet via PayAI Facilitator)
+const BASE_NETWORK = (process.env.BASE_NETWORK || "eip155:8453").trim();
+const BASE_PAY_TO = (process.env.X402_BASE_WALLET || process.env.BASE_RECIPIENT || "0x6d3ad905a8c32d766c353b906ac6ef1238fdd1fa").trim();
 const SOLANA_NETWORK = (process.env.SOLANA_NETWORK || "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp").trim();
-const SOLANA_PAY_TO = (process.env.SOLANA_PAY_TO || "5ckqxZb6Dtm7ioq2tU9xK6KyuU1ZPQBan1V2rg2mFP6w").trim();
-const SOLANA_FACILITATOR_URL = (process.env.SOLANA_FACILITATOR_URL || "https://facilitator.payai.network").trim();
+const SOLANA_PAY_TO = (process.env.X402_SOLANA_WALLET || process.env.SOLANA_RECIPIENT || "74SbrmFQWXU2Z4wSNXkpHxSzfTmdFNafFPS3HeycJtAu").trim();
+const X402_FACILITATOR_URL = (process.env.X402_FACILITATOR_URL || process.env.SOLANA_FACILITATOR_URL || "https://facilitator.payai.network").trim();
 const DISC_PRICE = process.env.DISC_X402_PRICE || "$0.50";
 const MATCH_PRICE = process.env.DISC_MATCH_X402_PRICE || "$0.50";
 const CHAT_PRICE = process.env.DISC_CHAT_X402_PRICE || "$0.10";
@@ -106,43 +109,49 @@ const PDF_X402_PRICE = process.env.DISC_PDF_X402_PRICE || "$0.50";
 
 let x402Middleware = (_req, res) => res.status(503).json({ error: "x402 middleware unavailable" });
 let x402Ready = false;
-if (SOLANA_PAY_TO) {
+if (BASE_PAY_TO && SOLANA_PAY_TO) {
   try {
-    const facilitator = new HTTPFacilitatorClient({ url: SOLANA_FACILITATOR_URL });
-    const accepts = (price) => [{ scheme: "exact", price, network: SOLANA_NETWORK, payTo: SOLANA_PAY_TO }];
+    const facilitator = new HTTPFacilitatorClient({ url: X402_FACILITATOR_URL });
+    const accepts = (price) => [
+      { scheme: "exact", price, network: BASE_NETWORK, payTo: BASE_PAY_TO },
+      { scheme: "exact", price, network: SOLANA_NETWORK, payTo: SOLANA_PAY_TO }
+    ];
     x402Middleware = paymentMiddlewareFromConfig(
       {
         "POST /disc-score": {
           accepts: accepts(SCORE_MICRO_PRICE),
-          description: "Fast deterministic <15ms psychometric DISC scoring from 24 answers or direct scores — Adapted & Natural graphs (1-99), burnout stretch shifts, 8-Zone wheel coordinates, 12 behavioral tendencies & optional SVG ($0.05 USDC)"
+          description: "Fast deterministic <15ms psychometric DISC scoring from 24 answers or direct scores — Adapted & Natural graphs (1-99), burnout stretch shifts, 8-Zone wheel coordinates, 12 behavioral tendencies & optional SVG ($0.05 USDC on Base or Solana)"
         },
         "POST /disc-team-matrix": {
           accepts: accepts(TEAM_MATRIX_PRICE),
-          description: "Fast deterministic <25ms HR/Team DISC Balance Engine for 2-15 members — quadrant coverage, missing-quadrant blind spots, Pace vs Priority ratio, diversity score & pairwise tension matrix ($0.25 USDC)"
+          description: "Fast deterministic <25ms HR/Team DISC Balance Engine for 2-15 members — quadrant coverage, missing-quadrant blind spots, Pace vs Priority ratio, diversity score & pairwise tension matrix ($0.25 USDC on Base or Solana)"
         },
         "POST /disc-pdf": {
           accepts: accepts(PDF_X402_PRICE),
-          description: "Generate a publication-grade 24-page Executive DISC A4 PDF (binary application/pdf or base64 JSON) with clickable TOC, dual graphs, 12 tendencies & printable workbook ($0.50 USDC)"
+          description: "Generate a publication-grade 24-page Executive DISC A4 PDF (binary application/pdf or base64 JSON) with clickable TOC, dual graphs, 12 tendencies & printable workbook ($0.50 USDC on Base or Solana)"
         },
         "POST /disc-profile": {
           accepts: accepts(DISC_PRICE),
-          description: "HotGraphic Qualified 24-Question DISC Behavioral Profile (EN/AR, Male/Female, Work/Social/Family) — Dual Adapted & Natural Graphs, 8-Zone Wheel SVG, Word Sketch, 12 Behavioral Tendencies, Stress Guide & 4-Arena Adaptability Playbook"
+          description: "HotGraphic Qualified 24-Question DISC Behavioral Profile (EN/AR, Male/Female, Work/Social/Family) — Dual Adapted & Natural Graphs, 8-Zone Wheel SVG, Word Sketch, 12 Behavioral Tendencies, Stress Guide & 4-Arena Adaptability Playbook ($0.50 USDC on Base or Solana)"
         },
         "POST /disc-chat": {
           accepts: accepts(CHAT_PRICE),
-          description: "Ask the Live AI DISC Career, Leadership & Communication Coach grounded in a DISC profile"
+          description: "Ask the Live AI DISC Career, Leadership & Communication Coach grounded in a DISC profile ($0.10 USDC on Base or Solana)"
         },
         "POST /disc-match": {
           accepts: accepts(MATCH_PRICE),
-          description: "Two-Person DISC Team, Manager-Employee, Partner & Relationship Compatibility Guide — Pace & Priority Tension Matrix, Dual-Plot Wheel SVG & Positive Adaptation Playbook"
+          description: "Two-Person DISC Team, Manager-Employee, Partner & Relationship Compatibility Guide — Pace & Priority Tension Matrix, Dual-Plot Wheel SVG & Positive Adaptation Playbook ($0.50 USDC on Base or Solana)"
         },
         "POST /disc-match-chat": {
           accepts: accepts(CHAT_PRICE),
-          description: "Ask the Live AI Team Dynamics Coach grounded in a 2-Person DISC Match report"
+          description: "Ask the Live AI Team Dynamics Coach grounded in a 2-Person DISC Match report ($0.10 USDC on Base or Solana)"
         }
       },
       [facilitator],
-      [{ network: SOLANA_NETWORK, server: new ExactSvmScheme() }],
+      [
+        { network: BASE_NETWORK, server: new ExactEvmScheme() },
+        { network: SOLANA_NETWORK, server: new ExactSvmScheme() }
+      ],
       { appName: "HotGraphic DISC Behavioral Profile", testnet: false }
     );
     x402Ready = true;
@@ -678,7 +687,7 @@ app.get("/api/disc/sample-pdf", async (req, res) => {
   }
 });
 
-// Paid AI-Agent Solana x402 Routes (/paid/* — also logs unpaid 402 discovery challenges)
+// Paid AI-Agent Dual-Chain x402 Routes (Base Mainnet + Solana Mainnet USDC — logs unpaid 402 discovery challenges)
 app.use("/paid", (req, res, next) => {
   res.on("finish", () => {
     if (res.statusCode === 402) {
@@ -691,7 +700,7 @@ app.post("/paid/disc-score", (req, res) => {
   try {
     const result = computeDiscScoreMicro(req.body || {});
     trackReport({ mode: "x402-score", styleCode: result.combinedCode, language: result.subject.language, revenueUsd: 0.05 });
-    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: SCORE_MICRO_PRICE, ...result });
+    res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price: SCORE_MICRO_PRICE, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -700,7 +709,7 @@ app.post("/paid/disc-team-matrix", (req, res) => {
   try {
     const result = computeDiscTeamMatrixMicro(req.body || {});
     trackReport({ mode: "x402-team-matrix", styleCode: `${result.memberCount}M-${result.dominantQuadrant}`, language: req.body?.language === "ar" ? "ar" : "en", revenueUsd: 0.25 });
-    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: TEAM_MATRIX_PRICE, ...result });
+    res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price: TEAM_MATRIX_PRICE, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -717,7 +726,7 @@ app.post("/paid/disc-pdf", async (req, res) => {
       return res.json({
         ok: true,
         mode: "paid-x402",
-        paidTo: SOLANA_PAY_TO,
+        paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO },
         price: PDF_X402_PRICE,
         filename,
         pages,
@@ -1237,8 +1246,11 @@ app.get("/llms-full.txt", async (req, res) => {
 registerDiscMcpRoutes(app, {
   getBaseUrl,
   port: PORT,
+  baseNetwork: BASE_NETWORK,
+  basePayTo: BASE_PAY_TO,
   solanaNetwork: SOLANA_NETWORK,
   solanaPayTo: SOLANA_PAY_TO,
+  facilitatorUrl: X402_FACILITATOR_URL,
   trackAgentDiscovery,
   getPublicQuestions,
   getNasserSampleSummary: async (lang) => {
@@ -1268,10 +1280,20 @@ app.get("/.well-known/x402", (req, res) => {
       `POST ${b}/paid/disc-match`,
       `POST ${b}/paid/disc-match-chat`
     ],
+    payment: {
+      protocol: "x402",
+      mode: "dual-chain",
+      asset: "USDC",
+      facilitator: X402_FACILITATOR_URL,
+      accepts: [
+        { chain: "Base Mainnet", network: BASE_NETWORK, asset: "USDC", payTo: BASE_PAY_TO },
+        { chain: "Solana Mainnet", network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO }
+      ]
+    },
     openapi: `${b}/openapi.json`,
     mcp: `${b}/mcp`,
     openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
-    instructions: "Fast deterministic psychometric APIs: POST /paid/disc-score ($0.05 USDC, <15ms 24Q dual-graph + 12 tendencies + burnout stretch) and POST /paid/disc-team-matrix ($0.25 USDC, 2-15 member HR team balance & conflict matrix). Full reports & PDFs: POST /paid/disc-profile ($0.50), POST /paid/disc-pdf ($0.50), POST /paid/disc-match ($0.50), and AI coach chats ($0.10). Remote MCP server at /mcp."
+    instructions: `Dual-Chain Base (${BASE_NETWORK} -> ${BASE_PAY_TO}) & Solana (${SOLANA_NETWORK} -> ${SOLANA_PAY_TO}) USDC x402 via PayAI (${X402_FACILITATOR_URL}). Fast deterministic psychometric APIs: POST /paid/disc-score ($0.05 USDC, <15ms 24Q dual-graph + 12 tendencies + burnout stretch) and POST /paid/disc-team-matrix ($0.25 USDC, 2-15 member HR team balance & conflict matrix). Full reports & PDFs: POST /paid/disc-profile ($0.50), POST /paid/disc-pdf ($0.50), POST /paid/disc-match ($0.50), and AI coach chats ($0.10). Remote MCP server at /mcp.`
   });
 });
 app.get("/.well-known/agent.json", (req, res) => {
@@ -1279,15 +1301,24 @@ app.get("/.well-known/agent.json", (req, res) => {
   const b = getBaseUrl(req);
   res.json({
     name: "HotGraphic Executive DISC Behavioral Agent",
-    description: "Deterministic psychometric DISC scoring ($0.05 USDC), 2-15 member HR team balance matrix ($0.25 USDC), full dual-graph Adapted & Natural DISC profiles & A4 PDFs ($0.50 USDC), 2-person Team/Manager compatibility guides, and live AI Work Coaching (Arabic & English) via Solana x402 & remote MCP.",
+    description: "Deterministic psychometric DISC scoring ($0.05 USDC), 2-15 member HR team balance matrix ($0.25 USDC), full dual-graph Adapted & Natural DISC profiles & A4 PDFs ($0.50 USDC), 2-person Team/Manager compatibility guides, and live AI Work Coaching (Arabic & English) via Dual-Chain Base & Solana USDC x402 & remote MCP.",
     url: b,
     mcpEndpoint: `${b}/mcp`,
     openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
     provider: { organization: "HotGraphic", url: "https://disc.hotgraphicksa.com/start" },
-    version: "2.0.0",
+    version: "2.1.0",
     documentationUrl: `${b}/openapi.json`,
     capabilities: { streaming: false, pushNotifications: false, mcp: true },
-    authentication: { schemes: ["x402"], network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO },
+    authentication: {
+      schemes: ["x402"],
+      mode: "dual-chain",
+      asset: "USDC",
+      facilitator: X402_FACILITATOR_URL,
+      networks: [
+        { chain: "Base Mainnet", network: BASE_NETWORK, payTo: BASE_PAY_TO },
+        { chain: "Solana Mainnet", network: SOLANA_NETWORK, payTo: SOLANA_PAY_TO }
+      ]
+    },
     skills: [
       {
         id: "disc-score",
@@ -1332,15 +1363,15 @@ app.get("/openapi.json", (req, res) => {
   trackAgentDiscovery(req, { endpoint: "/openapi.json", status: 200 });
   const b = getBaseUrl(req);
   const payment402 = {
-    description: "Payment Required — x402 Solana Mainnet USDC payment header required"
+    description: `Payment Required — Dual-Chain x402 USDC payment header required (Base Mainnet ${BASE_NETWORK} -> ${BASE_PAY_TO} or Solana Mainnet ${SOLANA_NETWORK} -> ${SOLANA_PAY_TO} via PayAI ${X402_FACILITATOR_URL})`
   };
   res.json({
     openapi: "3.1.0",
     info: {
       title: "HotGraphic Executive DISC Behavioral & Team Intelligence API",
-      version: "2.0.0",
+      version: "2.1.0",
       description:
-        "Fast $0.05 deterministic DISC scoring, $0.25 2-15 member HR team balance matrix, $0.50 executive A4 PDF & full dual-graph DISC profiles, 2-person compatibility match, and Live AI Work Coach in Arabic & English. Remote MCP available at /mcp.",
+        `Dual-Chain Base (${BASE_NETWORK}) & Solana (${SOLANA_NETWORK}) USDC x402 API via PayAI (${X402_FACILITATOR_URL}). Treasury wallets — Base: ${BASE_PAY_TO} | Solana: ${SOLANA_PAY_TO}. Fast $0.05 deterministic DISC scoring, $0.25 2-15 member HR team balance matrix, $0.50 executive A4 PDF & full dual-graph DISC profiles, 2-person compatibility match, and Live AI Work Coach in Arabic & English. Remote MCP available at /mcp.`,
       contact: {
         name: "HotGraphic DISC Support",
         email: "HotGraphic.KSA@gmail.com",

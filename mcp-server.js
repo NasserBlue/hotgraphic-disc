@@ -4,18 +4,34 @@
  * Paid tools forward incoming x402 PAYMENT-SIGNATURE / X-PAYMENT headers to local /paid/* routes.
  */
 
-export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, solanaPayTo, trackAgentDiscovery, getPublicQuestions, getNasserSampleSummary }) {
+export function registerDiscMcpRoutes(app, {
+  getBaseUrl,
+  port,
+  baseNetwork,
+  basePayTo,
+  solanaNetwork,
+  solanaPayTo,
+  facilitatorUrl = "https://facilitator.payai.network",
+  trackAgentDiscovery,
+  getPublicQuestions,
+  getNasserSampleSummary
+}) {
   const SERVER_INFO = {
     name: "hotgraphic-disc-mcp",
-    version: "1.0.0",
+    version: "1.1.0",
     title: "HotGraphic Executive DISC Behavioral & Team MCP Server"
   };
+
+  const dualAccepts = (price) => [
+    { chain: "Base Mainnet", network: baseNetwork, asset: "USDC", price, payTo: basePayTo },
+    { chain: "Solana Mainnet", network: solanaNetwork, asset: "USDC", price, payTo: solanaPayTo }
+  ];
 
   const TOOLS = [
     {
       name: "disc_score",
-      description: "Deterministic <15ms psychometric DISC scoring from 24 forced-choice answers or direct scores. Returns Adapted & Natural graphs (1-99), burnout stretch shifts, 8-Zone wheel coordinates, 12 behavioral tendencies & optional SVG ($0.05 USDC via Solana x402).",
-      x402: { price: "$0.05", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/disc-score" },
+      description: "Deterministic <15ms psychometric DISC scoring from 24 forced-choice answers or direct scores. Returns Adapted & Natural graphs (1-99), burnout stretch shifts, 8-Zone wheel coordinates, 12 behavioral tendencies & optional SVG ($0.05 USDC via Dual-Chain Base & Solana x402).",
+      x402: { price: "$0.05", asset: "USDC", facilitator: facilitatorUrl, accepts: dualAccepts("$0.05"), endpoint: "/paid/disc-score" },
       inputSchema: {
         type: "object",
         properties: {
@@ -43,8 +59,8 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
     },
     {
       name: "disc_team_matrix",
-      description: "Deterministic <25ms HR/Team Behavioral Balance Engine for 2-15 members. Returns D/I/S/C quadrant coverage, missing-quadrant blind-spot alerts, Pace vs. Priority balance, diversity score & full pairwise tension matrix ($0.25 USDC via Solana x402).",
-      x402: { price: "$0.25", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/disc-team-matrix" },
+      description: "Deterministic <25ms HR/Team Behavioral Balance Engine for 2-15 members. Returns D/I/S/C quadrant coverage, missing-quadrant blind-spot alerts, Pace vs. Priority balance, diversity score & full pairwise tension matrix ($0.25 USDC via Dual-Chain Base & Solana x402).",
+      x402: { price: "$0.25", asset: "USDC", facilitator: facilitatorUrl, accepts: dualAccepts("$0.25"), endpoint: "/paid/disc-team-matrix" },
       inputSchema: {
         type: "object",
         required: ["members"],
@@ -71,8 +87,8 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
     },
     {
       name: "disc_full_profile",
-      description: "Generate the complete Executive Dual-Graph DISC Behavioral Profile with 12 tendencies, 6-level Word Sketch, 4-Arena Adaptability Playbook, productivity plan & SVGs ($0.50 USDC via Solana x402).",
-      x402: { price: "$0.50", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/disc-profile" },
+      description: "Generate the complete Executive Dual-Graph DISC Behavioral Profile with 12 tendencies, 6-level Word Sketch, 4-Arena Adaptability Playbook, productivity plan & SVGs ($0.50 USDC via Dual-Chain Base & Solana x402).",
+      x402: { price: "$0.50", asset: "USDC", facilitator: facilitatorUrl, accepts: dualAccepts("$0.50"), endpoint: "/paid/disc-profile" },
       inputSchema: {
         type: "object",
         required: ["full_name"],
@@ -88,8 +104,8 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
     },
     {
       name: "disc_pair_match",
-      description: "Generate a Two-Person Manager/Employee, Coworker, Partner, Sales, or Family DISC Compatibility Guide with Pace & Priority tension playbook ($0.50 USDC via Solana x402).",
-      x402: { price: "$0.50", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/disc-match" },
+      description: "Generate a Two-Person Manager/Employee, Coworker, Partner, Sales, or Family DISC Compatibility Guide with Pace & Priority tension playbook ($0.50 USDC via Dual-Chain Base & Solana x402).",
+      x402: { price: "$0.50", asset: "USDC", facilitator: facilitatorUrl, accepts: dualAccepts("$0.50"), endpoint: "/paid/disc-match" },
       inputSchema: {
         type: "object",
         required: ["relationship_type", "person_a", "person_b"],
@@ -103,7 +119,7 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
     },
     {
       name: "disc_questions_and_pricing",
-      description: "FREE discovery tool: returns the 24 DISC forced-choice questions (in EN or AR), live Solana x402 pricing, and Nasser Al-Jubaili's real sample report summary.",
+      description: "FREE discovery tool: returns the 24 DISC forced-choice questions (in EN or AR), live Dual-Chain Base & Solana USDC x402 pricing, and Nasser Al-Jubaili's real sample report summary.",
       x402: { price: "$0.00", free: true },
       inputSchema: {
         type: "object",
@@ -134,9 +150,13 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
       serverInfo: SERVER_INFO,
       payment: {
         protocol: "x402",
-        network: solanaNetwork,
+        mode: "dual-chain",
         asset: "USDC",
-        payTo: solanaPayTo,
+        facilitator: facilitatorUrl,
+        accepts: [
+          { chain: "Base Mainnet", network: baseNetwork, payTo: basePayTo },
+          { chain: "Solana Mainnet", network: solanaNetwork, payTo: solanaPayTo }
+        ],
         headers: ["PAYMENT-SIGNATURE", "X-PAYMENT"]
       },
       discovery: {
@@ -178,7 +198,7 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
           protocolVersion: params.protocolVersion || "2025-03-26",
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER_INFO,
-          instructions: `HotGraphic Executive DISC MCP Server. Call 'disc_questions_and_pricing' free, or invoke paid tools with a Solana Mainnet USDC x402 PAYMENT-SIGNATURE header (or call ${baseUrl}/paid/* via @x402/fetch).`
+          instructions: `HotGraphic Executive DISC MCP Server. Call 'disc_questions_and_pricing' free, or invoke paid tools with a Dual-Chain Base (${baseNetwork}) or Solana (${solanaNetwork}) USDC x402 PAYMENT-SIGNATURE header (or call ${baseUrl}/paid/* via @x402/fetch with @x402/evm or @x402/svm).`
         }
       });
     }
@@ -201,8 +221,12 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
         const lang = args.language === "ar" ? "ar" : "en";
         const payload = {
           baseUrl,
-          x402Network: solanaNetwork,
-          payTo: solanaPayTo,
+          x402Mode: "dual-chain",
+          facilitator: facilitatorUrl,
+          networks: [
+            { chain: "Base Mainnet", network: baseNetwork, asset: "USDC", payTo: basePayTo },
+            { chain: "Solana Mainnet", network: solanaNetwork, asset: "USDC", payTo: solanaPayTo }
+          ],
           tools: TOOLS,
           sample: await getNasserSampleSummary(lang)
         };
@@ -254,10 +278,14 @@ export function registerDiscMcpRoutes(app, { getBaseUrl, port, solanaNetwork, so
                   paymentRequired: true,
                   status: 402,
                   directEndpoint: `${baseUrl}${route}`,
-                  network: solanaNetwork,
+                  mode: "dual-chain",
                   asset: "USDC",
-                  payTo: solanaPayTo,
-                  howToPay: "Attach a Solana x402 PAYMENT-SIGNATURE header to POST /mcp or call the directEndpoint using @x402/fetch + @x402/svm.",
+                  facilitator: facilitatorUrl,
+                  accepts: [
+                    { chain: "Base Mainnet", network: baseNetwork, payTo: basePayTo },
+                    { chain: "Solana Mainnet", network: solanaNetwork, payTo: solanaPayTo }
+                  ],
+                  howToPay: "Attach a Base Mainnet (eip155:8453) or Solana Mainnet USDC x402 PAYMENT-SIGNATURE header to POST /mcp, or call directEndpoint using @x402/fetch with @x402/evm or @x402/svm.",
                   paymentRequiredHeader: payReqHdr || null
                 }, null, 2)
               }]

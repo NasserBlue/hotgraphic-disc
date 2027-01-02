@@ -424,7 +424,7 @@ export async function generateAdminExecutivePdfBuffer({ stats, pulse, launchMode
           <tr><td>AI Coach Questions Answered</td><td><strong>${stats?.totals?.chats || 0}</strong></td></tr>
           <tr><td>AI Discovery Probes (/mcp, /openapi, /llms)</td><td><strong>${funnel.probes || 0}</strong></td></tr>
           <tr><td>Unpaid x402 402 Challenges</td><td><strong>${funnel.x402Challenges || 0}</strong></td></tr>
-          <tr><td>Paid Solana x402 Calls Settled</td><td><strong>${funnel.paidCalls || 0}</strong></td></tr>
+          <tr><td>Paid x402 Calls Settled (Base + Solana)</td><td><strong>${funnel.paidCalls || 0}</strong></td></tr>
           <tr><td>Gift Codes (Available / Redeemed)</td><td><strong>${promosSummary.available || 0} / ${promosSummary.used || 0}</strong></td></tr>
         </tbody>
       </table>

@@ -12,6 +12,8 @@
   const MCP_URL = PROD_ORIGIN + "/mcp";
   const OPENAPI_URL = PROD_ORIGIN + "/openapi.json";
   const LLMS_URL = PROD_ORIGIN + "/llms.txt";
+  const BASE_WALLET = "0x6d3ad905a8c32d766c353b906ac6ef1238fdd1fa";
+  const SOLANA_WALLET = "74SbrmFQWXU2Z4wSNXkpHxSzfTmdFNafFPS3HeycJtAu";
   const SKILL_CMD = "npx skills add NasserBlue/hotgraphic-agent-skills";
   const SKILLS_REPO = "https://github.com/NasserBlue/hotgraphic-agent-skills";
   const MCP_JSON = JSON.stringify({
@@ -241,8 +243,8 @@
         <div class="hg-mcp-note">
           <strong>${ar ? "هل أحتاج مفتاح API أو اشتراك شهري؟" : "Do I need an API key or monthly subscription?"}</strong><br/>
           ${ar
-            ? "لا! الاستكشاف عبر <code>/mcp</code> و <code>/openapi.json</code> مجاني تماماً وبدون مفاتيح. عند استدعاء أداة مدفوعة، يتم التسديد تلقائياً لكل طلب عبر بروتوكول <strong>Solana x402 (USDC)</strong> بدءاً من <strong>$0.05</strong> فقط."
-            : "No! Discovery via <code>/mcp</code> and <code>/openapi.json</code> is 100% free with zero API keys. Paid tool calls settle automatically per request via <strong>Solana x402 (USDC)</strong> starting at just <strong>$0.05</strong>."}
+            ? `لا! الاستكشاف عبر <code>/mcp</code> و <code>/openapi.json</code> مجاني تماماً وبدون مفاتيح. عند استدعاء أداة مدفوعة، يتم التسديد تلقائياً لكل طلب عبر بروتوكول <strong>Dual-Chain x402 (Base &amp; Solana USDC)</strong> بدءاً من <strong>$0.05</strong> فقط.<br/><span style="display:inline-block;margin-top:6px;font-size:0.75rem;color:#5B586B;direction:ltr;">Base (eip155:8453): <code>${BASE_WALLET}</code><br/>Solana: <code>${SOLANA_WALLET}</code></span>`
+            : `No! Discovery via <code>/mcp</code> and <code>/openapi.json</code> is 100% free with zero API keys. Paid tool calls settle automatically per request via <strong>Dual-Chain Base &amp; Solana USDC (x402)</strong> starting at just <strong>$0.05</strong>.<br/><span style="display:inline-block;margin-top:6px;font-size:0.75rem;color:#5B586B;">Base (eip155:8453): <code>${BASE_WALLET}</code><br/>Solana: <code>${SOLANA_WALLET}</code></span>`}
         </div>
         <div style="font-weight:800;font-size:0.86rem;margin-top:8px;">${ar ? "الأدوات المتاحة عبر MCP:" : "Available MCP Tools:"}</div>
         <div class="hg-mcp-tools">
@@ -306,8 +308,8 @@
           <div>
             <div class="hg-mcp-strip-title">${ar ? "هل تستخدم وكلاء الذكاء الاصطناعي؟ اربط DISC عبر MCP الآن" : "Using AI Agents? Connect HotGraphic DISC via MCP"}</div>
             <p class="hg-mcp-strip-sub">${ar
-              ? "جرّب محرك DISC مباشرة داخل Antigravity أو Gemini أو Claude أو ChatGPT أو Cursor بدون مفاتيح API — دفع فوري لكل استدعاء بدءاً من $0.05 عبر Solana x402."
-              : "Use this DISC engine directly inside Antigravity, Gemini, Claude, ChatGPT, or Cursor with zero API keys — pay-per-call from $0.05 via Solana x402."}</p>
+              ? "جرّب محرك DISC مباشرة داخل Antigravity أو Gemini أو Claude أو ChatGPT أو Cursor بدون مفاتيح API — دفع فوري لكل استدعاء بدءاً من $0.05 عبر Base &amp; Solana USDC (x402)."
+              : "Use this DISC engine directly inside Antigravity, Gemini, Claude, ChatGPT, or Cursor with zero API keys — pay-per-call from $0.05 via Dual-Chain Base &amp; Solana USDC (x402)."}</p>
           </div>
         </div>
         <div class="hg-mcp-strip-actions">
